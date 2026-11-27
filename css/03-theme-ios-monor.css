@@ -401,10 +401,8 @@ body {
     linear-gradient(180deg, #fff8f2 0%, #fcfbfe 440px, #f9fafb 100%);
 }
 .mast {
-  background: rgba(255, 253, 251, 0.86);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border-bottom: 1px solid rgba(240, 224, 212, 0.85);
+  background: rgba(255, 253, 251, 0.96);
+  border-bottom: 1px solid rgba(240, 224, 212, 0.9);
 }
 .mast::before {
   height: 3px;
@@ -412,12 +410,13 @@ body {
   opacity: 0.92;
 }
 .primary:not(:disabled) {
-  background: linear-gradient(135deg, #ff7a1a 0%, #ea580c 100%);
-  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(154, 52, 18, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #f96806 0%, #c2410c 100%);
-  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #b43c08 0%, #7c2d12 100%);
+  box-shadow: 0 6px 16px rgba(124, 45, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 body[data-role] .pagehead:not(.tutor-hero-rich),
 .landing-hero {
@@ -433,14 +432,9 @@ body[data-role] .pagehead:not(.tutor-hero-rich),
 }
 .recommendations {
   background:
-    radial-gradient(460px 240px at 8% 6%, rgba(255, 132, 46, 0.12), transparent 62%),
-    radial-gradient(420px 240px at 54% 96%, rgba(196, 138, 255, 0.10), transparent 62%),
-    radial-gradient(420px 240px at 94% 12%, rgba(56, 211, 179, 0.11), transparent 62%),
-    linear-gradient(155deg, rgba(255, 251, 247, 0.88) 0%, rgba(252, 250, 255, 0.86) 54%, rgba(246, 253, 250, 0.88) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.92) !important;
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  box-shadow: 0 10px 28px rgba(29, 29, 31, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    linear-gradient(155deg, #fffbf7 0%, #fcfaff 54%, #f6fdfa 100%) !important;
+  border: 1px solid rgba(232, 224, 218, 0.92) !important;
+  box-shadow: 0 8px 22px rgba(29, 29, 31, 0.045) !important;
 }
 .job-card.is-recommended,
 .job-card[data-kind],
@@ -448,16 +442,15 @@ body[data-role] .pagehead:not(.tutor-hero-rich),
 .landing-job[data-kind],
 .panel,
 .workspace-stats > div:nth-child(n) {
-  background: rgba(255, 255, 255, 0.93) !important;
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  background: #ffffff !important;
+  contain: layout style;
 }
-.is-recommended .match-score { color: #f97316 !important; }
-.match-meter > span { background: #f97316; }
-.is-recommended .recommendation-summary[data-tier="high"] .match-score { color: #16a34a !important; }
-.recommendation-summary[data-tier="high"] .match-meter > span { background: #16a34a; }
-.is-recommended .job-card-footer .text-button { color: #ea580c !important; }
-.is-recommended .job-card-footer .text-button:hover { background: #fff3e8 !important; color: #c2410c !important; }
+.is-recommended .match-score { color: #b43c08 !important; }
+.match-meter > span { background: #c2410c; }
+.is-recommended .recommendation-summary[data-tier="high"] .match-score { color: #047857 !important; }
+.recommendation-summary[data-tier="high"] .match-meter > span { background: #047857; }
+.is-recommended .job-card-footer .text-button { color: #b43c08 !important; }
+.is-recommended .job-card-footer .text-button:hover { background: #fff3e8 !important; color: #9a3412 !important; }
 body[data-role="student"] #nav .nav-link[aria-current="page"] {
   background: linear-gradient(135deg, rgba(255, 241, 226, 0.95) 0%, rgba(255, 231, 206, 0.92) 100%);
   border-color: rgba(249, 115, 22, 0.28);

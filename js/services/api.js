@@ -1,16 +1,16 @@
 /* === HappiU Frontend REST API Client === */
 (function (root) {
   const TOKEN_KEY = "happiu-auth-token";
+  let memoryToken = "";
+  try { localStorage.removeItem(TOKEN_KEY); } catch {}
 
   function getToken() {
-    try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; }
+    return memoryToken;
   }
 
   function setToken(token) {
-    try {
-      if (token) localStorage.setItem(TOKEN_KEY, token);
-      else localStorage.removeItem(TOKEN_KEY);
-    } catch {}
+    memoryToken = token ? String(token) : "";
+    try { localStorage.removeItem(TOKEN_KEY); } catch {}
   }
 
   async function request(path, { method = "GET", body, isFormData = false } = {}) {
@@ -21,6 +21,7 @@
 
     const resp = await fetch(path, {
       method,
+      credentials: "same-origin",
       headers,
       body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body)
     });
@@ -43,6 +44,7 @@
     bootstrap: () => request("/api/state"),
     login: (identifier, password) =>
       request("/api/auth/login", { method: "POST", body: { identifier, password } }),
+    logout: () => request("/api/auth/logout", { method: "POST" }),
     register: (payload) =>
       request("/api/auth/register", { method: "POST", body: payload }),
     me: () => request("/api/auth/me"),

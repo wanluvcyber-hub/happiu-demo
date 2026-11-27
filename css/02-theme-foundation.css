@@ -28,8 +28,6 @@ body[data-role="admin"] {
   top: 0;
   z-index: 40;
   background: rgba(255, 253, 249, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid #f0dfd0;
   box-shadow: 0 4px 20px rgba(173, 58, 6, 0.05);
 }
@@ -487,7 +485,6 @@ body[data-page="tutors"] .tutor-actions .primary:hover {
   object-fit: contain;
   filter: drop-shadow(0 18px 18px rgba(171, 102, 41, 0.18));
   transition: transform .35s cubic-bezier(.22, 1, .36, 1);
-  animation: nu-mascot-float 5.4s ease-in-out infinite;
 }
 .entry-brand:hover .entry-art img {
   transform: translateY(-5px) scale(1.03);
@@ -542,8 +539,6 @@ body[data-page="tutors"] .pagehead.tutor-hero-rich {
   padding: 6px 13px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow: 0 4px 14px rgba(29, 29, 31, 0.06);
   color: #2c2c30;
@@ -586,8 +581,6 @@ body[data-page="tutors"] .tutor-hero-rich p {
   gap: 5px;
   padding: 7px 14px;
   border-radius: 999px;
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
   font-size: .84rem;
   font-weight: 600;
   box-shadow: 0 4px 12px rgba(29, 29, 31, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
@@ -654,8 +647,6 @@ body[data-page="tutors"] .tutor-hero-visual .pagehead-art {
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.9);
   background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
   box-shadow: 0 12px 32px rgba(29, 29, 31, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   margin-bottom: 20px;
 }
@@ -774,8 +765,6 @@ body[data-page="tutors"] .tutor-hero-visual .pagehead-art {
   padding: 6px 15px;
   border-radius: 999px;
   font-weight: 700;
-  backdrop-filter: blur(14px) saturate(170%);
-  -webkit-backdrop-filter: blur(14px) saturate(170%);
   box-shadow:
     0 4px 14px rgba(29, 29, 31, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.85);
@@ -789,7 +778,6 @@ body[data-page="tutors"] .tutor-hero-visual .pagehead-art {
   flex: none;
   background: #ff6b1a;
   box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.22);
-  animation: ios-status-pulse 2.6s ease-in-out infinite;
 }
 .mast .account:not([hidden]):hover {
   transform: translateY(-1px);
@@ -892,7 +880,6 @@ body[data-role] .pagehead.pagehead-illustrated:not(.tutor-hero-rich) .pagehead-a
   background: radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.25) 70%);
   box-shadow: 0 8px 20px rgba(29, 29, 31, 0.08);
   filter: drop-shadow(0 8px 14px rgba(29, 29, 31, 0.12));
-  animation: ios-mascot-bob 4.8s ease-in-out infinite;
 }
 
 /* 3. Workspace Toolbar (Employer Switcher + Create Post CTA) */
@@ -900,8 +887,6 @@ body[data-role] .pagehead.pagehead-illustrated:not(.tutor-hero-rich) .pagehead-a
   padding: 14px 18px;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(16px) saturate(170%);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
   border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow: 0 8px 24px rgba(29, 29, 31, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   margin-bottom: 16px;
@@ -938,8 +923,6 @@ body[data-role] .pagehead.pagehead-illustrated:not(.tutor-hero-rich) .pagehead-a
   padding: 18px 20px !important;
   border: 1px solid rgba(255, 255, 255, 0.88) !important;
   border-left: 1px solid rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(16px) saturate(170%);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
   box-shadow:
     0 10px 26px rgba(29, 29, 31, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.92);
@@ -1129,8 +1112,6 @@ body[data-role="student"] .pagehead[data-page="reports"] h1 {
   border-radius: 22px;
   border: 1px solid rgba(255, 255, 255, 0.9);
   background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
   box-shadow:
     0 10px 28px rgba(29, 29, 31, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
