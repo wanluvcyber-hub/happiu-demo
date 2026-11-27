@@ -54,10 +54,13 @@
                 <div class="tt2d-block is-study tone-${toneIdx}" draggable="true"
                      data-tt-drag-index="${idx}"
                      style="top:${top + 2}px;height:${height}px"
-                     title="ลากเพื่อย้ายวันหรือเวลาเรียน">
+                     title="ลากหรือกดปุ่มย้ายเพื่อเปลี่ยนวันหรือเวลาเรียน">
                   <div class="tt2d-block-head">
-                    <span class="tt2d-time">${esc(item.start)}–${esc(item.end)}</span>
-                    <button type="button" class="tt2d-del" data-tt-delete-index="${idx}" aria-label="ลบวิชา ${esc(item.course)}" title="ลบวิชานี้">×</button>
+                    <span class="tt2d-time"><span class="sr-only">วัน${esc(day)} </span>${esc(item.start)}–${esc(item.end)}</span>
+                    <span class="tt2d-block-actions">
+                      <button type="button" class="tt2d-move" data-tt-move-index="${idx}" aria-label="ย้ายวันหรือเวลาวิชา ${esc(item.course)}" title="ย้ายวัน/เวลา (รองรับคีย์บอร์ด)">⇄</button>
+                      <button type="button" class="tt2d-del" data-tt-delete-index="${idx}" aria-label="ลบวิชา ${esc(item.course)}" title="ลบวิชานี้">×</button>
+                    </span>
                   </div>
                   <strong class="tt2d-title">${esc(item.course)}</strong>
                   ${item.room || item.code ? `<span class="tt2d-meta">${esc([item.code, item.room].filter(Boolean).join(" · "))}</span>` : ""}
@@ -203,10 +206,15 @@
       event.dataTransfer.effectAllowed = "move";
     });
 
+    let activeDropCell = null;
+
     containerEl.addEventListener("dragend", event => {
       const block = event.target.closest("[data-tt-drag-index]");
       if (block) block.classList.remove("is-dragging");
-      containerEl.querySelectorAll(".is-drop-over").forEach(el => el.classList.remove("is-drop-over"));
+      if (activeDropCell) {
+        activeDropCell.classList.remove("is-drop-over");
+        activeDropCell = null;
+      }
       draggedIndex = null;
     });
 
@@ -215,21 +223,29 @@
       if (!cell || draggedIndex === null) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = "move";
-      containerEl.querySelectorAll(".is-drop-over").forEach(el => {
-        if (el !== cell) el.classList.remove("is-drop-over");
-      });
-      cell.classList.add("is-drop-over");
+      if (activeDropCell !== cell) {
+        if (activeDropCell) activeDropCell.classList.remove("is-drop-over");
+        cell.classList.add("is-drop-over");
+        activeDropCell = cell;
+      }
     });
 
     containerEl.addEventListener("dragleave", event => {
       const cell = event.target.closest("[data-tt-drop]");
-      if (cell) cell.classList.remove("is-drop-over");
+      if (cell && cell === activeDropCell) {
+        cell.classList.remove("is-drop-over");
+        activeDropCell = null;
+      }
     });
 
     containerEl.addEventListener("drop", event => {
       const cell = event.target.closest("[data-tt-drop]");
       if (!cell) return;
       event.preventDefault();
+      if (activeDropCell) {
+        activeDropCell.classList.remove("is-drop-over");
+        activeDropCell = null;
+      }
       cell.classList.remove("is-drop-over");
       const idx = draggedIndex !== null ? draggedIndex : Number(event.dataTransfer.getData("text/plain"));
       const schedule = getSchedule();
@@ -263,6 +279,48 @@
     });
 
     containerEl.addEventListener("click", event => {
+      const moveBtn = event.target.closest("[data-tt-move-index]");
+      if (moveBtn) {
+        event.stopPropagation();
+        const idx = Number(moveBtn.dataset.ttMoveIndex);
+        const schedule = getSchedule();
+        const item = schedule[idx];
+        if (!item) return;
+        const dlg = document.querySelector("#dialog");
+        if (!dlg) return;
+        const dayOptions = DAYS.map(d => `<option value="${esc(d)}"${d === item.day ? " selected" : ""}>วัน${esc(d)}</option>`).join("");
+        dlg.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">ย้ายวัน/เวลาวิชา ${esc(item.course)}</h2>
+          <button type="button" class="quiet" data-tt-move-cancel>ปิด</button></div>
+          <form class="form" data-tt-move-form>
+            <label class="field">วันเรียน<select name="day">${dayOptions}</select></label>
+            <div class="field-grid">
+              <label class="field">เวลาเริ่ม<input type="time" name="start" value="${esc(item.start)}" required></label>
+              <label class="field">เวลาสิ้นสุด<input type="time" name="end" value="${esc(item.end)}" required></label>
+            </div>
+            <p class="helper" role="alert" data-tt-move-error></p>
+            <div class="actions"><button type="submit" class="primary">บันทึกเวลาย้าย</button>
+              <button type="button" class="secondary" data-tt-move-cancel>ยกเลิก</button></div>
+          </form>`;
+        dlg.showModal();
+        dlg.querySelectorAll("[data-tt-move-cancel]").forEach(btn => btn.addEventListener("click", () => { dlg.close(); moveBtn.focus(); }));
+        dlg.querySelector("[data-tt-move-form]")?.addEventListener("submit", e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const day = String(fd.get("day") || item.day);
+          const start = String(fd.get("start") || "");
+          const end = String(fd.get("end") || "");
+          if (!start || !end || start >= end) {
+            const errEl = dlg.querySelector("[data-tt-move-error]");
+            if (errEl) errEl.textContent = "เวลาสิ้นสุดต้องมากกว่าเวลาเริ่ม";
+            return;
+          }
+          const next = schedule.map((entry, i) => (i === idx ? { ...entry, day, start, end } : entry));
+          dlg.close();
+          onSaveSchedule(next, `ย้ายวิชา ${item.course} ไปวัน${day} ${start}–${end} น. แล้ว`);
+        });
+        return;
+      }
+
       const delBtn = event.target.closest("[data-tt-delete-index]");
       if (!delBtn) return;
       event.stopPropagation();

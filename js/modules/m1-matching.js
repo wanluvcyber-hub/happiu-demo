@@ -659,7 +659,7 @@
       return '<li class="m1-factor-row">' +
         '<div class="m1-factor-meta"><span>' + esc(label) + " (" + esc(max) + "%)</span>" +
         "<strong>" + esc(val) + "/" + esc(max) + "</strong></div>" +
-        '<div class="m1-factor-bar" role="progressbar" aria-valuenow="' + esc(val) +
+        '<div class="m1-factor-bar" role="progressbar" aria-label="' + esc(label) + '" aria-valuenow="' + esc(val) +
         '" aria-valuemin="0" aria-valuemax="' + esc(max) + '">' +
         '<span class="m1-factor-fill" style="width:' + pct + '%"></span></div>' +
         "</li>";

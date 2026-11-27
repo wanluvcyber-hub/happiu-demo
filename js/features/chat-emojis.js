@@ -29,6 +29,7 @@
     chars.forEach((c, i) => {
       const el = document.createElement("span");
       el.className = "chat-burst-particle";
+      el.setAttribute("aria-hidden", "true");
       el.textContent = c;
       el.style.left = (cx + (i - 1) * 14) + "px";
       el.style.top = cy + "px";
@@ -65,11 +66,11 @@
 
   window.__happiuChatEmoji = {
     renderQuickBar() {
-      return '<div class="chat-quick-emojis" aria-label="สติ๊กเกอร์และอีโมจิส่งด่วน">' +
+      return '<div class="chat-quick-emojis" role="group" aria-label="สติ๊กเกอร์และอีโมจิส่งด่วน">' +
         '<span class="quick-label">ส่งด่วน:</span>' +
-        QUICK.map(em => '<button type="button" class="chat-quick-btn" data-chat-quick-send="' + em + '" title="กดเพื่อส่ง ' + em + ' ทันที">' + em + '</button>').join("") +
-        '<button type="button" class="chat-quick-btn is-sticker-shortcut" data-chat-sticker="hi" title="ส่งสติ๊กเกอร์สวัสดีทันที">🐘 สวัสดี</button>' +
-        '<button type="button" class="chat-quick-btn is-sticker-shortcut" data-chat-sticker="ready" title="ส่งสติ๊กเกอร์พร้อมทำงานทันที">✅ พร้อมเข้างาน</button>' +
+        QUICK.map(em => '<button type="button" class="chat-quick-btn" data-chat-quick-send="' + em + '" aria-label="ส่งอีโมจิ ' + em + ' ทันที" title="กดเพื่อส่ง ' + em + ' ทันที">' + em + '</button>').join("") +
+        '<button type="button" class="chat-quick-btn is-sticker-shortcut" data-chat-sticker="hi" aria-label="ส่งสติ๊กเกอร์สวัสดีทันที" title="ส่งสติ๊กเกอร์สวัสดีทันที">🐘 สวัสดี</button>' +
+        '<button type="button" class="chat-quick-btn is-sticker-shortcut" data-chat-sticker="ready" aria-label="ส่งสติ๊กเกอร์พร้อมเข้างานทันที" title="ส่งสติ๊กเกอร์พร้อมทำงานทันที">✅ พร้อมเข้างาน</button>' +
         '<button type="button" class="chat-quick-btn is-sticker-shortcut" data-open-stickers>ทั้งหมด</button>' +
       '</div>';
     },
@@ -80,7 +81,7 @@
           '<div class="chat-emoji-tabs" role="tablist">' +
             TABS.map(t => '<button type="button" class="chat-emoji-tab" role="tab" data-emoji-tab="' + t.id + '" aria-selected="' + (t.id === activeTab) + '">' + t.label + '</button>').join("") +
           '</div>' +
-          '<div data-emoji-body>' + renderPanelBody(activeTab) + '</div>' +
+          '<div data-emoji-body role="tabpanel">' + renderPanelBody(activeTab) + '</div>' +
         '</div>' +
       '</details>';
     },

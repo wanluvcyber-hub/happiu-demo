@@ -203,34 +203,42 @@
     return NU_FACULTIES.find(f => f.faculty === t) || null;
   }
 
+  let comboSeq = 0;
   function renderFacultyMajorFields({
     facultyValue = "",
     majorValue = "",
     facultyLabel = "คณะ (สำหรับนิสิต มน.)",
     majorLabel = "สาขาวิชา (สำหรับนิสิต มน.)"
   } = {}) {
+    const uid = ++comboSeq;
+    const facInputId = `nu-faculty-input-${uid}`;
+    const facListId = `nu-faculty-list-${uid}`;
+    const majInputId = `nu-major-input-${uid}`;
+    const majListId = `nu-major-list-${uid}`;
     return `
       <div class="field-grid nu-faculty-major-pair" data-nu-pair>
         <div class="field nu-combo" data-nu-combo="faculty">
-          <label>${esc(facultyLabel)}</label>
+          <label for="${facInputId}">${esc(facultyLabel)}</label>
           <div class="nu-combo-input-wrap">
-            <input type="text" name="faculty" value="${esc(facultyValue)}" autocomplete="off"
+            <input id="${facInputId}" type="text" name="faculty" value="${esc(facultyValue)}" autocomplete="off"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${facListId}"
                    placeholder="พิมพ์ค้นหาหรือเลือกคณะ เช่น วิทยาศาสตร์, บริหาร..."
-                   aria-autocomplete="list" aria-expanded="false" data-nu-input="faculty">
+                   data-nu-input="faculty">
             <button type="button" class="nu-combo-toggle" data-nu-toggle="faculty" aria-label="เปิดรายชื่อคณะทั้งหมด">▾</button>
           </div>
-          <ul class="nu-combo-list" role="listbox" data-nu-list="faculty" hidden></ul>
+          <ul id="${facListId}" class="nu-combo-list" role="listbox" aria-label="รายชื่อคณะ" data-nu-list="faculty" hidden></ul>
         </div>
 
         <div class="field nu-combo" data-nu-combo="major">
-          <label>${esc(majorLabel)}</label>
+          <label for="${majInputId}">${esc(majorLabel)}</label>
           <div class="nu-combo-input-wrap">
-            <input type="text" name="major" value="${esc(majorValue)}" autocomplete="off"
+            <input id="${majInputId}" type="text" name="major" value="${esc(majorValue)}" autocomplete="off"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${majListId}"
                    placeholder="พิมพ์ค้นหาหรือเลือกสาขา เช่น วิทยาการคอมฯ, การตลาด..."
-                   aria-autocomplete="list" aria-expanded="false" data-nu-input="major">
+                   data-nu-input="major">
             <button type="button" class="nu-combo-toggle" data-nu-toggle="major" aria-label="เปิดรายชื่อสาขาทั้งหมด">▾</button>
           </div>
-          <ul class="nu-combo-list" role="listbox" data-nu-list="major" hidden></ul>
+          <ul id="${majListId}" class="nu-combo-list" role="listbox" aria-label="รายชื่อสาขาวิชา" data-nu-list="major" hidden></ul>
         </div>
       </div>
     `;
@@ -371,6 +379,20 @@
 
     if (!event.target.closest("[data-nu-combo]")) {
       closeAllCombos();
+    }
+  });
+
+  // Keyboard activation (Enter / Space) on combobox toggle buttons
+  document.addEventListener("click", event => {
+    const toggle = event.target.closest("[data-nu-toggle]");
+    if (!toggle || event.detail !== 0) return;
+    const combo = toggle.closest("[data-nu-combo]");
+    const list = combo?.querySelector("[data-nu-list]");
+    if (list && !list.hidden) {
+      closeAllCombos();
+    } else if (combo) {
+      combo.querySelector("[data-nu-input]")?.focus();
+      populateComboList(combo, "", true);
     }
   });
 

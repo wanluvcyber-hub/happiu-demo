@@ -17,18 +17,21 @@
     }
   }
 
+  const thaiDateFmt = new Intl.DateTimeFormat("th-TH", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+  const thaiTimeFmt = new Intl.DateTimeFormat("th-TH", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  });
+
   function formatThaiDateTime(date = new Date()) {
-    const d = new Intl.DateTimeFormat("th-TH", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric"
-    }).format(date);
-    const t = new Intl.DateTimeFormat("th-TH", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false
-    }).format(date);
+    const d = thaiDateFmt.format(date);
+    const t = thaiTimeFmt.format(date);
     return { dateText: d, timeText: t + " น.", fullText: `${d} · ${t} น.` };
   }
 
@@ -151,7 +154,7 @@
           <button type="button" class="secondary" data-switch-camera>สลับกล้อง</button>
           <label class="secondary photo-upload-btn">
             เลือก/อัปโหลดรูป
-            <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-photo-file hidden>
+            <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-photo-file class="sr-only">
           </label>
         </div>
 
