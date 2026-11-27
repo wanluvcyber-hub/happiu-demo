@@ -1,5 +1,5 @@
 const express = require("express");
-const { getDb, makeId, getFullState } = require("../db");
+const { getDb, makeId, getScopedState } = require("../db");
 const { requireRole, optionalAuth } = require("../middleware/auth");
 const { saveDataUrlImage } = require("./uploads");
 const { validateAndNormalizeAvailability } = require("../../js/modules/m1-matching");
@@ -49,7 +49,7 @@ router.post("/", requireRole("student"), (req, res) => {
         SET category = ?, subject = ?, level = ?, rate = ?, format = ?, availability = ?, experience = ?, banner_url = ?, banner_text = ?
         WHERE id = ?
       `).run(category, subject, level, rate, format, availability, experience, nextBannerUrl, bannerText, id);
-      return res.json({ tutorId: id, state: getFullState(db) });
+      return res.json({ tutorId: id, state: getScopedState(db, req.user) });
     }
 
     const newId = makeId("tutor");
@@ -58,7 +58,7 @@ router.post("/", requireRole("student"), (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(newId, req.user.entityId, category, subject, level, rate, format, availability, experience, bannerUrl, bannerText);
 
-    res.status(201).json({ tutorId: newId, state: getFullState(db) });
+    res.status(201).json({ tutorId: newId, state: getScopedState(db, req.user) });
   } catch (err) {
     res.status(400).json({ error: err.message || "บันทึกประกาศติวเตอร์ไม่สำเร็จ" });
   }
@@ -75,7 +75,7 @@ router.delete("/:id", requireRole("student"), (req, res) => {
   db.prepare("DELETE FROM tutor_requests WHERE tutor_id = ?").run(tutor.id);
   db.prepare("DELETE FROM tutor_reviews WHERE tutor_id = ?").run(tutor.id);
   db.prepare("DELETE FROM tutors WHERE id = ?").run(tutor.id);
-  res.json({ deleted: true, state: getFullState(db) });
+  res.json({ deleted: true, state: getScopedState(db, req.user) });
 });
 
 // Send contact request to a tutor
@@ -96,7 +96,7 @@ router.post("/:id/requests", optionalAuth, (req, res) => {
     VALUES (?, ?, ?, ?, ?)
   `).run(makeId("treq"), tutor.id, name, contact, message);
 
-  res.status(201).json({ state: getFullState(db) });
+  res.status(201).json({ state: getScopedState(db, req.user) });
 });
 
 // Add a review for a tutor
@@ -117,7 +117,7 @@ router.post("/:id/reviews", optionalAuth, (req, res) => {
     VALUES (?, ?, ?, ?, ?)
   `).run(makeId("trev"), tutor.id, reviewerName, rating, comment);
 
-  res.status(201).json({ state: getFullState(db) });
+  res.status(201).json({ state: getScopedState(db, req.user) });
 });
 
 module.exports = router;

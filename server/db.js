@@ -58,8 +58,10 @@ function parseJson(str, fallback) {
   try { return JSON.parse(str); } catch { return fallback; }
 }
 
+const crypto = require("crypto");
+
 function makeId(prefix) {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  return `${prefix}-${Date.now().toString(36)}-${crypto.randomBytes(6).toString("hex")}`;
 }
 
 function inferJobType(job) {
@@ -264,6 +266,124 @@ function getFullState(db = getDb()) {
   };
 }
 
+function getScopedState(db = getDb(), user = null) {
+  const full = getFullState(db);
+  if (user && user.role === "admin") {
+    return full;
+  }
+
+  const publicEmployer = emp => ({
+    id: emp.id,
+    name: emp.name,
+    type: emp.type,
+    status: emp.status,
+    contact: emp.status === "verified" ? emp.contact : "",
+    reason: "",
+    document: ""
+  });
+
+  // Guest: public verified jobs & public tutor listings only (zero PII, zero chats/slips/reports)
+  if (!user) {
+    const employers = {};
+    for (const [id, emp] of Object.entries(full.employers)) {
+      if (emp.status === "verified") employers[id] = publicEmployer(emp);
+    }
+    const jobs = full.jobs.filter(j => j.status === "live" && employers[j.employer]);
+    const tutors = full.tutors.map(t => ({ ...t, requests: [] }));
+    return {
+      students: {},
+      employers,
+      jobs,
+      applications: [],
+      workSessions: [],
+      tutors,
+      reports: [],
+      skillMatchingVersion: 1
+    };
+  }
+
+  if (user.role === "student") {
+    const myId = user.entityId;
+    const students = {};
+    if (myId && full.students[myId]) students[myId] = full.students[myId];
+    const applications = full.applications.filter(a => a.student === myId);
+    const myJobIds = new Set(applications.map(a => a.job));
+    const myEmpIds = new Set(applications.map(a => full.jobs.find(j => j.id === a.job)?.employer).filter(Boolean));
+    const employers = {};
+    for (const [id, emp] of Object.entries(full.employers)) {
+      if (emp.status === "verified" || myEmpIds.has(id)) employers[id] = publicEmployer(emp);
+    }
+    const jobs = full.jobs.filter(j => (j.status === "live" && employers[j.employer]) || myJobIds.has(j.id));
+    const workSessions = full.workSessions.filter(ws => ws.studentId === myId);
+    const reports = full.reports.filter(r => r.student === myId);
+    const tutors = full.tutors.map(t => ({
+      ...t,
+      requests: t.ownerId === myId ? t.requests : []
+    }));
+    return {
+      students,
+      employers,
+      jobs,
+      applications,
+      workSessions,
+      tutors,
+      reports,
+      skillMatchingVersion: 1
+    };
+  }
+
+  if (user.role === "employer") {
+    const myEmpId = user.entityId;
+    const myJobIds = new Set(full.jobs.filter(j => j.employer === myEmpId).map(j => j.id));
+    const applications = full.applications.filter(a => myJobIds.has(a.job));
+    const applicantIds = new Set(applications.map(a => a.student));
+    const students = {};
+    for (const sid of applicantIds) {
+      const s = full.students[sid];
+      if (!s) continue;
+      // Expose only non-sensitive profile summary + schedule needed for shift matching
+      students[sid] = {
+        id: s.id,
+        code: "",
+        name: s.name,
+        nick: s.nick,
+        year: s.year,
+        faculty: s.faculty,
+        major: s.major,
+        contact: "",
+        photo: s.photo,
+        intro: s.intro,
+        skills: s.skills,
+        experience: s.experience,
+        interests: s.interests,
+        availability: s.availability,
+        schedule: s.schedule
+      };
+    }
+    const employers = {};
+    for (const [id, emp] of Object.entries(full.employers)) {
+      if (id === myEmpId) employers[id] = emp;
+      else if (emp.status === "verified") employers[id] = publicEmployer(emp);
+    }
+    const jobs = full.jobs.filter(j => j.employer === myEmpId || (j.status === "live" && employers[j.employer]));
+    const workSessions = full.workSessions.filter(ws => ws.employerId === myEmpId || myJobIds.has(ws.jobId));
+    const reports = full.reports.filter(r => myJobIds.has(r.job));
+    const tutors = full.tutors.map(t => ({ ...t, requests: [] }));
+    return {
+      students,
+      employers,
+      jobs,
+      applications,
+      workSessions,
+      tutors,
+      reports,
+      skillMatchingVersion: 1
+    };
+  }
+
+  return getScopedState(db, null);
+}
+
 module.exports = {
   ROOT_DIR,
   DATA_DIR,
@@ -275,5 +395,6 @@ module.exports = {
   parseJson,
   makeId,
   inferJobType,
-  getFullState
+  getFullState,
+  getScopedState
 };

@@ -11,12 +11,15 @@
     "seed": "node server/seed.js",
     "db:reset": "node server/seed.js --force",
     "db:inspect": "node server/db-tools.js",
-    "test": "node --test server/tests/api.test.js"
+    "test": "NODE_ENV=test node --test server/tests/*.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "compression": "^1.8.2",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.5.0"
   }

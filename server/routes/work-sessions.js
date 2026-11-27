@@ -1,8 +1,8 @@
 const express = require("express");
 const fs = require("fs");
-const { getDb, makeId, parseJson, getFullState } = require("../db");
+const { getDb, makeId, parseJson, getScopedState } = require("../db");
 const { requireAuth, requireRole } = require("../middleware/auth");
-const { saveDataUrlImage, makeUploader } = require("./uploads");
+const { saveDataUrlImage, makeUploader, verifyUploadedFileMagic } = require("./uploads");
 
 const router = express.Router();
 const checkinUpload = makeUploader("checkins");
@@ -51,15 +51,17 @@ function computeSessionEarnings(jobRow, checkInIso, checkOutIso, shiftId) {
 
 router.get("/", requireAuth, (req, res) => {
   const db = getDb();
+  const limit = Math.max(1, Math.min(200, Number(req.query?.limit) || 100));
+  const offset = Math.max(0, Number(req.query?.offset) || 0);
   let rows = [];
   if (req.user.role === "student") {
-    rows = db.prepare("SELECT * FROM work_sessions WHERE student_id = ? ORDER BY check_in_at DESC").all(req.user.entityId);
+    rows = db.prepare("SELECT * FROM work_sessions WHERE student_id = ? ORDER BY check_in_at DESC LIMIT ? OFFSET ?").all(req.user.entityId, limit, offset);
   } else if (req.user.role === "employer") {
-    rows = db.prepare("SELECT * FROM work_sessions WHERE employer_id = ? ORDER BY check_in_at DESC").all(req.user.entityId);
+    rows = db.prepare("SELECT * FROM work_sessions WHERE employer_id = ? ORDER BY check_in_at DESC LIMIT ? OFFSET ?").all(req.user.entityId, limit, offset);
   } else {
-    rows = db.prepare("SELECT * FROM work_sessions ORDER BY check_in_at DESC").all();
+    rows = db.prepare("SELECT * FROM work_sessions ORDER BY check_in_at DESC LIMIT ? OFFSET ?").all(limit, offset);
   }
-  res.json({ sessions: rows });
+  res.json({ sessions: rows, limit, offset });
 });
 
 // Student Check-in with Photo (creates a new round in work_sessions — supports unlimited rounds!)
@@ -70,17 +72,21 @@ router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), 
     const note = String(req.body?.note || "").trim().slice(0, 300);
 
     if (!applicationId) {
+      cleanupUploadedFiles(req);
       return res.status(400).json({ error: "ไม่พบรหัสใบสมัครงาน" });
     }
 
     const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(applicationId);
     if (!app || app.student_id !== req.user.entityId) {
+      cleanupUploadedFiles(req);
       return res.status(404).json({ error: "ไม่พบงานของคุณในระบบ" });
     }
     if (app.status === "resigned") {
+      cleanupUploadedFiles(req);
       return res.status(400).json({ error: "คุณแจ้งลาออกจากงานนี้แล้ว ไม่สามารถเช็กอินรอบใหม่ได้" });
     }
     if (app.status !== "accepted") {
+      cleanupUploadedFiles(req);
       return res.status(400).json({ error: "ต้องได้รับการรับเข้าทำงานก่อนจึงจะเช็กอินได้" });
     }
 
@@ -89,16 +95,22 @@ router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), 
       .prepare("SELECT id FROM work_sessions WHERE application_id = ? AND status = 'checked_in'")
       .get(applicationId);
     if (openSession) {
+      cleanupUploadedFiles(req);
       return res.status(409).json({ error: "คุณเช็กอินรอบปัจจุบันค้างอยู่ กรุณาเช็กเอาต์ก่อนเริ่มรอบใหม่" });
     }
 
     let photoUrl = "";
     if (req.file) {
+      if (!verifyUploadedFileMagic(req.file.path)) {
+        cleanupUploadedFiles(req);
+        return res.status(400).json({ error: "เนื้อหาไฟล์ไม่ใช่รูปภาพ JPG, PNG หรือ WebP ที่ถูกต้อง" });
+      }
       photoUrl = `/uploads/checkins/${req.file.filename}`;
     } else if (req.body?.photoDataUrl) {
       photoUrl = saveDataUrlImage(req.body.photoDataUrl, "checkins");
     }
     if (!photoUrl) {
+      cleanupUploadedFiles(req);
       return res.status(400).json({ error: "กรุณาถ่ายรูปหรือแนบรูปยืนยันการเข้าทำงานก่อนเช็กอิน" });
     }
 
@@ -130,7 +142,7 @@ router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), 
     const session = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(sessionId);
     res.status(201).json({
       session,
-      state: getFullState(db)
+      state: getScopedState(db, req.user)
     });
   } catch (err) {
     res.status(400).json({ error: err.message || "เช็กอินไม่สำเร็จ" });
@@ -177,7 +189,7 @@ router.post("/:id/check-out", requireRole("student"), checkinUpload.single("phot
     const updated = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(session.id);
     res.json({
       session: updated,
-      state: getFullState(db)
+      state: getScopedState(db, req.user)
     });
   } catch (err) {
     res.status(400).json({ error: err.message || "เช็กเอาต์ไม่สำเร็จ" });
@@ -202,7 +214,7 @@ router.patch("/:id/approve", requireRole("employer"), (req, res) => {
   const updated = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(session.id);
   res.json({
     session: updated,
-    state: getFullState(db)
+    state: getScopedState(db, req.user)
   });
 });
 
@@ -246,7 +258,7 @@ router.patch(
       const updated = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(session.id);
       res.json({
         session: updated,
-        state: getFullState(db)
+        state: getScopedState(db, req.user)
       });
     } catch (err) {
       cleanupUploadedFiles(req);

@@ -1,5 +1,5 @@
 const express = require("express");
-const { getDb, makeId, parseJson, getFullState } = require("../db");
+const { getDb, makeId, parseJson, getScopedState } = require("../db");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { saveDataUrlImage } = require("./uploads");
 
@@ -36,7 +36,7 @@ router.post("/", requireRole("student"), (req, res) => {
     return res.status(200).json({
       duplicate: true,
       applicationId: existing.id,
-      state: getFullState(db)
+      state: getScopedState(db, req.user)
     });
   }
 
@@ -63,7 +63,7 @@ router.post("/", requireRole("student"), (req, res) => {
 
   res.status(201).json({
     applicationId: appId,
-    state: getFullState(db)
+    state: getScopedState(db, req.user)
   });
 });
 
@@ -119,7 +119,7 @@ router.patch("/:id/hiring", requireRole("employer"), (req, res) => {
     app.id
   );
 
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Employer sends shift offer
@@ -142,7 +142,7 @@ router.patch("/:id/offer", requireRole("employer"), (req, res) => {
   db.prepare("UPDATE applications SET shift_id = ?, status = 'offered', updated_at = ? WHERE id = ?")
     .run(shiftId, new Date().toISOString(), app.id);
 
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Employer declines applicant
@@ -155,7 +155,7 @@ router.patch("/:id/decline", requireRole("employer"), (req, res) => {
   const nowIso = new Date().toISOString();
   db.prepare("UPDATE applications SET status = 'declined', closed_at = ?, updated_at = ? WHERE id = ?")
     .run(nowIso, nowIso, app.id);
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Student accepts shift offer
@@ -171,7 +171,7 @@ router.patch("/:id/accept", requireRole("student"), (req, res) => {
   const nowIso = new Date().toISOString();
   db.prepare("UPDATE applications SET status = 'accepted', hiring_stage = 'hired', work_status = 'ready', updated_at = ? WHERE id = ?")
     .run(nowIso, app.id);
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Student withdraws pending application
@@ -187,7 +187,7 @@ router.patch("/:id/withdraw", requireRole("student"), (req, res) => {
   const nowIso = new Date().toISOString();
   db.prepare("UPDATE applications SET status = 'withdrawn', shift_id = NULL, closed_at = ?, updated_at = ? WHERE id = ?")
     .run(nowIso, nowIso, app.id);
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Student declines shift offer
@@ -203,7 +203,7 @@ router.patch("/:id/decline-offer", requireRole("student"), (req, res) => {
   const nowIso = new Date().toISOString();
   db.prepare("UPDATE applications SET status = 'offer_declined', shift_id = NULL, closed_at = ?, updated_at = ? WHERE id = ?")
     .run(nowIso, nowIso, app.id);
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Student RESIGNS from an accepted job (stops new check-ins, preserves all past sessions & earnings)
@@ -248,7 +248,7 @@ router.post("/:id/resign", requireRole("student"), (req, res) => {
     nowIso
   );
 
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Send chat message (unified per student_id::employer_id thread!)
@@ -285,7 +285,7 @@ router.post("/:id/messages", requireAuth, (req, res) => {
     res.status(201).json({
       messageId: msgId,
       threadKey,
-      state: getFullState(db)
+      state: getScopedState(db, req.user)
     });
   } catch (err) {
     res.status(400).json({ error: err.message || "ส่งข้อความไม่สำเร็จ" });
@@ -315,7 +315,7 @@ router.post("/:id/review", requireAuth, (req, res) => {
     return res.status(403).json({ error: "ไม่มีสิทธิ์ประเมินรายการนี้" });
   }
 
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 module.exports = router;

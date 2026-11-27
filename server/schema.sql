@@ -222,14 +222,22 @@ CREATE TABLE IF NOT EXISTS reports (
 -- ----------------------------------------------------------------------------
 -- Indexes เพิ่มความเร็วในการค้นหา
 -- ----------------------------------------------------------------------------
+CREATE INDEX IF NOT EXISTS idx_users_identifier_upper ON users(UPPER(identifier));
 CREATE INDEX IF NOT EXISTS idx_jobs_employer_status ON jobs(employer_id, status);
+CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 CREATE INDEX IF NOT EXISTS idx_apps_student ON applications(student_id, status);
 CREATE INDEX IF NOT EXISTS idx_apps_employer ON applications(employer_id, status);
+CREATE INDEX IF NOT EXISTS idx_apps_job ON applications(job_id);
+CREATE INDEX IF NOT EXISTS idx_apps_student_job ON applications(student_id, job_id);
 CREATE INDEX IF NOT EXISTS idx_chat_thread ON chat_messages(thread_key, created_at);
 CREATE INDEX IF NOT EXISTS idx_ws_app ON work_sessions(application_id, check_in_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ws_student ON work_sessions(student_id, status);
 CREATE INDEX IF NOT EXISTS idx_ws_employer ON work_sessions(employer_id, status);
 CREATE INDEX IF NOT EXISTS idx_tutors_owner ON tutors(owner_id);
+CREATE INDEX IF NOT EXISTS idx_tutor_requests_tutor ON tutor_requests(tutor_id);
+CREATE INDEX IF NOT EXISTS idx_tutor_reviews_tutor ON tutor_reviews(tutor_id);
+CREATE INDEX IF NOT EXISTS idx_reports_student ON reports(student_id);
+CREATE INDEX IF NOT EXISTS idx_reports_job ON reports(job_id);
 
 -- ----------------------------------------------------------------------------
 -- SQL Views สำหรับเปิดดูและตรวจสอบข้อมูลง่ายๆ ใน SQLite Viewer

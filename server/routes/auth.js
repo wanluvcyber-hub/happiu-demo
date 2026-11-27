@@ -1,9 +1,10 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
-const { getDb, makeId, getFullState } = require("../db");
-const { signToken, requireAuth } = require("../middleware/auth");
+const { getDb, makeId, getScopedState } = require("../db");
+const { signToken, setAuthCookie, clearAuthCookie, requireAuth } = require("../middleware/auth");
 
 const router = express.Router();
+const BCRYPT_ROUNDS = process.env.NODE_ENV === "test" ? 8 : 12;
 
 function formatUserResponse(user) {
   return {
@@ -16,7 +17,7 @@ function formatUserResponse(user) {
 }
 
 // Unified Login: single identifier field (Student ID / Staff ID / Employer Email) + password
-router.post("/login", (req, res) => {
+router.post("/login", async (req, res) => {
   const db = getDb();
   const rawId = String(req.body?.identifier || "").trim();
   const password = String(req.body?.password || "");
@@ -28,20 +29,23 @@ router.post("/login", (req, res) => {
   const normalized = rawId.includes("@") ? rawId.toLowerCase() : rawId.toUpperCase();
   const user = db.prepare("SELECT * FROM users WHERE UPPER(identifier) = UPPER(?)").get(normalized);
 
-  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+  const ok = user ? await bcrypt.compare(password, user.password_hash) : false;
+  if (!user || !ok) {
     return res.status(401).json({ error: "รหัสประจำตัว/อีเมล หรือรหัสผ่านไม่ถูกต้อง" });
   }
 
+  const formatted = formatUserResponse(user);
   const token = signToken(user);
+  setAuthCookie(res, token);
   res.json({
     token,
-    user: formatUserResponse(user),
-    state: getFullState(db)
+    user: formatted,
+    state: getScopedState(db, formatted)
   });
 });
 
 // Unified Registration: Student (by Student ID) or Employer (by Email)
-router.post("/register", (req, res) => {
+router.post("/register", async (req, res) => {
   const db = getDb();
   const rawId = String(req.body?.identifier || "").trim();
   const password = String(req.body?.password || "");
@@ -50,8 +54,8 @@ router.post("/register", (req, res) => {
   if (!rawId || !password || !displayName) {
     return res.status(400).json({ error: "กรุณากรอกรหัสนิสิต/อีเมล ชื่อ และรหัสผ่านให้ครบ" });
   }
-  if (password.length < 4) {
-    return res.status(400).json({ error: "รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร" });
+  if (password.length < 6 || password.length > 72) {
+    return res.status(400).json({ error: "รหัสผ่านต้องมี 6–72 ตัวอักษร" });
   }
 
   const isEmail = rawId.includes("@");
@@ -63,7 +67,7 @@ router.post("/register", (req, res) => {
     return res.status(409).json({ error: isEmail ? "อีเมลนี้มีบัญชีในระบบแล้ว" : "รหัสนิสิตนี้มีบัญชีในระบบแล้ว" });
   }
 
-  const passwordHash = bcrypt.hashSync(password, 8);
+  const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
   const userId = makeId("usr");
 
   if (role === "student") {
@@ -85,11 +89,13 @@ router.post("/register", (req, res) => {
     `).run(userId, identifier, passwordHash, displayName, studentId);
 
     const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+    const formatted = formatUserResponse(user);
     const token = signToken(user);
+    setAuthCookie(res, token);
     return res.status(201).json({
       token,
-      user: formatUserResponse(user),
-      state: getFullState(db)
+      user: formatted,
+      state: getScopedState(db, formatted)
     });
   }
 
@@ -108,19 +114,26 @@ router.post("/register", (req, res) => {
   `).run(userId, identifier, passwordHash, displayName, empId);
 
   const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+  const formatted = formatUserResponse(user);
   const token = signToken(user);
+  setAuthCookie(res, token);
   return res.status(201).json({
     token,
-    user: formatUserResponse(user),
-    state: getFullState(db)
+    user: formatted,
+    state: getScopedState(db, formatted)
   });
+});
+
+router.post("/logout", (_req, res) => {
+  clearAuthCookie(res);
+  res.json({ ok: true });
 });
 
 router.get("/me", requireAuth, (req, res) => {
   const db = getDb();
   res.json({
     user: req.user,
-    state: getFullState(db)
+    state: getScopedState(db, req.user)
   });
 });
 

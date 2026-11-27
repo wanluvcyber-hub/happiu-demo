@@ -14,6 +14,32 @@ const EXT_BY_MIME = {
   "image/webp": ".webp"
 };
 
+function detectImageMagic(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return "image/png";
+  // WebP: RIFF....WEBP
+  if (
+    buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
+    buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
+  ) return "image/webp";
+  return null;
+}
+
+function verifyUploadedFileMagic(filePath) {
+  try {
+    const fd = fs.openSync(filePath, "r");
+    const header = Buffer.alloc(16);
+    const bytesRead = fs.readSync(fd, header, 0, 16, 0);
+    fs.closeSync(fd);
+    return detectImageMagic(header.subarray(0, bytesRead));
+  } catch {
+    return null;
+  }
+}
+
 function makeUploader(folder) {
   const dest = path.join(UPLOADS_DIR, folder);
   fs.mkdirSync(dest, { recursive: true });
@@ -37,12 +63,13 @@ function saveDataUrlImage(dataUrl, folder) {
   if (typeof dataUrl !== "string") return null;
   const match = dataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if (!match) return null;
-  const mime = match[1];
   const buf = Buffer.from(match[2], "base64");
   if (buf.length > 8 * 1024 * 1024) throw new Error("ไฟล์รูปใหญ่เกิน 8 MB");
+  const detectedMime = detectImageMagic(buf);
+  if (!detectedMime) throw new Error("เนื้อหาไฟล์ไม่ใช่รูปภาพ JPG, PNG หรือ WebP ที่ถูกต้อง");
   const dest = path.join(UPLOADS_DIR, folder);
   fs.mkdirSync(dest, { recursive: true });
-  const filename = `${makeId(folder)}${EXT_BY_MIME[mime] || ".jpg"}`;
+  const filename = `${makeId(folder)}${EXT_BY_MIME[detectedMime] || ".jpg"}`;
   fs.writeFileSync(path.join(dest, filename), buf);
   return `/uploads/${folder}/${filename}`;
 }
@@ -75,6 +102,7 @@ router.get("/placeholder/:kind", (req, res) => {
       <text x="270" y="608" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="13">ภาพสลิปตัวอย่างสำหรับข้อมูลเริ่มต้นในระบบเดโม</text>
     </svg>`;
     res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=86400");
     return res.send(slipSvg);
   }
   const isOut = req.params.kind === "checkout";
@@ -94,14 +122,24 @@ router.get("/placeholder/:kind", (req, res) => {
     <text x="40" y="374" fill="#cbd5e1" font-family="sans-serif" font-size="14">ภาพตัวอย่างการลงเวลาเข้า-ออกงาน (ประทับเวลาจากระบบ HappiU)</text>
   </svg>`;
   res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=86400");
   res.send(svg);
 });
+
+function validateMultipartImage(req, folder) {
+  if (!req.file) return "";
+  if (!verifyUploadedFileMagic(req.file.path)) {
+    try { fs.unlinkSync(req.file.path); } catch {}
+    throw new Error("เนื้อหาไฟล์ไม่ใช่รูปภาพ JPG, PNG หรือ WebP ที่ถูกต้อง");
+  }
+  return `/uploads/${folder}/${req.file.filename}`;
+}
 
 router.post("/profile", requireAuth, profileUpload.single("photo"), (req, res) => {
   try {
     let url = "";
     if (req.file) {
-      url = `/uploads/profiles/${req.file.filename}`;
+      url = validateMultipartImage(req, "profiles");
     } else if (req.body?.photoDataUrl) {
       url = saveDataUrlImage(req.body.photoDataUrl, "profiles");
     }
@@ -121,7 +159,7 @@ router.post("/banner", requireAuth, bannerUpload.single("photo"), (req, res) => 
   try {
     let url = "";
     if (req.file) {
-      url = `/uploads/banners/${req.file.filename}`;
+      url = validateMultipartImage(req, "banners");
     } else if (req.body?.photoDataUrl) {
       url = saveDataUrlImage(req.body.photoDataUrl, "banners");
     }
@@ -136,7 +174,7 @@ router.post("/chat", requireAuth, chatUpload.single("photo"), (req, res) => {
   try {
     let url = "";
     if (req.file) {
-      url = `/uploads/chat/${req.file.filename}`;
+      url = validateMultipartImage(req, "chat");
     } else if (req.body?.photoDataUrl) {
       url = saveDataUrlImage(req.body.photoDataUrl, "chat");
     }
@@ -150,3 +188,4 @@ router.post("/chat", requireAuth, chatUpload.single("photo"), (req, res) => {
 module.exports = router;
 module.exports.saveDataUrlImage = saveDataUrlImage;
 module.exports.makeUploader = makeUploader;
+module.exports.verifyUploadedFileMagic = verifyUploadedFileMagic;

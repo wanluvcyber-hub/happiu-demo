@@ -1,5 +1,5 @@
 const express = require("express");
-const { getDb, makeId, getFullState } = require("../db");
+const { getDb, makeId, getScopedState } = require("../db");
 const { requireAuth, requireRole, optionalAuth } = require("../middleware/auth");
 const { seedDatabase } = require("../seed");
 const { saveDataUrlImage } = require("./uploads");
@@ -12,7 +12,7 @@ router.get("/state", optionalAuth, (req, res) => {
   const db = getDb();
   res.json({
     user: req.user || null,
-    state: getFullState(db)
+    state: getScopedState(db, req.user)
   });
 });
 
@@ -79,21 +79,26 @@ router.patch("/student/profile", requireRole("student"), (req, res) => {
       WHERE id = ?
     `).run(nick, faculty, major, intro, skills, experience, availability, interestsJson, photo, hideSkillsBanner, studentId);
 
-    // Also sync updated photo into active application snapshots so employers immediately see the real profile photo!
+    // Also sync updated photo into active application snapshots inside a single transaction
     if (photo !== student.photo) {
       const apps = db.prepare("SELECT id, profile_json FROM applications WHERE student_id = ?").all(studentId);
       const updateApp = db.prepare("UPDATE applications SET profile_json = ? WHERE id = ?");
-      for (const a of apps) {
-        try {
-          const snap = JSON.parse(a.profile_json || "{}");
+      db.exec("BEGIN");
+      try {
+        for (const a of apps) {
+          const snap = parseJson(a.profile_json, {});
           if (photo) snap.photo = photo;
           else delete snap.photo;
           updateApp.run(JSON.stringify(snap), a.id);
-        } catch {}
+        }
+        db.exec("COMMIT");
+      } catch (txErr) {
+        db.exec("ROLLBACK");
+        throw txErr;
       }
     }
 
-    res.json({ state: getFullState(db) });
+    res.json({ state: getScopedState(db, req.user) });
   } catch (err) {
     res.status(400).json({ error: err.message || "บันทึกโปรไฟล์ไม่สำเร็จ" });
   }
@@ -122,7 +127,7 @@ router.put("/student/schedule", requireRole("student"), (req, res) => {
   db.prepare("UPDATE students SET schedule_json = ? WHERE id = ?")
     .run(JSON.stringify(cleaned), req.user.entityId);
 
-  res.json({ schedule: cleaned, state: getFullState(db) });
+  res.json({ schedule: cleaned, state: getScopedState(db, req.user) });
 });
 
 // Employer creates or updates a job draft
@@ -162,7 +167,7 @@ router.post("/jobs", requireRole("employer"), (req, res) => {
       SET title=?, kind=?, job_type=?, category=?, location=?, pay_type=?, rate=?, distance=?, status='draft', deadline=?, doc=?, description=?, skills=?, required_skills=?, required_major=?, shifts_json=?
       WHERE id=?
     `).run(title, kind, jobType, category, location, payType, rate, distance, deadline, doc, description, skills, requiredSkills, requiredMajor, JSON.stringify(shifts), id);
-    return res.json({ jobId: id, state: getFullState(db) });
+    return res.json({ jobId: id, state: getScopedState(db, req.user) });
   }
 
   const newId = makeId("job");
@@ -172,7 +177,7 @@ router.post("/jobs", requireRole("employer"), (req, res) => {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?)
   `).run(newId, req.user.entityId, title, kind, jobType, category, location, payType, rate, distance, deadline, doc, description, skills, requiredSkills, requiredMajor, JSON.stringify(shifts));
 
-  res.status(201).json({ jobId: newId, state: getFullState(db) });
+  res.status(201).json({ jobId: newId, state: getScopedState(db, req.user) });
 });
 
 // Employer submits job for admin review
@@ -185,7 +190,7 @@ router.patch("/jobs/:id/submit", requireRole("employer"), (req, res) => {
     return res.status(400).json({ error: "ส่งข้อมูลผู้จ้างให้เจ้าหน้าที่รับรองก่อนส่งตรวจประกาศ" });
   }
   db.prepare("UPDATE jobs SET status = 'review' WHERE id = ?").run(job.id);
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Admin job decisions: publish / edits / reject
@@ -207,7 +212,7 @@ router.patch("/admin/jobs/:id", requireRole("admin"), (req, res) => {
     return res.status(400).json({ error: "คำสั่งไม่ถูกต้อง" });
   }
 
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Employer updates profile for verification
@@ -220,7 +225,7 @@ router.patch("/employer/profile", requireRole("employer"), (req, res) => {
 
   db.prepare("UPDATE employers SET contact = ?, document = ?, status = 'pending', reason = '' WHERE id = ?")
     .run(contact || emp.contact, doc || emp.document, emp.id);
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Admin employer verification
@@ -239,7 +244,7 @@ router.patch("/admin/employers/:id", requireRole("admin"), (req, res) => {
   } else {
     return res.status(400).json({ error: "คำสั่งไม่ถูกต้อง" });
   }
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 // Reports: student submits, employer replies, admin processes
@@ -251,20 +256,30 @@ router.post("/reports", requireRole("student"), (req, res) => {
   const attachment = String(req.body?.attachment || "").trim();
   if (!jobId || !detail) return res.status(400).json({ error: "ระบุรายละเอียดเรื่องที่แจ้งให้ครบ" });
 
+  const jobExists = db.prepare("SELECT id FROM jobs WHERE id = ?").get(jobId);
+  if (!jobExists) return res.status(404).json({ error: "ไม่พบงานที่ระบุ" });
+
   db.prepare(`
     INSERT INTO reports (id, student_id, job_id, status, reason, detail, attachment)
     VALUES (?, ?, ?, 'new', ?, ?, ?)
   `).run(makeId("report"), req.user.entityId, jobId, reason, detail, attachment);
 
-  res.status(201).json({ state: getFullState(db) });
+  res.status(201).json({ state: getScopedState(db, req.user) });
 });
 
 router.patch("/reports/:id/reply", requireRole("employer"), (req, res) => {
   const db = getDb();
   const reply = String(req.body?.reply || "").trim().slice(0, 600);
   if (!reply) return res.status(400).json({ error: "กรอกคำชี้แจงก่อนส่ง" });
-  db.prepare("UPDATE reports SET reply = ? WHERE id = ? AND status != 'closed'").run(reply, req.params.id);
-  res.json({ state: getFullState(db) });
+  const owned = db.prepare(`
+    SELECT r.id FROM reports r
+    JOIN jobs j ON j.id = r.job_id
+    WHERE r.id = ? AND j.employer_id = ? AND r.status != 'closed'
+  `).get(req.params.id, req.user.entityId);
+  if (!owned) return res.status(404).json({ error: "ไม่พบเรื่องร้องเรียนของร้านคุณ" });
+
+  db.prepare("UPDATE reports SET reply = ? WHERE id = ? AND status != 'closed'").run(reply, owned.id);
+  res.json({ state: getScopedState(db, req.user) });
 });
 
 router.patch("/admin/reports/:id", requireRole("admin"), (req, res) => {
@@ -286,14 +301,18 @@ router.patch("/admin/reports/:id", requireRole("admin"), (req, res) => {
   } else {
     return res.status(400).json({ error: "คำสั่งไม่ถูกต้อง" });
   }
-  res.json({ state: getFullState(db) });
+  res.json({ state: getScopedState(db, req.user) });
 });
 
-// Reset demo database
-router.post("/demo/reset", (_req, res) => {
+// Reset demo database — guarded for local dev / explicit demo flag only
+router.post("/demo/reset", optionalAuth, (req, res) => {
+  const allowDemo = process.env.NODE_ENV !== "production" || process.env.ENABLE_DEMO_RESET === "true";
+  if (!allowDemo || (process.env.NODE_ENV === "production" && req.user?.role !== "admin")) {
+    return res.status(403).json({ error: "ปิดใช้งานการรีเซ็ตข้อมูลเดโมในโหมด Production" });
+  }
   const db = getDb();
   seedDatabase(db, { force: true });
-  res.json({ ok: true, state: getFullState(db) });
+  res.json({ ok: true, state: getScopedState(db, req.user) });
 });
 
 module.exports = router;

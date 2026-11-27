@@ -256,8 +256,12 @@ test("2. Multi-session photo check-in/check-out, employer approval, payment & re
   const slipUrl = trackUpload(pay.data.session.payment_proof);
   assert.match(slipUrl, /^\/uploads\/slips\/.+\.png$/);
 
-  // Verify slip image is publicly fetchable as image/* and visible in both student & employer views/state
-  const slipHttp = await fetch(`${baseUrl}${slipUrl}`);
+  // Verify slip image is protected from unauthenticated access (401) and fetchable when authenticated (200)
+  const unauthSlip = await fetch(`${baseUrl}${slipUrl}`);
+  assert.equal(unauthSlip.status, 401);
+  const slipHttp = await fetch(`${baseUrl}${slipUrl}`, {
+    headers: { Authorization: `Bearer ${stuToken}` }
+  });
   assert.equal(slipHttp.status, 200);
   assert.match(slipHttp.headers.get("content-type") || "", /^image\//);
 
@@ -451,7 +455,11 @@ test("5. R2 Payment Slip Multipart FormData Upload, Non-Image Rejection & Placeh
   const slipUrl = trackUpload(okRes.data.session.payment_proof);
   assert.match(slipUrl, /^\/uploads\/slips\/.+\.png$/);
 
-  const imgFetch = await fetch(`${baseUrl}${slipUrl}`);
+  const unauthImg = await fetch(`${baseUrl}${slipUrl}`);
+  assert.equal(unauthImg.status, 401);
+  const imgFetch = await fetch(`${baseUrl}${slipUrl}`, {
+    headers: { Authorization: `Bearer ${libToken}` }
+  });
   assert.equal(imgFetch.status, 200);
   assert.match(imgFetch.headers.get("content-type") || "", /^image\/png/);
 

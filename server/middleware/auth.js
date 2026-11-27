@@ -1,8 +1,24 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const { getDb } = require("../db");
 
-const JWT_SECRET = process.env.JWT_SECRET || "happiu-nu-dev-secret-2026-change-in-prod";
-const JWT_EXPIRES_IN = "14d";
+const IS_PROD = process.env.NODE_ENV === "production";
+const COOKIE_NAME = "happiu_session";
+const JWT_EXPIRES_IN = "7d";
+const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function resolveJwtSecret() {
+  const configured = String(process.env.JWT_SECRET || "").trim();
+  if (IS_PROD) {
+    if (!configured || configured.length < 32 || configured.includes("change-in-prod")) {
+      throw new Error("FATAL: JWT_SECRET must be set to a strong secret (>= 32 chars) in production.");
+    }
+    return configured;
+  }
+  return configured || crypto.randomBytes(32).toString("hex");
+}
+
+const JWT_SECRET = resolveJwtSecret();
 
 function signToken(user) {
   return jwt.sign(
@@ -14,13 +30,47 @@ function signToken(user) {
       displayName: user.display_name || user.displayName || ""
     },
     JWT_SECRET,
-    { expiresIn: JWT_EXPIRES_IN }
+    { algorithm: "HS256", expiresIn: JWT_EXPIRES_IN }
   );
+}
+
+function setAuthCookie(res, token) {
+  res.cookie(COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: IS_PROD,
+    maxAge: COOKIE_MAX_AGE_MS,
+    path: "/"
+  });
+}
+
+function clearAuthCookie(res) {
+  res.clearCookie(COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: IS_PROD,
+    path: "/"
+  });
+}
+
+function parseCookies(cookieHeader) {
+  const map = {};
+  if (!cookieHeader) return map;
+  for (const part of String(cookieHeader).split(";")) {
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    try { map[k] = decodeURIComponent(v); } catch { map[k] = v; }
+  }
+  return map;
 }
 
 function extractToken(req) {
   const auth = req.headers.authorization || "";
   if (auth.startsWith("Bearer ")) return auth.slice(7).trim();
+  const cookies = parseCookies(req.headers.cookie);
+  if (cookies[COOKIE_NAME]) return cookies[COOKIE_NAME];
   return null;
 }
 
@@ -31,7 +81,7 @@ function optionalAuth(req, _res, next) {
     return next();
   }
   try {
-    const payload = jwt.verify(token, JWT_SECRET);
+    const payload = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
     const db = getDb();
     const user = db.prepare("SELECT id, identifier, role, display_name, entity_id FROM users WHERE id = ?").get(payload.sub);
     req.user = user
@@ -70,8 +120,11 @@ function requireRole(...roles) {
 }
 
 module.exports = {
+  COOKIE_NAME,
   JWT_SECRET,
   signToken,
+  setAuthCookie,
+  clearAuthCookie,
   optionalAuth,
   requireAuth,
   requireRole
