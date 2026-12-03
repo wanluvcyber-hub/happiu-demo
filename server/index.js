@@ -18,7 +18,7 @@ const scheduleAiRoutes = require("./routes/schedule-ai");
 
 function createApp({ dbPath } = {}) {
   const db = initDb(dbPath);
-  if (process.env.NODE_ENV !== "production" || process.env.AUTO_SEED === "true") {
+  if (process.env.AUTO_SEED !== "false") {
     seedDatabase(db);
   }
 
