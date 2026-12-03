@@ -444,6 +444,101 @@ body.at-login .footer {
   line-height: 1.5;
 }
 
+.quick-login-box {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+  display: grid;
+  gap: 8px;
+}
+
+.quick-login-title {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.quick-login-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.quick-login-card {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  background: #fffaf5;
+  color: #0f172a;
+  text-align: left;
+  display: grid;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+.quick-login-card:hover:not(:disabled) {
+  border-color: #ea580c;
+  background: #fff3e6;
+}
+
+.quick-login-card:focus-visible {
+  outline: 2px solid #c2410c;
+  outline-offset: 2px;
+}
+
+.quick-login-card:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.quick-login-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quick-login-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffedd5;
+  color: #9a3412;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.quick-login-cta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #9a3412;
+}
+
+.quick-login-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.quick-login-creds {
+  font-size: 0.8rem;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.quick-login-creds code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
 /* 4. Skills Wizard (2-Step) & Separated Skill Picker */
 .skill-picker-split {
   display: grid;

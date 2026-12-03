@@ -823,11 +823,17 @@ function detail() {
       shifts + '<p class="helper">คุยตกลงเวลาทำงานกับผู้จ้างได้หลังส่งใบสมัคร</p></section>' +
     workplaceMap(job) + employerContacts(job.employer) + '</div></div>';
 }
+const QUICK_LOGIN_ACCOUNTS = [
+  { role: "student", label: "นิสิต", name: "ใบตอง วัฒนกิจ", identifier: "NU-DEMO-001", password: "happiu123" },
+  { role: "employer", label: "ผู้ประกอบการ", name: "ร้านกาแฟหน้ามอ", identifier: "cafe@example.com", password: "happiu123" },
+  { role: "admin", label: "แอดมิน", name: "เจ้าหน้าที่ มน.", identifier: "ADMIN-NU-001", password: "happiu123" }
+];
 function login() {
   const returning = selected.after;
   const job = jobBy(selected.job);
   const next = returning === "apply" && job ? callout("เข้าสู่ระบบแล้วจะกลับไปสมัคร " + job.title + " ต่อ","info") : "";
   const isRegister = loginMode === "register";
+  const defaultAccount = QUICK_LOGIN_ACCOUNTS[0];
   const tabsHtml =
     '<div class="auth-mode-tabs" role="group" aria-label="เข้าสู่ระบบหรือสร้างบัญชี">' +
       '<button type="button" data-action="auth-mode" data-id="login" aria-pressed="' + (!isRegister) + '">เข้าสู่ระบบ</button>' +
@@ -835,9 +841,26 @@ function login() {
     '</div>';
 
   const loginFormHtml = form("unified-login",
-    field("รหัสนิสิต / รหัสเจ้าหน้าที่ / อีเมลผู้ประกอบการ","identifier","","text",'required maxlength="100" autocomplete="username" placeholder="เช่น 6631xxxx, NU-DEMO-001 หรือ cafe@example.com"') +
-    field("รหัสผ่าน","password","","password",'required maxlength="80" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"'),
+    field("รหัสนิสิต / รหัสเจ้าหน้าที่ / อีเมลผู้ประกอบการ","identifier",defaultAccount.identifier,"text",'required maxlength="100" autocomplete="username" placeholder="เช่น 6631xxxx, NU-DEMO-001 หรือ cafe@example.com"') +
+    field("รหัสผ่าน","password",defaultAccount.password,"password",'required maxlength="80" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"'),
     "เข้าสู่ระบบ");
+
+  const quickLoginHtml =
+    '<section class="quick-login-box" aria-label="เข้าสู่ระบบด่วนด้วยบัญชีทดลอง 3 บทบาท">' +
+      '<p class="quick-login-title">เข้าสู่ระบบด่วน (กดเพื่อล็อกอินทันที)</p>' +
+      '<div class="quick-login-grid">' +
+        QUICK_LOGIN_ACCOUNTS.map(acc =>
+          '<button type="button" class="quick-login-card" data-action="quick-login" data-id="' + html(acc.role) + '">' +
+            '<span class="quick-login-head">' +
+              '<span class="quick-login-role">' + html(acc.label) + '</span>' +
+              '<span class="quick-login-cta">กดล็อกอิน →</span>' +
+            '</span>' +
+            '<strong class="quick-login-name">' + html(acc.name) + '</strong>' +
+            '<span class="quick-login-creds">รหัส: <code>' + html(acc.identifier) + '</code> · รหัสผ่าน: <code>' + html(acc.password) + '</code></span>' +
+          '</button>'
+        ).join("") +
+      '</div>' +
+    '</section>';
 
   const registerFormHtml = form("unified-register",
     '<div class="field-grid">' +
@@ -854,17 +877,17 @@ function login() {
       selectField("ชั้นปี (นิสิต)","year",[["1","ปี 1"],["2","ปี 2"],["3","ปี 3"],["4","ปี 4"]],"1") +
       selectField("ประเภทสถานที่ (ผู้จ้าง)","type",[["near","รอบมหาวิทยาลัย"],["campus","ในมหาวิทยาลัย"],["online","ออนไลน์"]],"near") +
     '</div>' +
-    field("รหัสผ่าน (อย่างน้อย 4 ตัวอักษร)","password","","password",'required minlength="4" maxlength="80" autocomplete="new-password" placeholder="ตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร"'),
+    field("รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)","password","","password",'required minlength="6" maxlength="80" autocomplete="new-password" placeholder="ตั้งรหัสผ่านอย่างน้อย 6 ตัวอักษร"'),
     "สมัครสมาชิกและเข้าสู่ระบบ");
 
   return '<section class="entry" aria-labelledby="login-title">' +
     '<div class="entry-form"><div class="entry-content">' +
     '<h1 id="login-title">' + (isRegister ? 'สร้างบัญชี HappiU' : 'เข้าสู่ระบบ HappiU') + '</h1>' +
     '<p class="entry-description">' +
-      (isRegister ? 'ระบบแยกบทบาทให้อัตโนมัติจากรหัสนิสิตหรืออีเมลผู้ประกอบการ' : 'กรอกรหัสนิสิต รหัสเจ้าหน้าที่ หรืออีเมลผู้ประกอบการ ระบบจะเข้าสู่บทบาทของคุณโดยอัตโนมัติ') +
+      (isRegister ? 'ระบบแยกบทบาทให้อัตโนมัติจากรหัสนิสิตหรืออีเมลผู้ประกอบการ' : 'กรอกรหัสหรือเลือกบัญชีทดลองด้านล่างเพื่อเข้าสู่ระบบได้ทันที') +
     '</p>' +
     tabsHtml +
-    (isRegister ? registerFormHtml : loginFormHtml) +
+    (isRegister ? registerFormHtml : (loginFormHtml + quickLoginHtml)) +
     next +
     '</div></div>' +
     '<div class="entry-brand"><div class="entry-art" aria-hidden="true"><img src="' + campusClayArt + '" alt="" width="120" height="120" decoding="async"></div>' +
@@ -1928,30 +1951,33 @@ function actionForm(title, explanation, action, id, label) {
     button("ยกเลิก","close-dialog","text-button");
   dialog.showModal();
 }
+async function performUnifiedLogin(identifier, password, error) {
+  if (!identifier || !password) return error("กรอกรหัสประจำตัวหรืออีเมล และรหัสผ่านให้ครบ");
+  try {
+    const res = await HappiUApi.login(identifier, password);
+    HappiUApi.setToken(res.token);
+    applyServerState(res.state, res.user);
+    const { after, ...params } = selected;
+    if (res.user.role === "student" && after) {
+      if (after === "apply" && !active(jobBy(params.job) || {})) {
+        go("detail", { job: params.job });
+        return announce("ประกาศนี้ปิดรับแล้ว");
+      }
+      go(after, params);
+    } else {
+      filters = emptyFilters();
+      go("home");
+    }
+    announce("เข้าสู่ระบบในฐานะ " + names[res.user.role] + " แล้ว");
+  } catch (err) {
+    error(err.message || "เข้าสู่ระบบไม่สำเร็จ");
+  }
+}
 const forms = {
   async "unified-login"(data, error) {
     const identifier = String(data.get("identifier") || "").trim();
     const password = String(data.get("password") || "");
-    if (!identifier || !password) return error("กรอกรหัสประจำตัวหรืออีเมล และรหัสผ่านให้ครบ");
-    try {
-      const res = await HappiUApi.login(identifier, password);
-      HappiUApi.setToken(res.token);
-      applyServerState(res.state, res.user);
-      const { after, ...params } = selected;
-      if (res.user.role === "student" && after) {
-        if (after === "apply" && !active(jobBy(params.job) || {})) {
-          go("detail", { job: params.job });
-          return announce("ประกาศนี้ปิดรับแล้ว");
-        }
-        go(after, params);
-      } else {
-        filters = emptyFilters();
-        go("home");
-      }
-      announce("เข้าสู่ระบบในฐานะ " + names[res.user.role] + " แล้ว");
-    } catch (err) {
-      error(err.message || "เข้าสู่ระบบไม่สำเร็จ");
-    }
+    await performUnifiedLogin(identifier, password, error);
   },
   async "unified-register"(data, error) {
     const payload = {
@@ -2350,6 +2376,30 @@ const operations = {
     if (mode !== "login" && mode !== "register") return;
     loginMode = mode;
     render(false);
+  },
+  async "quick-login"(roleKey) {
+    const account = QUICK_LOGIN_ACCOUNTS.find(item => item.role === roleKey);
+    if (!account) return;
+    const formEl = main.querySelector('form[data-form="unified-login"]');
+    const idInput = formEl?.querySelector('input[name="identifier"]');
+    const pwInput = formEl?.querySelector('input[name="password"]');
+    if (idInput) idInput.value = account.identifier;
+    if (pwInput) pwInput.value = account.password;
+    const errorEl = formEl?.querySelector("[data-form-error]");
+    const setError = msg => {
+      if (errorEl) errorEl.textContent = msg;
+      announce(msg);
+    };
+    if (errorEl) errorEl.textContent = "";
+    const controls = main.querySelectorAll('.quick-login-card, form[data-form="unified-login"] button[type="submit"]');
+    controls.forEach(btn => { btn.disabled = true; });
+    try {
+      await performUnifiedLogin(account.identifier, account.password, setError);
+    } finally {
+      if (page === "login") {
+        controls.forEach(btn => { btn.disabled = false; });
+      }
+    }
   },
   "setup-step-back"() {
     go("recommendation-setup", { ...selected, setupStep: 1 });
