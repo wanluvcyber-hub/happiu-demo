@@ -49,76 +49,6 @@ function seedFaculties(db) {
   }
 }
 
-function ensureMissingDemoUsers(db) {
-  const missingRole =
-    db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'employer'").get().count === 0 ||
-    db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").get().count === 0 ||
-    !db.prepare("SELECT 1 FROM users WHERE UPPER(identifier) = 'NU-DEMO-001'").get();
-  if (!missingRole) return false;
-
-  const data = loadFixtureSeed();
-  const passwordHash = bcrypt.hashSync(DEFAULT_PASSWORD, 8);
-  const insertUserIgnore = db.prepare(`
-    INSERT OR IGNORE INTO users (id, identifier, password_hash, role, display_name, entity_id)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  const insertEmployerIgnore = db.prepare(`
-    INSERT OR IGNORE INTO employers (id, name, type, contact, status, reason, document)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
-  const insertStudentIgnore = db.prepare(`
-    INSERT OR IGNORE INTO students
-      (id, code, name, nick, year, faculty, major, contact, photo, intro, skills, experience, interests_json, availability, schedule_json, hide_skills_banner)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
-  `);
-
-  for (const [id, st] of Object.entries(data.students)) {
-    insertStudentIgnore.run(
-      id,
-      st.code,
-      st.name,
-      st.nick || "",
-      Number(st.year || 1),
-      st.faculty || "",
-      st.major || "",
-      st.contact || "",
-      st.photo || "",
-      st.intro || "",
-      st.skills || "",
-      st.experience || "",
-      JSON.stringify(Array.isArray(st.interests) ? st.interests : []),
-      st.availability || "",
-      JSON.stringify(Array.isArray(st.schedule) ? st.schedule : [])
-    );
-    insertUserIgnore.run(`user-student-${id}`, st.code.toUpperCase(), passwordHash, "student", st.name, id);
-  }
-
-  for (const [id, emp] of Object.entries(data.employers)) {
-    const empStatus = id === "copyshop" ? "update" : (emp.status || "verified");
-    const empReason = id === "copyshop" ? "กรุณาแนบสำเนาใบทะเบียนพาณิชย์หน้าล่าสุดเพิ่มเติมเพื่อยืนยันสถานประกอบการ" : (emp.reason || "");
-    insertEmployerIgnore.run(
-      id,
-      emp.name,
-      emp.type || "near",
-      emp.contact || `${id}@example.com`,
-      empStatus,
-      empReason,
-      emp.document || (empStatus === "verified" ? `doc-verify-${id}.pdf` : "")
-    );
-    insertUserIgnore.run(
-      `user-employer-${id}`,
-      (emp.contact || `${id}@example.com`).toLowerCase(),
-      passwordHash,
-      "employer",
-      emp.name,
-      id
-    );
-  }
-
-  insertUserIgnore.run("user-admin-1", "ADMIN-NU-001", passwordHash, "admin", "เจ้าหน้าที่มหาวิทยาลัยนเรศวร", "admin");
-  return true;
-}
-
 function seedDatabase(db = getDb(), { force = false } = {}) {
   const existingFaculties = db.prepare("SELECT COUNT(*) AS count FROM faculties").get().count;
   if (existingFaculties === 0 && !force) {
@@ -126,10 +56,22 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
   }
 
   const existingUsers = db.prepare("SELECT COUNT(*) AS count FROM users").get().count;
-  if (existingUsers > 0 && !force) {
-    const repaired = ensureMissingDemoUsers(db);
-    return { seeded: repaired, reason: repaired ? "repaired-demo-users" : "already-populated" };
+  const existingJobs = db.prepare("SELECT COUNT(*) AS count FROM jobs").get().count;
+  const existingEmployers = db.prepare("SELECT COUNT(*) AS count FROM employers").get().count;
+  const existingTutors = db.prepare("SELECT COUNT(*) AS count FROM tutors").get().count;
+  const hasAllCoreRoles =
+    db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'employer'").get().count > 0 &&
+    db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").get().count > 0 &&
+    Boolean(db.prepare("SELECT 1 FROM users WHERE UPPER(identifier) = 'NU-DEMO-001'").get());
+
+  const needsFullSeed = force || existingUsers === 0;
+  const needsRepairSeed = !needsFullSeed && (existingJobs === 0 || existingEmployers === 0 || existingTutors === 0 || !hasAllCoreRoles);
+
+  if (!needsFullSeed && !needsRepairSeed) {
+    return { seeded: false, reason: "already-populated" };
   }
+
+  const insertVerb = needsRepairSeed ? "INSERT OR IGNORE" : "INSERT OR REPLACE";
 
   if (force) {
     db.exec(`
@@ -155,12 +97,12 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
   const passwordHash = bcrypt.hashSync(DEFAULT_PASSWORD, 8);
 
   const insertUser = db.prepare(`
-    INSERT OR REPLACE INTO users (id, identifier, password_hash, role, display_name, entity_id)
+    ${insertVerb} INTO users (id, identifier, password_hash, role, display_name, entity_id)
     VALUES (?, ?, ?, ?, ?, ?)
   `);
 
   const insertStudent = db.prepare(`
-    INSERT OR REPLACE INTO students
+    ${insertVerb} INTO students
       (id, code, name, nick, year, faculty, major, contact, photo, intro, skills, experience, interests_json, availability, schedule_json, hide_skills_banner)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
   `);
@@ -300,7 +242,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
   }
 
   const insertEmployer = db.prepare(`
-    INSERT OR REPLACE INTO employers (id, name, type, contact, status, reason, document)
+    ${insertVerb} INTO employers (id, name, type, contact, status, reason, document)
     VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
 
@@ -331,7 +273,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
   insertUser.run("user-admin-1", "ADMIN-NU-001", passwordHash, "admin", "เจ้าหน้าที่มหาวิทยาลัยนเรศวร", "admin");
 
   const insertJob = db.prepare(`
-    INSERT OR REPLACE INTO jobs
+    ${insertVerb} INTO jobs
       (id, employer_id, title, kind, job_type, category, location, pay_type, rate, distance, status, deadline, doc, description, skills, required_skills, required_major, reason, shifts_json)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
@@ -362,15 +304,17 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
   }
 
   // Showcase ALL 3 job types (part-time, full-time, online) AND ALL 6 job statuses (live, draft, review, edits, rejected, paused)
-  db.prepare("UPDATE jobs SET job_type = 'full-time' WHERE id IN ('demo-it-support', 'demo-office-excel')").run();
-  db.prepare("UPDATE jobs SET status = 'draft' WHERE id = 'demo-library-exhibit'").run();
-  db.prepare("UPDATE jobs SET status = 'edits', reason = 'กรุณาระบุเงื่อนไขเวลาพักและอัตราค่าล่วงเวลาให้ชัดเจนก่อนเผยแพร่' WHERE id = 'demo-shop-pack'").run();
-  db.prepare("UPDATE jobs SET status = 'rejected', reason = 'รายละเอียดค่าจ้างและขอบเขตงานยังไม่สอดคล้องกับเกณฑ์ความปลอดภัยของมหาวิทยาลัย' WHERE id = 'demo-copyshop-check'").run();
-  db.prepare("UPDATE jobs SET status = 'paused', reason = 'ระงับประกาศชั่วคราวตามผลการตรวจสอบเรื่องร้องเรียนของเจ้าหน้าที่ มน.' WHERE id = 'demo-pet-media'").run();
+  if (needsFullSeed || existingJobs === 0) {
+    db.prepare("UPDATE jobs SET job_type = 'full-time' WHERE id IN ('demo-it-support', 'demo-office-excel')").run();
+    db.prepare("UPDATE jobs SET status = 'draft' WHERE id = 'demo-library-exhibit'").run();
+    db.prepare("UPDATE jobs SET status = 'edits', reason = 'กรุณาระบุเงื่อนไขเวลาพักและอัตราค่าล่วงเวลาให้ชัดเจนก่อนเผยแพร่' WHERE id = 'demo-shop-pack'").run();
+    db.prepare("UPDATE jobs SET status = 'rejected', reason = 'รายละเอียดค่าจ้างและขอบเขตงานยังไม่สอดคล้องกับเกณฑ์ความปลอดภัยของมหาวิทยาลัย' WHERE id = 'demo-copyshop-check'").run();
+    db.prepare("UPDATE jobs SET status = 'paused', reason = 'ระงับประกาศชั่วคราวตามผลการตรวจสอบเรื่องร้องเรียนของเจ้าหน้าที่ มน.' WHERE id = 'demo-pet-media'").run();
+  }
 
   const jobMap = new Map(data.jobs.map(j => [j.id, j]));
   const insertApp = db.prepare(`
-    INSERT OR REPLACE INTO applications
+    ${insertVerb} INTO applications
       (id, student_id, job_id, employer_id, shift_id, status, hiring_stage, hiring_note, interview_json, profile_json, doc, work_status, work_in, work_out, work_amount, work_proof, student_review_json, employer_review_json, resigned_at, resign_reason, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
@@ -488,7 +432,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
 
   // Seed rich multi-turn chat conversations across 5 shop threads (deduplicated 1 thread per student::employer)
   const insertMsg = db.prepare(`
-    INSERT OR REPLACE INTO chat_messages (id, thread_key, application_id, student_id, employer_id, sender_role, text, status, created_at)
+    ${insertVerb} INTO chat_messages (id, thread_key, application_id, student_id, employer_id, sender_role, text, status, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, 'read', ?)
   `);
   const seedMessages = [
@@ -510,7 +454,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
 
   // Seed comprehensive Multi-Session Work Logs covering ALL 4 statuses: checked_in, pending_approval, approved, paid
   const insertSession = db.prepare(`
-    INSERT OR REPLACE INTO work_sessions
+    ${insertVerb} INTO work_sessions
       (id, application_id, student_id, job_id, employer_id, shift_id, check_in_at, check_in_photo_url, check_out_at, check_out_photo_url, hours, amount, status, payment_proof, note)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
@@ -532,7 +476,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
   }
 
   const insertTutor = db.prepare(`
-    INSERT OR REPLACE INTO tutors (id, owner_id, category, subject, level, rate, format, availability, experience, banner_url, banner_text)
+    ${insertVerb} INTO tutors (id, owner_id, category, subject, level, rate, format, availability, experience, banner_url, banner_text)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   for (const tutor of data.tutors) {
@@ -553,7 +497,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
 
   // Seed rich tutor reviews across multiple tutors
   const insertTutorReview = db.prepare(`
-    INSERT OR REPLACE INTO tutor_reviews (id, tutor_id, reviewer_name, rating, comment, created_at)
+    ${insertVerb} INTO tutor_reviews (id, tutor_id, reviewer_name, rating, comment, created_at)
     VALUES (?, ?, ?, ?, ?, ?)
   `);
   const sampleReviews = [
@@ -572,7 +516,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
 
   // Seed incoming tutor contact requests so post owners see real inquiries immediately
   const insertTutorRequest = db.prepare(`
-    INSERT OR REPLACE INTO tutor_requests (id, tutor_id, name, contact, message, created_at)
+    ${insertVerb} INTO tutor_requests (id, tutor_id, name, contact, message, created_at)
     VALUES (?, ?, ?, ?, ?, ?)
   `);
   const sampleRequests = [
@@ -588,7 +532,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
 
   // Seed safety reports covering ALL 3 admin workflow statuses: new, reviewing (with employer reply), closed
   const insertReport = db.prepare(`
-    INSERT OR REPLACE INTO reports (id, student_id, job_id, status, reason, detail, attachment, request, reply, result, created_at)
+    ${insertVerb} INTO reports (id, student_id, job_id, status, reason, detail, attachment, request, reply, result, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const sampleReports = [
