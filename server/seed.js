@@ -49,6 +49,76 @@ function seedFaculties(db) {
   }
 }
 
+function ensureMissingDemoUsers(db) {
+  const missingRole =
+    db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'employer'").get().count === 0 ||
+    db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").get().count === 0 ||
+    !db.prepare("SELECT 1 FROM users WHERE UPPER(identifier) = 'NU-DEMO-001'").get();
+  if (!missingRole) return false;
+
+  const data = loadFixtureSeed();
+  const passwordHash = bcrypt.hashSync(DEFAULT_PASSWORD, 8);
+  const insertUserIgnore = db.prepare(`
+    INSERT OR IGNORE INTO users (id, identifier, password_hash, role, display_name, entity_id)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  const insertEmployerIgnore = db.prepare(`
+    INSERT OR IGNORE INTO employers (id, name, type, contact, status, reason, document)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+  const insertStudentIgnore = db.prepare(`
+    INSERT OR IGNORE INTO students
+      (id, code, name, nick, year, faculty, major, contact, photo, intro, skills, experience, interests_json, availability, schedule_json, hide_skills_banner)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+  `);
+
+  for (const [id, st] of Object.entries(data.students)) {
+    insertStudentIgnore.run(
+      id,
+      st.code,
+      st.name,
+      st.nick || "",
+      Number(st.year || 1),
+      st.faculty || "",
+      st.major || "",
+      st.contact || "",
+      st.photo || "",
+      st.intro || "",
+      st.skills || "",
+      st.experience || "",
+      JSON.stringify(Array.isArray(st.interests) ? st.interests : []),
+      st.availability || "",
+      JSON.stringify(Array.isArray(st.schedule) ? st.schedule : [])
+    );
+    insertUserIgnore.run(`user-student-${id}`, st.code.toUpperCase(), passwordHash, "student", st.name, id);
+  }
+
+  for (const [id, emp] of Object.entries(data.employers)) {
+    const empStatus = id === "copyshop" ? "update" : (emp.status || "verified");
+    const empReason = id === "copyshop" ? "กรุณาแนบสำเนาใบทะเบียนพาณิชย์หน้าล่าสุดเพิ่มเติมเพื่อยืนยันสถานประกอบการ" : (emp.reason || "");
+    insertEmployerIgnore.run(
+      id,
+      emp.name,
+      emp.type || "near",
+      emp.contact || `${id}@example.com`,
+      empStatus,
+      empReason,
+      emp.document || (empStatus === "verified" ? `doc-verify-${id}.pdf` : "")
+    );
+    insertUserIgnore.run(
+      `user-employer-${id}`,
+      (emp.contact || `${id}@example.com`).toLowerCase(),
+      passwordHash,
+      "employer",
+      emp.name,
+      id
+    );
+  }
+
+  insertUserIgnore.run("user-admin-1", "ADMIN-NU-001", passwordHash, "admin", "เจ้าหน้าที่มหาวิทยาลัยนเรศวร", "admin");
+  return true;
+}
+
 function seedDatabase(db = getDb(), { force = false } = {}) {
   const existingFaculties = db.prepare("SELECT COUNT(*) AS count FROM faculties").get().count;
   if (existingFaculties === 0 && !force) {
@@ -57,7 +127,8 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
 
   const existingUsers = db.prepare("SELECT COUNT(*) AS count FROM users").get().count;
   if (existingUsers > 0 && !force) {
-    return { seeded: false, reason: "already-populated" };
+    const repaired = ensureMissingDemoUsers(db);
+    return { seeded: repaired, reason: repaired ? "repaired-demo-users" : "already-populated" };
   }
 
   if (force) {
