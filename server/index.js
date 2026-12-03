@@ -24,6 +24,9 @@ function createApp({ dbPath } = {}) {
 
   const app = express();
   app.disable("x-powered-by");
+  if (process.env.RENDER || process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+  }
 
   // Security headers (CSP, nosniff, X-Frame-Options, Referrer-Policy, HSTS in prod)
   app.use(helmet({
@@ -46,16 +49,9 @@ function createApp({ dbPath } = {}) {
   // HTTP compression (gzip/deflate)
   app.use(compression());
 
-  // Rate limiting (relaxed in test environment)
+  // Rate limiting (relaxed in test environment; auth routes have no attempt limit)
   const isTest = process.env.NODE_ENV === "test";
   if (!isTest) {
-    const authLimiter = rateLimit({
-      windowMs: 15 * 60 * 1000,
-      max: 20,
-      standardHeaders: true,
-      legacyHeaders: false,
-      message: { error: "พยายามเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่" }
-    });
     const aiLimiter = rateLimit({
       windowMs: 60 * 60 * 1000,
       max: 20,
@@ -68,10 +64,9 @@ function createApp({ dbPath } = {}) {
       max: 400,
       standardHeaders: true,
       legacyHeaders: false,
+      skip: req => req.path.startsWith("/auth/"),
       message: { error: "ส่งคำขอบ่อยเกินไป กรุณารอสักครู่" }
     });
-    app.use("/api/auth/login", authLimiter);
-    app.use("/api/auth/register", authLimiter);
     app.use("/api/schedule/ai-parse", aiLimiter);
     app.use("/api", apiLimiter);
   }
