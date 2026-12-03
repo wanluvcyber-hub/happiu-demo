@@ -5,6 +5,7 @@ let loginRole = role;
 let loginMode = "login"; // "login" | "register"
 let navCollapsed = false;
 let chatNavOpen = false;
+let mobileChatView = "thread";
 let page = state.signedIn ? "home" : "landing";
 let selected = {};
 let filters = emptyFilters();
@@ -244,6 +245,11 @@ function save(message) {
 }
 function go(next, params = {}) {
   chatNavOpen = false;
+  if (next === "chat") {
+    mobileChatView = params.mobileView === "list" || params.mobileView === "thread"
+      ? params.mobileView
+      : (params.app ? "thread" : "list");
+  }
   if (!state.signedIn && !["landing","home","detail","login","tutors","tutor-detail"].includes(next)) {
     loginRole = "student";
     page = "login";
@@ -1572,20 +1578,22 @@ function chatPage() {
     '<button type="button" class="chat-plus" data-chat-attach="image" aria-label="แนบรูปภาพ" title="แนบรูปภาพ">+</button>' +
     (window.__happiuChatEmoji ? window.__happiuChatEmoji.renderPicker() : '') +
     '<input type="file" name="attachment" accept="image/jpeg,image/png,image/webp" hidden>' +
-    '<textarea aria-label="ข้อความ" name="message" placeholder="พิมพ์ข้อความ หรือวางลิงก์ได้เลย…" maxlength="1000" rows="1"></textarea>' +
+    '<textarea aria-label="ข้อความ" name="message" placeholder="พิมพ์ข้อความ…" maxlength="1000" rows="1"></textarea>' +
     '<button class="primary" type="submit">ส่ง</button></div><p class="helper" role="alert" data-form-error></p></form>';
   return (selected.submitted ? callout("ส่งใบสมัครแล้ว คุยกับผู้จ้างเพื่อตกลงเวลาทำงานได้ที่นี่","good") : "") +
-    '<div class="chat-shell">' +
+    '<div class="chat-shell is-mobile-' + mobileChatView + '">' +
       '<aside class="chat-rooms-pane" aria-label="รายชื่อห้องแชท">' +
         '<div class="chat-title-label">' + chatGlyph + '<strong>ห้องสนทนา</strong></div>' +
         '<label class="chat-room-search">' + icon("search") +
-        '<input type="search" data-chat-search aria-label="ค้นหาชื่อร้านหรือผู้ติดต่อ" placeholder="ค้นหาชื่อร้าน..."></label>' +
+        '<input type="search" data-chat-search aria-label="ค้นหาชื่อร้านหรือผู้ติดต่อ" placeholder="' + (role === "employer" ? "ค้นหาชื่อนิสิต..." : "ค้นหาชื่อร้าน...") + '"></label>' +
         '<div class="chat-room-list">' + chatRooms(app) + '</div>' +
         '<p class="helper" data-chat-empty hidden>ไม่พบห้องสนทนา</p>' +
       '</aside>' +
       '<section class="chat-pane chat-thread" aria-label="ข้อความสนทนา">' +
-        '<header class="chat-peer">' + chatAvatar(peer) +
-          '<div><h2>' + html(peer.name) + '</h2><p>' + html(job?.title || "") + '</p></div>' +
+        '<header class="chat-peer">' +
+          '<button type="button" class="quiet chat-back-btn" data-action="chat-back" aria-label="กลับไปรายชื่อห้องสนทนา">← ห้องสนทนา</button>' +
+          chatAvatar(peer) +
+          '<div class="chat-peer-info"><h2>' + html(peer.name) + '</h2><p>' + html(job?.title || "") + '</p></div>' +
         '</header>' +
         '<ol class="chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="ประวัติการสนทนา" tabindex="0">' +
         (messages || '<li class="chat-empty">' + chatGlyph + 'เริ่มคุยเรื่องเวลาทำงานหรือรายละเอียดงานได้เลย</li>') +
@@ -1725,7 +1733,37 @@ const pages = {
   admin:{home:adminJobs, profile:adminEmployers, reports:adminReports}
 };
 let stopLandingCarousel = () => {};
+let mascotObserver = null;
+function observeAnimatedMascots() {
+  if (mascotObserver) {
+    mascotObserver.disconnect();
+    mascotObserver = null;
+  }
+  if (typeof IntersectionObserver !== "function") return;
+  const targets = main.querySelectorAll(".landing-elephant, .home-hero-art, .pagehead-art");
+  if (!targets.length) return;
+  mascotObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.classList.toggle("is-offscreen", !entry.isIntersecting);
+    }
+  }, { rootMargin: "40px" });
+  targets.forEach(el => mascotObserver.observe(el));
+}
+function filterChatRooms(pane, rawTerm) {
+  if (!pane) return;
+  const term = String(rawTerm || "").trim().toLowerCase();
+  let found = false;
+  for (const room of pane.querySelectorAll("[data-room-search]")) {
+    room.hidden = !room.dataset.roomSearch.includes(term);
+    found ||= !room.hidden;
+  }
+  const emptyEl = pane.querySelector("[data-chat-empty]");
+  if (emptyEl) emptyEl.hidden = found;
+}
 function render(focus) {
+  const prevChatSearch = (!focus && page === "chat")
+    ? (main.querySelector("[data-chat-search]")?.value || "")
+    : "";
   stopLandingCarousel();
   releaseChatAttachmentPreview();
   mainNav();
@@ -1733,6 +1771,7 @@ function render(focus) {
   const pageHeading = main.querySelector("h1")?.textContent?.trim();
   document.title = pageHeading ? `${pageHeading} | HappiU` : "HappiU | งานพาร์ตไทม์สำหรับนิสิต มน.";
   stopLandingCarousel = attachLandingCarousel(main.querySelector("#landing-jobs-track"));
+  observeAnimatedMascots();
   if (page === "schedule" && state.signedIn && role === "student") {
     const ttRoot = main.querySelector("[data-tt2d-root]");
     if (ttRoot && window.HappiUTimetable2D) {
@@ -1755,6 +1794,13 @@ function render(focus) {
   if (page === "chat") {
     const log = main.querySelector(".chat-log");
     if (log) log.scrollTop = log.scrollHeight;
+    if (prevChatSearch) {
+      const searchEl = main.querySelector("[data-chat-search]");
+      if (searchEl) {
+        searchEl.value = prevChatSearch;
+        filterChatRooms(searchEl.closest(".chat-rooms-pane"), prevChatSearch);
+      }
+    }
   }
   if (focus && page === "detail" && selected.showWorkplace) {
     const workplace = main.querySelector("#job-workplace");
@@ -2040,23 +2086,58 @@ const forms = {
   async "chat-message"(data,error,formEl) {
     const app = appBy(selected.app);
     if (!canChat(app)) return error("เปิดห้องนี้จากใบสมัครของคุณ");
-    const message = String(data.get("message") || "").trim();
+    const rawText = String(data.get("message") || "");
+    const message = rawText.trim();
     const file = data.get("attachment");
     if ((!message && !file?.name) || message.length > 1000) return error("พิมพ์ข้อความไม่เกิน 1,000 ตัวอักษร หรือเลือกรูป");
 
     const control = formEl?.querySelector('[type="submit"]');
     if (control) control.disabled = true;
     let optimistic = null;
+    let optimisticLi = null;
+    let removedEmptyLi = null;
     try {
       let photoDataUrl = "";
       if (file?.name) photoDataUrl = await chatPhoto(file);
-      // Optimistic "กำลังส่ง..." preview
-      optimistic = { from: role, text: message, photo: photoDataUrl || undefined, status: "sending", at: new Date().toISOString() };
+      // Optimistic "กำลังส่ง..." preview without destroying composer/attachment
+      const sentAt = new Date().toISOString();
+      optimistic = { from: role, text: message, photo: photoDataUrl || undefined, status: "sending", at: sentAt };
       (app.messages ||= []).push(optimistic);
-      render(false);
+      const log = main.querySelector(".chat-log");
+      if (log) {
+        const emptyLi = log.querySelector(".chat-empty");
+        if (emptyLi) {
+          removedEmptyLi = emptyLi;
+          emptyLi.remove();
+        }
+        const date = new Date(sentAt);
+        const stamp = Number.isNaN(date.getTime()) ? "" : '<time datetime="' + date.toISOString() + '">' + chatTimeFormat.format(date) + '</time>';
+        const temp = document.createElement("ul");
+        temp.innerHTML = '<li class="chat-message own"><p class="helper">คุณ</p>' +
+          (message ? (window.__happiuChatEmoji ? window.__happiuChatEmoji.renderBubble(message, chatText) : '<p class="chat-message-text">' + chatText(message) + '</p>') : "") +
+          (validPhoto(photoDataUrl) ? '<span class="chat-photo-button"><img src="' + html(photoDataUrl) + '" alt=""></span>' : "") +
+          '<div class="chat-msg-meta">' + stamp + '<span class="chat-msg-status">กำลังส่ง...</span></div></li>';
+        optimisticLi = temp.firstElementChild;
+        if (optimisticLi) {
+          log.appendChild(optimisticLi);
+          log.scrollTop = log.scrollHeight;
+        }
+      }
       const res = await HappiUApi.sendMessage(app.id, { text: message, photoDataUrl });
+      const ta = formEl?.querySelector('textarea[name="message"]');
+      if (ta) ta.value = "";
+      const fileInput = formEl?.querySelector('input[name="attachment"]');
+      if (fileInput) fileInput.value = "";
+      releaseChatAttachmentPreview();
+      const preview = formEl?.querySelector("[data-chat-pending-photo]");
+      if (preview) {
+        preview.hidden = true;
+        preview.querySelector("img")?.removeAttribute("src");
+      }
       applyServerState(res.state);
-      render(false);
+      if (selected.app === app.id) {
+        render(false);
+      }
       announce("ส่งข้อความแล้ว");
       main.querySelector('textarea[name="message"]')?.focus();
     } catch (err) {
@@ -2064,10 +2145,18 @@ const forms = {
         const idx = app.messages.indexOf(optimistic);
         if (idx >= 0) app.messages.splice(idx, 1);
       }
-      render(false);
+      if (optimisticLi?.isConnected) {
+        const log = optimisticLi.parentElement;
+        optimisticLi.remove();
+        if (removedEmptyLi && log && !log.children.length) {
+          log.appendChild(removedEmptyLi);
+        }
+      }
       const errMsg = err.message || "ส่งข้อความไม่ได้";
-      const errEl = main.querySelector('form[data-form="chat-message"] [data-form-error]');
-      if (errEl) errEl.textContent = errMsg;
+      if (selected.app === app.id && formEl?.isConnected) {
+        const errEl = formEl.querySelector("[data-form-error]");
+        if (errEl) errEl.textContent = errMsg;
+      }
       announce(errMsg);
     } finally {
       if (control) control.disabled = false;
@@ -2443,7 +2532,17 @@ const operations = {
   "apply-job":id=>go("apply",{job:id}),
   offer:id=>go("offer",{app:id}),
   chat(id) {
-    if (canChat(appBy(id))) go("chat",{app:id});
+    if (canChat(appBy(id))) {
+      mobileChatView = "thread";
+      go("chat",{app:id});
+    }
+  },
+  "chat-back"() {
+    mobileChatView = "list";
+    render(false);
+    const targetRoom = main.querySelector('.chat-room[aria-current="true"]:not([hidden])')
+      || main.querySelector('.chat-room:not([hidden])');
+    targetRoom?.focus({ preventScroll: true });
   },
   "filter-period"(id) {
     filters.period = filters.period === id ? "" : id;
@@ -2719,16 +2818,7 @@ document.addEventListener("input", event => {
   const target = event.target;
   clearTimeout(chatSearchTimer);
   chatSearchTimer = setTimeout(() => {
-    const pane = target.closest(".chat-rooms-pane");
-    if (!pane) return;
-    const term = target.value.trim().toLowerCase();
-    let found = false;
-    for (const room of pane.querySelectorAll("[data-room-search]")) {
-      room.hidden = !room.dataset.roomSearch.includes(term);
-      found ||= !room.hidden;
-    }
-    const emptyEl = pane.querySelector("[data-chat-empty]");
-    if (emptyEl) emptyEl.hidden = found;
+    filterChatRooms(target.closest(".chat-rooms-pane"), target.value);
   }, 100);
 });
 document.addEventListener("keydown",event=>{

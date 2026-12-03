@@ -192,7 +192,8 @@ body[data-role="student"] .mast .account span.student-avatar {
   font-size: .9rem;
   font-weight: 700;
   color: #18181b;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 /* Separated 3-Card Profile Stats Row */
@@ -282,6 +283,9 @@ details.profile-section:nth-of-type(3) > summary .icon {
   .stats.profile-stats { grid-template-columns: 1fr; }
   .nu-id-body { padding: 0 16px 18px; gap: 12px; }
   .nu-id-meta { padding-top: 8px; }
+}
+@media (max-width: 520px) {
+  .profile-info-grid { grid-template-columns: 1fr; }
 }
 
 /* === Rich Student Home Hero Banner & Pagehead Icon Badges === */
@@ -427,7 +431,7 @@ body[data-role="student"] .pagehead.home-hero-rich p {
   0%, 100% { transform: translateY(0) rotate(-0.8deg); }
   50% { transform: translateY(-7px) rotate(0.8deg); }
 }
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   body[data-role="student"] .pagehead.home-hero-rich {
     grid-template-columns: 1fr;
     padding: 20px 18px !important;

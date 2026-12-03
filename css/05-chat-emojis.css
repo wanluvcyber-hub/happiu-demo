@@ -13,6 +13,8 @@
   flex: 1 1 auto !important;
   min-width: 0;
   border-radius: 16px;
+  resize: none;
+  max-height: 120px;
 }
 .chat-compose-controls > .primary {
   flex: none;
@@ -203,12 +205,16 @@
   border: 1.5px solid rgba(255, 255, 255, 0.88);
   box-shadow: 0 8px 20px rgba(24, 24, 27, 0.08);
   animation: sticker-pop .32s cubic-bezier(.34, 1.56, .64, 1);
-  max-width: 265px;
+  max-width: min(265px, 100%);
 }
 .chat-sticker-bubble .st-art {
   font-size: 2.35rem;
   line-height: 1;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.10));
+}
+.chat-sticker-bubble .st-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .chat-sticker-bubble .st-text strong {
   display: block;
@@ -252,6 +258,43 @@
 @keyframes chat-burst-fly {
   0% { opacity: 1; transform: translate(0, 0) scale(0.7) rotate(0deg); }
   100% { opacity: 0; transform: translate(var(--bx, 0px), var(--by, -72px)) scale(1.25) rotate(var(--br, 18deg)); }
+}
+@media (max-width: 640px) {
+  .chat-emoji-menu {
+    position: static;
+  }
+  .chat-emoji-popup {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 350px;
+    max-height: min(52dvh, 320px);
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+  .chat-quick-emojis {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .chat-quick-emojis::-webkit-scrollbar {
+    display: none;
+  }
+  .chat-quick-emojis .quick-label,
+  .chat-quick-label,
+  .chat-quick-btn {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 420px) {
+  .chat-compose-controls {
+    gap: 6px !important;
+  }
+  .chat-compose-controls > .primary {
+    padding-inline: 14px;
+    min-height: 40px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .chat-emoji-popup, .chat-sticker-bubble, .chat-message-text.is-jumbo-emoji, .chat-burst-particle {

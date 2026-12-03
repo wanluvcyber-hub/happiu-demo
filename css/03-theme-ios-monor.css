@@ -17,6 +17,11 @@
   padding: 20px 22px 24px;
   box-shadow: none !important;
 }
+@media (max-width: 640px) {
+  .recommendations {
+    padding: 16px 14px 20px;
+  }
+}
 .recommendations > .section-head {
   margin-bottom: 16px;
 }
@@ -401,7 +406,9 @@ body {
     linear-gradient(180deg, #fff8f2 0%, #fcfbfe 440px, #f9fafb 100%);
 }
 .mast {
-  background: rgba(255, 253, 251, 0.96);
+  background: rgba(255, 253, 251, 0.88);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   border-bottom: 1px solid rgba(240, 224, 212, 0.9);
 }
 .mast::before {
@@ -536,8 +543,16 @@ body[data-role="admin"] .mast .account:not([hidden])::before {
 }
 @media (max-width: 560px) {
   .mast .bar {
-    gap: 6px;
-    padding-inline: 12px;
+    width: 100%;
+    gap: 5px;
+    padding-inline: 10px;
+  }
+  .mast .bar > * {
+    min-width: 0;
+  }
+  .mast .logo {
+    flex-shrink: 1;
+    min-width: 0;
   }
   .mast .university span {
     display: none;
@@ -560,6 +575,11 @@ body[data-role="admin"] .mast .account:not([hidden])::before {
   body[data-role="student"] .mast .account span.student-avatar {
     width: 26px !important;
     height: 26px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+    padding: 0 !important;
+    overflow: hidden;
+    flex-shrink: 0;
     font-size: .66rem !important;
   }
   #sign-out:not([hidden]) {
@@ -567,5 +587,23 @@ body[data-role="admin"] .mast .account:not([hidden])::before {
     min-height: 34px;
     padding: 0 10px;
     font-size: .76rem;
+  }
+}
+@media (max-width: 390px) {
+  .mast .wordmark {
+    width: 78px;
+  }
+  .mast .account:not([hidden]),
+  body[data-role="student"] .mast .account:not([hidden]) {
+    max-width: 108px;
+    padding: 2px 8px 2px 3px;
+    font-size: .74rem;
+  }
+  body.at-chat .mast .account:not([hidden]) {
+    max-width: 92px;
+  }
+  #sign-out:not([hidden]) {
+    padding: 0 8px;
+    font-size: .73rem;
   }
 }
