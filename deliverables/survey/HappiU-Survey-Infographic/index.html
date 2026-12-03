@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HappiU Survey Infographic — ผลสำรวจเพื่อใส่สไลด์ (16:9)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Web Studio Topbar (Hidden in Print / PNG Export) -->
+  <header class="studio-topbar" role="banner">
+    <div class="brand-cluster">
+      <img src="assets/happiu-logo.webp" alt="โลโก้ HappiU">
+      <div class="brand-meta">
+        <h1>อินโฟกราฟิกผลสำรวจ HappiU (16:9 ฉบับกระชับสำหรับสไลด์)</h1>
+        <p>ทีม K-PORT ม.นเรศวร • ข้อมูล 29 พ.ย. 2569 (ผู้หางาน 59 | ผู้ประกอบการ 6)</p>
+      </div>
+    </div>
+
+    <div class="mode-tabs" role="tablist" aria-label="โหมดการแสดงผล">
+      <button type="button" class="mode-btn" role="tab" data-mode="summary" aria-selected="false">
+        หน้าสรุป 1 สไลด์
+      </button>
+      <button type="button" class="mode-btn" role="tab" data-mode="single" aria-selected="true">
+        ทีละแผ่น (1–5)
+      </button>
+      <button type="button" class="mode-btn" role="tab" data-mode="all" aria-selected="false">
+        ดูครบทั้ง 5 แผ่น
+      </button>
+    </div>
+
+    <div class="action-cluster">
+      <a id="downloadCurrentBtn" class="btn-action primary" href="exports/01-executive-summary.png" download="HappiU-Survey-01-Summary.png">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="downloadCurrentLabel">โหลด PNG แผ่นที่ 1 (4K)</span>
+      </a>
+      <a class="btn-action" href="exports/HappiU-Survey-Slides-PNG.zip" download="HappiU-Survey-Slides-PNG.zip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+        โหลดครบ 5 แผ่น (.ZIP)
+      </a>
+      <button type="button" id="printPdfBtn" class="btn-action">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        บันทึก PDF 16:9
+      </button>
+    </div>
+  </header>
+
+  <!-- Slide Selector Rail -->
+  <nav id="slideRail" class="slide-rail" aria-label="เลือกแผ่นสไลด์">
+    <button type="button" class="slide-nav-pill" data-slide="1" aria-current="true">
+      <span class="num">1</span> สรุป 1 สไลด์
+    </button>
+    <button type="button" class="slide-nav-pill" data-slide="2" aria-current="false">
+      <span class="num">2</span> ช่องทางหางาน (n=59)
+    </button>
+    <button type="button" class="slide-nav-pill" data-slide="3" aria-current="false">
+      <span class="num">3</span> เหตุผล &amp; ปัญหา (n=59)
+    </button>
+    <button type="button" class="slide-nav-pill" data-slide="4" aria-current="false">
+      <span class="num">4</span> ผู้ประกอบการ (n=6)
+    </button>
+    <button type="button" class="slide-nav-pill" data-slide="5" aria-current="false">
+      <span class="num">5</span> สู่ระบบ HappiU
+    </button>
+  </nav>
+
+  <main class="deck-stage" id="deckStage">
+
+    <!-- =========================================================
+         SLIDE 01: EXECUTIVE ONE-SLIDE SUMMARY (DISTILLED)
+         ========================================================= -->
+    <div class="slide-card-toolbar" data-toolbar-for="1" hidden>
+      <span><strong>แผ่นที่ 01 / 05</strong> — สรุปภาพรวมใน 1 สไลด์</span>
+      <a class="btn-action primary" href="exports/01-executive-summary.png" download="HappiU-Survey-01-Summary.png">ดาวน์โหลด PNG แผ่นที่ 1</a>
+    </div>
+    <div class="slide-viewport" data-slide-id="1" data-export-file="exports/01-executive-summary.png" data-download-name="HappiU-Survey-01-Summary.png">
+      <section class="slide-page" aria-label="สไลด์ 1 สรุปผลสำรวจภาพรวม">
+        <div class="s-header">
+          <div class="s-eyebrow">
+            <div class="s-logo-wrap">
+              <img src="assets/happiu-logo.webp" alt="HappiU">
+              <span class="s-tag-divider" aria-hidden="true"></span>
+              <span class="s-eyebrow-text">ทีม K-PORT • มหาวิทยาลัยนเรศวร</span>
+            </div>
+            <div class="s-badges">
+              <span class="s-pill student">ผู้หางาน n = 59</span>
+              <span class="s-pill employer">ผู้ประกอบการ n = 6 (แยกฐาน)</span>
+            </div>
+          </div>
+          <div class="s-banner">
+            <h2 class="s-banner-title">ผลสำรวจการหางานและจ้างงานพาร์ตไทม์</h2>
+            <p class="s-banner-sub">ข้อมูล Google Forms • 29 พ.ย. 2569</p>
+          </div>
+        </div>
+
+        <div class="s-body" style="grid-template-rows: 1fr auto; gap: 18px;">
+          <div style="display: grid; grid-template-columns: 1.42fr 1fr; gap: 20px; min-height: 0;">
+            <!-- Left: Student Highlights -->
+            <article class="bento-card">
+              <div class="card-head" style="margin-bottom: 12px;">
+                <div class="card-title-group">
+                  <span class="icon-badge orange" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </span>
+                  <h3 class="card-title" style="font-size: 30px;">กลุ่มผู้หางานพาร์ตไทม์</h3>
+                </div>
+                <span class="base-chip">n = 59 คน</span>
+              </div>
+
+              <div class="hero-kpi-grid" style="margin-bottom: 16px;">
+                <div class="kpi-tile highlight-orange">
+                  <div>
+                    <span class="kpi-num">66.1%</span><span class="kpi-count">39 คน</span>
+                    <div class="kpi-label">ไม่รู้จักระบบหางาน ม.</div>
+                  </div>
+                  <p class="kpi-desc">เว็บ ม. 0% • พึ่ง Facebook 55.9%</p>
+                </div>
+
+                <div class="kpi-tile highlight-gold">
+                  <div>
+                    <span class="kpi-num">83.1%</span><span class="kpi-count">49 คน</span>
+                    <div class="kpi-label">เคยทำ / สนใจพาร์ตไทม์</div>
+                  </div>
+                  <p class="kpi-desc">เคยทำ 47.5% • สนใจ 35.6%</p>
+                </div>
+
+                <div class="kpi-tile">
+                  <div>
+                    <span class="kpi-num">47.5%</span><span class="kpi-count">28 คน</span>
+                    <div class="kpi-label">งานกระทบเรียน / สอบ</div>
+                  </div>
+                  <p class="kpi-desc">ปัญหาอันดับ 1 ระหว่างทำงาน</p>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div style="background: #FAF8F3; border: 1.5px solid #E6E0D3; border-radius: 18px; padding: 16px 20px;">
+                  <div style="font-size: 22px; font-weight: 900; color: #1A1917; margin-bottom: 12px;">เหตุผลเลือกงานอันดับ 1 ร่วม</div>
+                  <div class="bar-list">
+                    <div class="bar-item">
+                      <div class="bar-meta">
+                        <span class="bar-label" style="font-size: 21px;">ค่าตอบแทนคุ้มค่า / ตรงเวลา</span>
+                        <span class="bar-val" style="font-size: 21px;">32.2% <span class="pct">(19)</span></span>
+                      </div>
+                      <div class="bar-track" style="height: 14px;"><div class="bar-fill gold" style="width: 64.4%;"></div></div>
+                    </div>
+                    <div class="bar-item">
+                      <div class="bar-meta">
+                        <span class="bar-label" style="font-size: 21px;">เวลายืดหยุ่นตามเรียน/สอบ</span>
+                        <span class="bar-val" style="font-size: 21px;">32.2% <span class="pct">(19)</span></span>
+                      </div>
+                      <div class="bar-track" style="height: 14px;"><div class="bar-fill gold" style="width: 64.4%;"></div></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="background: #FAF8F3; border: 1.5px solid #E6E0D3; border-radius: 18px; padding: 16px 20px;">
+                  <div style="font-size: 22px; font-weight: 900; color: #1A1917; margin-bottom: 10px;">ปัญหาตอนสมัครงาน (Top 3)</div>
+                  <div class="bar-list compact">
+                    <div class="bar-item">
+                      <div class="bar-meta">
+                        <span class="bar-label" style="font-size: 20px;">1. ข้อมูลงานไม่ชัดเจน</span>
+                        <span class="bar-val" style="font-size: 20px;">28.8% <span class="pct">(17)</span></span>
+                      </div>
+                      <div class="bar-track" style="height: 11px;"><div class="bar-fill" style="width: 57.6%;"></div></div>
+                    </div>
+                    <div class="bar-item">
+                      <div class="bar-meta">
+                        <span class="bar-label" style="font-size: 20px;">2. งานเต็มเร็วไม่ทันคนอื่น</span>
+                        <span class="bar-val" style="font-size: 20px;">22.0% <span class="pct">(13)</span></span>
+                      </div>
+                      <div class="bar-track" style="height: 11px;"><div class="bar-fill" style="width: 44.0%;"></div></div>
+                    </div>
+                    <div class="bar-item">
+                      <div class="bar-meta">
+                        <span class="bar-label" style="font-size: 20px;">3. สมัครแล้วเงียบหาย</span>
+                        <span class="bar-val" style="font-size: 20px;">20.3% <span class="pct">(12)</span></span>
+                      </div>
+                      <div class="bar-track" style="height: 11px;"><div class="bar-fill" style="width: 40.6%;"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Right: Employer Highlights -->
+            <article class="bento-card dark-card">
+              <div class="card-head" style="margin-bottom: 8px;">
+                <div class="card-title-group">
+                  <span class="icon-badge dark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                  </span>
+                  <h3 class="card-title" style="font-size: 30px;">กลุ่มผู้ประกอบการ</h3>
+                </div>
+                <span class="base-chip">n = 6 ราย (แยกฐาน)</span>
+              </div>
+
+              <div style="display: flex; flex-direction: column; justify-content: space-between; flex: 1; gap: 12px; margin-top: 8px;">
+                <div class="unit6-row">
+                  <div class="unit6-info"><div class="unit6-title" style="font-size: 22px;">เคยรับนิสิตทำงาน</div></div>
+                  <div class="unit6-right">
+                    <div class="unit6-blocks" aria-hidden="true"><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot"></span></div>
+                    <div class="unit6-stat">5/6 <span>(83.3%)</span></div>
+                  </div>
+                </div>
+
+                <div class="unit6-row">
+                  <div class="unit6-info"><div class="unit6-title" style="font-size: 22px;">ยืดหยุ่นช่วงสอบ (มาก–กลาง)</div></div>
+                  <div class="unit6-right">
+                    <div class="unit6-blocks" aria-hidden="true"><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot"></span></div>
+                    <div class="unit6-stat">5/6 <span>(83.3%)</span></div>
+                  </div>
+                </div>
+
+                <div class="unit6-row">
+                  <div class="unit6-info"><div class="unit6-title" style="font-size: 22px;">เน้นรับผิดชอบ / ตรงเวลา</div></div>
+                  <div class="unit6-right">
+                    <div class="unit6-blocks" aria-hidden="true"><span class="u-dot on"></span><span class="u-dot on"></span><span class="u-dot on"></span><span class="u-dot on"></span><span class="u-dot"></span><span class="u-dot"></span></div>
+                    <div class="unit6-stat">4/6 <span>(66.7%)</span></div>
+                  </div>
+                </div>
+
+                <div style="background: #2D2A26; border: 1px solid #423E37; border-radius: 14px; padding: 14px 18px;">
+                  <div style="font-size: 20px; font-weight: 900; color: #FFC33D; margin-bottom: 5px;">ปัญหาหลัก (2/6 เท่ากัน)</div>
+                  <div style="font-size: 20px; color: #FAF8F5; font-weight: 700;">ขาดรับผิดชอบ • ลาออกกะทันหัน • คนเห็นประกาศน้อย</div>
+                </div>
+
+                <div style="background: #2D2A26; border: 1px solid #423E37; border-radius: 14px; padding: 14px 18px;">
+                  <div style="font-size: 20px; font-weight: 900; color: #FFC33D; margin-bottom: 5px;">ฟีเจอร์ที่สนใจ (2/6 เท่ากัน)</div>
+                  <div style="font-size: 20px; color: #FAF8F5; font-weight: 700;">ยืนยันตัวตน ม. • รีวิว • จับคู่เวลาว่าง • แชทนัดสัมภาษณ์</div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Bottom Bridge Strip -->
+          <div class="bridge-strip">
+            <div>
+              <div style="font-size: 19px; font-weight: 700; color: #FFC33D;">จากผลสำรวจ 2 ฝั่ง</div>
+              <div style="font-size: 32px; font-weight: 900; color: #FFFFFF; line-height: 1.15;">3 โซลูชัน HappiU</div>
+            </div>
+            <div class="bridge-items">
+              <div class="bridge-pill-card">
+                <h4>1. ประกาศมาตรฐาน ม.</h4>
+                <p>แก้ข้อมูลไม่ชัด (28.8%) &amp; คนเห็นน้อย (2/6)</p>
+              </div>
+              <div class="bridge-pill-card">
+                <h4>2. เทียบตารางเรียน–งาน</h4>
+                <p>แก้งานกระทบเรียน (47.5%) &amp; จับคู่กะว่าง</p>
+              </div>
+              <div class="bridge-pill-card">
+                <h4>3. ยืนยันตัวตน &amp; รีวิว</h4>
+                <p>แก้เงียบหาย (20.3%) &amp; คัดคนรับผิดชอบ (4/6)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="s-footer">
+          <span><strong>หมายเหตุ:</strong> แยกฐานคำนวณ ผู้หางาน 59 รายการ / ผู้ประกอบการ 6 รายการ • สถิติเฉพาะผู้ตอบชุดนี้</span>
+          <span class="s-page-num">01 / 05</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         SLIDE 02: STUDENT BEHAVIOR & CHANNELS (DISTILLED)
+         ========================================================= -->
+    <div class="slide-card-toolbar" data-toolbar-for="2" hidden>
+      <span><strong>แผ่นที่ 02 / 05</strong> — พฤติกรรมและช่องทางหางาน (n = 59)</span>
+      <a class="btn-action primary" href="exports/02-student-channels.png" download="HappiU-Survey-02-Student-Channels.png">ดาวน์โหลด PNG แผ่นที่ 2</a>
+    </div>
+    <div class="slide-viewport" data-slide-id="2" data-export-file="exports/02-student-channels.png" data-download-name="HappiU-Survey-02-Student-Channels.png">
+      <section class="slide-page" aria-label="สไลด์ 2 พฤติกรรมและช่องทางหางาน">
+        <div class="s-header">
+          <div class="s-eyebrow">
+            <div class="s-logo-wrap">
+              <img src="assets/happiu-logo.webp" alt="HappiU">
+              <span class="s-tag-divider" aria-hidden="true"></span>
+              <span class="s-eyebrow-text">กลุ่มผู้หางานพาร์ตไทม์ • ข้อ 1–5</span>
+            </div>
+            <div class="s-badges">
+              <span class="s-pill student">n = 59 รายการ</span>
+            </div>
+          </div>
+          <div class="s-banner">
+            <h2 class="s-banner-title">พฤติกรรมการหางาน และช่องทางหลัก</h2>
+            <p class="s-banner-sub">83.1% อยู่ในตลาด • 66.1% ไม่รู้จักระบบ ม.</p>
+          </div>
+        </div>
+
+        <div class="s-body" style="grid-template-columns: 1.06fr 0.94fr; grid-template-rows: auto 1fr; gap: 20px;">
+          <!-- Card 2.1 -->
+          <article class="bento-card">
+            <div class="card-head" style="margin-bottom: 8px;">
+              <div class="card-title-group">
+                <span class="icon-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+                <h3 class="card-title">1. ประสบการณ์ทำงานพาร์ตไทม์</h3>
+              </div>
+              <span class="base-chip">ข้อ 1</span>
+            </div>
+
+            <div class="seg-bar" role="img" aria-label="เคยทำ 47.5%, สนใจ 35.6%, ยังไม่มีแผน 16.9%">
+              <div class="seg-piece" style="width: 47.5%; background: #EA6A12; color: #FFFFFF; font-size: 21px;">47.5%</div>
+              <div class="seg-piece" style="width: 35.6%; background: #FFC33D; color: #1A1917; font-size: 21px;">35.6%</div>
+              <div class="seg-piece" style="width: 16.9%; background: #E2DDD1; color: #1A1917; font-size: 20px;">16.9%</div>
+            </div>
+
+            <div class="seg-legend">
+              <div class="seg-legend-item">
+                <div class="seg-dot-row"><span class="seg-swatch" style="background: #EA6A12;"></span>28 คน</div>
+                <div class="seg-caption" style="font-size: 19px; font-weight: 700;">ทำประจำ / เคยทำ</div>
+              </div>
+              <div class="seg-legend-item">
+                <div class="seg-dot-row"><span class="seg-swatch" style="background: #FFC33D;"></span>21 คน</div>
+                <div class="seg-caption" style="font-size: 19px; font-weight: 700;">ไม่เคย แต่สนใจ</div>
+              </div>
+              <div class="seg-legend-item">
+                <div class="seg-dot-row"><span class="seg-swatch" style="background: #CEC7B8;"></span>10 คน</div>
+                <div class="seg-caption" style="font-size: 19px; font-weight: 700;">ยังไม่มีแผนทำ</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2.5 Donut -->
+          <article class="bento-card orange-tint">
+            <div class="card-head" style="margin-bottom: 8px;">
+              <div class="card-title-group">
+                <span class="icon-badge orange" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <h3 class="card-title">2. รู้จักระบบหางานของ ม. หรือไม่</h3>
+              </div>
+              <span class="base-chip">ข้อ 5</span>
+            </div>
+
+            <div class="donut-layout">
+              <div class="donut-svg-wrap" aria-hidden="true">
+                <svg width="190" height="190" viewBox="0 0 180 180">
+                  <circle cx="90" cy="90" r="73" fill="none" stroke="#EDE6D8" stroke-width="19"/>
+                  <circle cx="90" cy="90" r="73" fill="none" stroke="#EA6A12" stroke-width="19"
+                          stroke-dasharray="303.2 458.7" stroke-dashoffset="0" transform="rotate(-90 90 90)"/>
+                  <circle cx="90" cy="90" r="73" fill="none" stroke="#FFC33D" stroke-width="19"
+                          stroke-dasharray="124.3 458.7" stroke-dashoffset="-303.2" transform="rotate(-90 90 90)"/>
+                  <circle cx="90" cy="90" r="73" fill="none" stroke="#2B2925" stroke-width="19"
+                          stroke-dasharray="31.2 458.7" stroke-dashoffset="-427.5" transform="rotate(-90 90 90)"/>
+                </svg>
+                <div class="donut-center">
+                  <strong>66.1%</strong>
+                  <span>ไม่รู้จักเลย</span>
+                </div>
+              </div>
+
+              <div class="bar-list" style="flex: 1; gap: 16px;">
+                <div class="bar-meta">
+                  <span class="bar-label"><span class="seg-swatch" style="display:inline-block;background:#EA6A12;margin-right:10px;"></span>ไม่รู้จักเลย</span>
+                  <span class="bar-val">39 คน <span class="pct">66.1%</span></span>
+                </div>
+                <div class="bar-meta">
+                  <span class="bar-label"><span class="seg-swatch" style="display:inline-block;background:#FFC33D;margin-right:10px;"></span>รู้จัก แต่ไม่เคยใช้</span>
+                  <span class="bar-val">16 คน <span class="pct">27.1%</span></span>
+                </div>
+                <div class="bar-meta">
+                  <span class="bar-label"><span class="seg-swatch" style="display:inline-block;background:#2B2925;margin-right:10px;"></span>รู้จัก และเคยใช้</span>
+                  <span class="bar-val">4 คน <span class="pct">6.8%</span></span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2.4 Channels -->
+          <article class="bento-card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <span class="icon-badge orange" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </span>
+                <h3 class="card-title">3. ช่องทางหลักในการหางาน</h3>
+              </div>
+              <span class="base-chip">ข้อ 4</span>
+            </div>
+
+            <div class="bar-list" style="gap: 14px;">
+              <div class="bar-item">
+                <div class="bar-meta">
+                  <span class="bar-label">กลุ่ม Facebook / เพจหางาน</span>
+                  <span class="bar-val">33 คน <span class="pct">55.9%</span></span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width: 55.9%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta">
+                  <span class="bar-label">คนรู้จัก / รุ่นพี่แนะนำต่อ</span>
+                  <span class="bar-val">17 คน <span class="pct">28.8%</span></span>
+                </div>
+                <div class="bar-track"><div class="bar-fill gold" style="width: 28.8%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta">
+                  <span class="bar-label">แอปหางานทั่วไป (JobThai, Fastwork)</span>
+                  <span class="bar-val">5 คน <span class="pct">8.5%</span></span>
+                </div>
+                <div class="bar-track"><div class="bar-fill charcoal" style="width: 8.5%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta">
+                  <span class="bar-label">สมัครหน้าร้านโดยตรง • อื่นๆ (“Never” 1)</span>
+                  <span class="bar-val">4 คน <span class="pct">6.8%</span></span>
+                </div>
+                <div class="bar-track"><div class="bar-fill muted" style="width: 6.8%;"></div></div>
+              </div>
+              <div class="bar-item" style="background: #FFF3E8; padding: 10px 14px; border-radius: 12px; border: 1.5px dashed #EA6A12;">
+                <div class="bar-meta">
+                  <span class="bar-label" style="color: #9E3E04;">เว็บไซต์ / ประกาศของมหาวิทยาลัย</span>
+                  <span class="bar-val" style="color: #9E3E04;">0 คน <span class="pct">0.0%</span></span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2.2 & 2.3 -->
+          <article class="bento-card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <span class="icon-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <h3 class="card-title">4. พื้นที่ที่สนใจ &amp; งานตรงสายเรียน</h3>
+              </div>
+              <span class="base-chip">ข้อ 2–3</span>
+            </div>
+
+            <div class="bar-list" style="gap: 13px; margin-bottom: 14px;">
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">ภายนอกมหาวิทยาลัย</span><span class="bar-val">25 คน <span class="pct">42.4%</span></span></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 42.4%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">งานออนไลน์</span><span class="bar-val">19 คน <span class="pct">32.2%</span></span></div>
+                <div class="bar-track"><div class="bar-fill gold" style="width: 32.2%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">ภายในมหาวิทยาลัย</span><span class="bar-val">13 คน <span class="pct">22.0%</span></span></div>
+                <div class="bar-track"><div class="bar-fill charcoal" style="width: 22.0%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label muted">ทั่วไป / ได้หมด</span><span class="bar-val">2 คน <span class="pct">3.4%</span></span></div>
+                <div class="bar-track"><div class="bar-fill muted" style="width: 3.4%;"></div></div>
+              </div>
+            </div>
+
+            <div style="background: #FAF8F3; border: 1.5px solid #E6E0D3; border-radius: 16px; padding: 14px 18px;">
+              <div style="font-size: 21px; font-weight: 900; margin-bottom: 8px;">เคยรับงานตรงสายเรียน / ทักษะเฉพาะหรือไม่?</div>
+              <div class="seg-bar" style="height: 36px; margin: 0;">
+                <div class="seg-piece" style="width: 69.5%; background: #2B2925; color: #FFFFFF; font-size: 20px;">ไม่เคย 69.5% (41 คน)</div>
+                <div class="seg-piece" style="width: 30.5%; background: #FFC33D; color: #1A1917; font-size: 20px;">เคย 30.5% (18)</div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <footer class="s-footer">
+          <span><strong>ที่มา:</strong> Google Forms กลุ่มผู้หางานพาร์ตไทม์ 59 รายการ • 29 พ.ย. 2569</span>
+          <span class="s-page-num">02 / 05</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         SLIDE 03: MOTIVATIONS & PAIN POINTS (DISTILLED)
+         ========================================================= -->
+    <div class="slide-card-toolbar" data-toolbar-for="3" hidden>
+      <span><strong>แผ่นที่ 03 / 05</strong> — เหตุผลเลือกงาน &amp; ปัญหาผู้หางาน (n = 59)</span>
+      <a class="btn-action primary" href="exports/03-student-painpoints.png" download="HappiU-Survey-03-Student-PainPoints.png">ดาวน์โหลด PNG แผ่นที่ 3</a>
+    </div>
+    <div class="slide-viewport" data-slide-id="3" data-export-file="exports/03-student-painpoints.png" data-download-name="HappiU-Survey-03-Student-PainPoints.png">
+      <section class="slide-page" aria-label="สไลด์ 3 เหตุผลหลักและปัญหาของผู้หางาน">
+        <div class="s-header">
+          <div class="s-eyebrow">
+            <div class="s-logo-wrap">
+              <img src="assets/happiu-logo.webp" alt="HappiU">
+              <span class="s-tag-divider" aria-hidden="true"></span>
+              <span class="s-eyebrow-text">กลุ่มผู้หางานพาร์ตไทม์ • ข้อ 6–8</span>
+            </div>
+            <div class="s-badges">
+              <span class="s-pill student">n = 59 รายการทุกข้อ</span>
+            </div>
+          </div>
+          <div class="s-banner">
+            <h2 class="s-banner-title">ปัจจัยเลือกงาน vs ปัญหาสำคัญที่พบ</h2>
+            <p class="s-banner-sub">ต้องการคุ้มค่า &amp; เวลายืดหยุ่น • ติดปัญหาประกาศไม่ชัด &amp; กระทบเรียน</p>
+          </div>
+        </div>
+
+        <div class="s-body" style="grid-template-columns: repeat(3, 1fr); gap: 22px;">
+          <!-- Col 1 -->
+          <article class="bento-card gold-tint" style="justify-content: flex-start;">
+            <div class="card-head" style="margin-bottom: 20px;">
+              <div class="card-title-group">
+                <span class="icon-badge" style="background:#FFFFFF;" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </span>
+                <h3 class="card-title" style="font-size: 29px;">เหตุผลหลักเลือกงาน</h3>
+              </div>
+              <span class="base-chip">ข้อ 6</span>
+            </div>
+
+            <div class="bar-list" style="gap: 18px;">
+              <div class="bar-item" style="background:#FFFFFF; padding:14px 16px; border-radius:16px; border:2px solid #ECC054;">
+                <div class="bar-meta"><span class="bar-label">ค่าตอบแทนคุ้มค่า / ตรงเวลา</span><span class="bar-val">32.2% <span class="pct">(19)</span></span></div>
+                <div class="bar-track" style="height:16px;"><div class="bar-fill" style="width: 64.4%;"></div></div>
+              </div>
+              <div class="bar-item" style="background:#FFFFFF; padding:14px 16px; border-radius:16px; border:2px solid #ECC054;">
+                <div class="bar-meta"><span class="bar-label">เวลายืดหยุ่นตามเรียน/สอบ</span><span class="bar-val">32.2% <span class="pct">(19)</span></span></div>
+                <div class="bar-track" style="height:16px;"><div class="bar-fill" style="width: 64.4%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">ใกล้หอพัก / มหาวิทยาลัย</span><span class="bar-val">15.3% <span class="pct">(9)</span></span></div>
+                <div class="bar-track"><div class="bar-fill charcoal" style="width: 30.6%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">ตรงความถนัด / สายเรียน</span><span class="bar-val">8.5% <span class="pct">(5)</span></span></div>
+                <div class="bar-track"><div class="bar-fill charcoal" style="width: 17.0%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">สภาพแวดล้อมดี</span><span class="bar-val">5.1% <span class="pct">(3)</span></span></div>
+                <div class="bar-track"><div class="bar-fill charcoal" style="width: 10.2%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label muted">คำตอบอื่นๆ</span><span class="bar-val">6.8% <span class="pct">(4)</span></span></div>
+                <div class="bar-track"><div class="bar-fill muted" style="width: 13.6%;"></div></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Col 2 -->
+          <article class="bento-card" style="justify-content: flex-start;">
+            <div class="card-head" style="margin-bottom: 20px;">
+              <div class="card-title-group">
+                <span class="icon-badge orange" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="12" y1="9" x2="12.01" y2="9"/></svg>
+                </span>
+                <h3 class="card-title" style="font-size: 29px;">ปัญหาตอนสมัครงาน</h3>
+              </div>
+              <span class="base-chip">ข้อ 7</span>
+            </div>
+
+            <div class="bar-list" style="gap: 20px;">
+              <div class="bar-item" style="background:#FFF5EC; padding:16px; border-radius:16px; border:2px solid #F3B68B;">
+                <div class="bar-meta"><span class="bar-label">1. ข้อมูลงานไม่ชัดเจน</span><span class="bar-val">28.8% <span class="pct">(17)</span></span></div>
+                <div class="bar-track" style="height:16px;"><div class="bar-fill" style="width: 57.6%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">2. งานเต็มเร็วไม่ทันคนอื่น</span><span class="bar-val">22.0% <span class="pct">(13)</span></span></div>
+                <div class="bar-track"><div class="bar-fill gold" style="width: 44.0%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">3. สมัครแล้วเงียบหาย</span><span class="bar-val">20.3% <span class="pct">(12)</span></span></div>
+                <div class="bar-track"><div class="bar-fill gold" style="width: 40.6%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">4. ขั้นตอนสมัครยุ่งยาก</span><span class="bar-val">15.3% <span class="pct">(9)</span></span></div>
+                <div class="bar-track"><div class="bar-fill charcoal" style="width: 30.6%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label muted">อื่นๆ / ไม่เคยสมัคร</span><span class="bar-val">13.6% <span class="pct">(8)</span></span></div>
+                <div class="bar-track"><div class="bar-fill muted" style="width: 27.2%;"></div></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Col 3 -->
+          <article class="bento-card orange-tint" style="justify-content: flex-start;">
+            <div class="card-head" style="margin-bottom: 20px;">
+              <div class="card-title-group">
+                <span class="icon-badge orange" style="background:#FFFFFF;" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+                <h3 class="card-title" style="font-size: 29px;">ปัญหาตอนทำงานจริง</h3>
+              </div>
+              <span class="base-chip">ข้อ 8</span>
+            </div>
+
+            <div class="bar-list" style="gap: 20px;">
+              <div class="bar-item" style="background:#FFFFFF; padding:18px 16px; border-radius:16px; border:2.5px solid #EA6A12;">
+                <div class="bar-meta"><span class="bar-label" style="font-size:24px;">1. กระทบเรียน / ช่วงสอบ</span><span class="bar-val" style="font-size:26px;">47.5% <span class="pct">(28)</span></span></div>
+                <div class="bar-track" style="height:20px;"><div class="bar-fill" style="width: 80%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">2. งานไม่ตรงที่ตกลงไว้</span><span class="bar-val">15.3% <span class="pct">(9)</span></span></div>
+                <div class="bar-track"><div class="bar-fill charcoal" style="width: 26%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">3. ปัญหาเรื่องค่าแรง</span><span class="bar-val">10.2% <span class="pct">(6)</span></span></div>
+                <div class="bar-track"><div class="bar-fill charcoal" style="width: 17%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label">3. ปัญหาการเดินทาง</span><span class="bar-val">10.2% <span class="pct">(6)</span></span></div>
+                <div class="bar-track"><div class="bar-fill charcoal" style="width: 17%;"></div></div>
+              </div>
+              <div class="bar-item">
+                <div class="bar-meta"><span class="bar-label muted">อื่นๆ / ไม่เคยทำ</span><span class="bar-val">16.9% <span class="pct">(10)</span></span></div>
+                <div class="bar-track"><div class="bar-fill muted" style="width: 28%;"></div></div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <footer class="s-footer">
+          <span><strong>ฐานคำนวณ:</strong> คิดจากผู้ตอบทั้งหมด 59 รายการทุกข้อ (รวมข้อ 8) • 29 พ.ย. 2569</span>
+          <span class="s-page-num">03 / 05</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         SLIDE 04: EMPLOYER INSIGHTS (DISTILLED)
+         ========================================================= -->
+    <div class="slide-card-toolbar" data-toolbar-for="4" hidden>
+      <span><strong>แผ่นที่ 04 / 05</strong> — มุมมองผู้ประกอบการ (n = 6)</span>
+      <a class="btn-action primary" href="exports/04-employer-insights.png" download="HappiU-Survey-04-Employer-Insights.png">ดาวน์โหลด PNG แผ่นที่ 4</a>
+    </div>
+    <div class="slide-viewport" data-slide-id="4" data-export-file="exports/04-employer-insights.png" data-download-name="HappiU-Survey-04-Employer-Insights.png">
+      <section class="slide-page" aria-label="สไลด์ 4 ผลสำรวจกลุ่มผู้ประกอบการ">
+        <div class="s-header">
+          <div class="s-eyebrow">
+            <div class="s-logo-wrap">
+              <img src="assets/happiu-logo.webp" alt="HappiU">
+              <span class="s-tag-divider" aria-hidden="true"></span>
+              <span class="s-eyebrow-text">กลุ่มผู้ประกอบการ • แยกฐานคำนวณ</span>
+            </div>
+            <div class="s-badges">
+              <span class="s-pill employer">n = 6 ราย (1 ราย = 16.7%)</span>
+            </div>
+          </div>
+          <div class="s-banner dark">
+            <h2 class="s-banner-title">มุมมองผู้ประกอบการ: ปัญหาและฟีเจอร์ที่ต้องการ</h2>
+            <p class="s-banner-sub">6 ช่อง = ผู้ตอบ 6 ราย • กลุ่มตัวอย่างขนาดเล็ก</p>
+          </div>
+        </div>
+
+        <div class="s-body" style="grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 20px;">
+          <!-- Card 4.1 -->
+          <article class="bento-card">
+            <div class="card-head" style="margin-bottom: 10px;">
+              <div class="card-title-group">
+                <span class="icon-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+                </span>
+                <h3 class="card-title">1. การรับนิสิต &amp; ความยืดหยุ่นช่วงสอบ</h3>
+              </div>
+              <span class="base-chip">ข้อ 1 &amp; 4</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; align-items: stretch;">
+              <div style="background:#FAF8F3; border:1.5px solid #E6E0D3; border-radius:16px; padding:16px 18px; display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="font-size:21px; font-weight:900;">เคยรับนิสิตทำงาน</div>
+                <div class="bar-list compact">
+                  <div class="bar-meta"><span class="bar-label" style="font-size:20px;">เคยประจำ</span><span class="bar-val" style="font-size:20px;">3/6 <span class="pct">50.0%</span></span></div>
+                  <div class="bar-meta"><span class="bar-label" style="font-size:20px;">เป็นครั้งคราว</span><span class="bar-val" style="font-size:20px;">2/6 <span class="pct">33.3%</span></span></div>
+                  <div class="bar-meta"><span class="bar-label" style="font-size:20px;">สนใจเริ่มจ้าง</span><span class="bar-val" style="font-size:20px;">1/6 <span class="pct">16.7%</span></span></div>
+                </div>
+              </div>
+
+              <div style="background:#FFF8E6; border:1.5px solid #F0C45A; border-radius:16px; padding:16px 18px; display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="font-size:21px; font-weight:900;">ยืดหยุ่นช่วงสอบ</div>
+                <div class="bar-list compact">
+                  <div class="bar-meta"><span class="bar-label" style="font-size:20px;">ยืดหยุ่นมาก</span><span class="bar-val" style="font-size:20px;">3/6 <span class="pct">50.0%</span></span></div>
+                  <div class="bar-meta"><span class="bar-label" style="font-size:20px;">ปานกลาง</span><span class="bar-val" style="font-size:20px;">2/6 <span class="pct">33.3%</span></span></div>
+                  <div class="bar-meta"><span class="bar-label" style="font-size:20px;">ยืดหยุ่นน้อย</span><span class="bar-val" style="font-size:20px;">1/6 <span class="pct">16.7%</span></span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4.2 -->
+          <article class="bento-card">
+            <div class="card-head" style="margin-bottom: 10px;">
+              <div class="card-title-group">
+                <span class="icon-badge orange" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <h3 class="card-title">2. คุณสมบัติสำคัญ &amp; ช่องทางรับสมัคร</h3>
+              </div>
+              <span class="base-chip">ข้อ 3 &amp; 2</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 11px;">
+              <div class="unit6-row" style="background:#FFF5EC; border-color:#F3B68B;">
+                <div class="unit6-info"><div class="unit6-title" style="font-size:22px;">รับผิดชอบ ตรงเวลา กระตือรือร้น</div></div>
+                <div class="unit6-right">
+                  <div class="unit6-blocks"><span class="u-dot on"></span><span class="u-dot on"></span><span class="u-dot on"></span><span class="u-dot on"></span><span class="u-dot"></span><span class="u-dot"></span></div>
+                  <div class="unit6-stat">4/6 <span>(66.7%)</span></div>
+                </div>
+              </div>
+              <div class="unit6-row">
+                <div class="unit6-info"><div class="unit6-title" style="font-size:22px;">อดทน รับแรงกดดันได้</div></div>
+                <div class="unit6-right">
+                  <div class="unit6-blocks"><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span></div>
+                  <div class="unit6-stat">2/6 <span>(33.3%)</span></div>
+                </div>
+              </div>
+              <div class="pill-list">
+                <span class="mini-pill">Facebook <strong>2/6</strong></span>
+                <span class="mini-pill">ติดป้าย <strong>2/6</strong></span>
+                <span class="mini-pill">แนะนำเพื่อน <strong>2/6</strong></span>
+                <span class="mini-pill">กองกิจการฯ <strong>1/6</strong></span>
+                <span class="mini-pill">สัมภาษณ์/พอร์ต <strong>1/6</strong></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4.3 -->
+          <article class="bento-card">
+            <div class="card-head" style="margin-bottom: 10px;">
+              <div class="card-title-group">
+                <span class="icon-badge orange" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
+                <h3 class="card-title">3. ปัญหาในการจ้างนิสิต (เลือกได้หลายข้อ)</h3>
+              </div>
+              <span class="base-chip">ข้อ 5</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 11px;">
+              <div class="unit6-row">
+                <div class="unit6-info"><div class="unit6-title" style="font-size:22px;">ขาดความรับผิดชอบ / ไม่ตั้งใจ</div></div>
+                <div class="unit6-right">
+                  <div class="unit6-blocks"><span class="u-dot on"></span><span class="u-dot on"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span></div>
+                  <div class="unit6-stat">2/6 <span>(33.3%)</span></div>
+                </div>
+              </div>
+              <div class="unit6-row">
+                <div class="unit6-info"><div class="unit6-title" style="font-size:22px;">ลาออกกะทันหัน / เทงานกลางคัน</div></div>
+                <div class="unit6-right">
+                  <div class="unit6-blocks"><span class="u-dot on"></span><span class="u-dot on"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span></div>
+                  <div class="unit6-stat">2/6 <span>(33.3%)</span></div>
+                </div>
+              </div>
+              <div class="unit6-row">
+                <div class="unit6-info"><div class="unit6-title" style="font-size:22px;">หาคนสมัครยาก / คนเห็นประกาศน้อย</div></div>
+                <div class="unit6-right">
+                  <div class="unit6-blocks"><span class="u-dot on"></span><span class="u-dot on"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span></div>
+                  <div class="unit6-stat">2/6 <span>(33.3%)</span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4.4 -->
+          <article class="bento-card dark-card">
+            <div class="card-head" style="margin-bottom: 10px;">
+              <div class="card-title-group">
+                <span class="icon-badge dark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </span>
+                <h3 class="card-title">4. ฟีเจอร์ที่สนใจ (เลือกได้หลายข้อ)</h3>
+              </div>
+              <span class="base-chip">ข้อ 9</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="unit6-row">
+                <div class="unit6-info"><div class="unit6-title" style="font-size:21px;">ยืนยันตัวตนนิสิตกับมหาวิทยาลัย</div></div>
+                <div class="unit6-right">
+                  <div class="unit6-blocks"><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span></div>
+                  <div class="unit6-stat">2/6 <span>(33.3%)</span></div>
+                </div>
+              </div>
+              <div class="unit6-row">
+                <div class="unit6-info"><div class="unit6-title" style="font-size:21px;">รีวิวและคะแนนความรับผิดชอบ</div></div>
+                <div class="unit6-right">
+                  <div class="unit6-blocks"><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span></div>
+                  <div class="unit6-stat">2/6 <span>(33.3%)</span></div>
+                </div>
+              </div>
+              <div class="unit6-row">
+                <div class="unit6-info"><div class="unit6-title" style="font-size:21px;">จับคู่ตารางว่างอัตโนมัติ</div></div>
+                <div class="unit6-right">
+                  <div class="unit6-blocks"><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span></div>
+                  <div class="unit6-stat">2/6 <span>(33.3%)</span></div>
+                </div>
+              </div>
+              <div class="unit6-row">
+                <div class="unit6-info"><div class="unit6-title" style="font-size:21px;">แชทพูดคุยและนัดสัมภาษณ์ในแอป</div></div>
+                <div class="unit6-right">
+                  <div class="unit6-blocks"><span class="u-dot on-gold"></span><span class="u-dot on-gold"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span><span class="u-dot"></span></div>
+                  <div class="unit6-stat">2/6 <span>(33.3%)</span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <footer class="s-footer">
+          <span><strong>หมายเหตุ:</strong> กลุ่มผู้ประกอบการ 6 รายการ (มี 1 รายยังไม่เคยรับนิสิต) • ใช้ดูแนวโน้มเบื้องต้น ไม่ใช่อนุมานแทนผู้จ้างทั้งหมด</span>
+          <span class="s-page-num">04 / 05</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         SLIDE 05: SYNTHESIS TO HAPPIU (DISTILLED)
+         ========================================================= -->
+    <div class="slide-card-toolbar" data-toolbar-for="5" hidden>
+      <span><strong>แผ่นที่ 05 / 05</strong> — จุดร่วม 2 ฝั่ง → ฟีเจอร์ HappiU</span>
+      <a class="btn-action primary" href="exports/05-happiu-solution-bridge.png" download="HappiU-Survey-05-HappiU-Bridge.png">ดาวน์โหลด PNG แผ่นที่ 5</a>
+    </div>
+    <div class="slide-viewport" data-slide-id="5" data-export-file="exports/05-happiu-solution-bridge.png" data-download-name="HappiU-Survey-05-HappiU-Bridge.png">
+      <section class="slide-page" aria-label="สไลด์ 5 เชื่อมโยงผลสำรวจสู่ฟีเจอร์ HappiU">
+        <div class="s-header">
+          <div class="s-eyebrow">
+            <div class="s-logo-wrap">
+              <img src="assets/happiu-logo.webp" alt="HappiU">
+              <span class="s-tag-divider" aria-hidden="true"></span>
+              <span class="s-eyebrow-text">สังเคราะห์ข้อมูล 2 ฝั่ง สู่แนวทางออกแบบ</span>
+            </div>
+            <div class="s-badges">
+              <span class="s-pill neutral">ผู้หางาน 59 ↔ ผู้ประกอบการ 6</span>
+            </div>
+          </div>
+          <div class="s-banner">
+            <h2 class="s-banner-title">จากผลสำรวจ สู่ฟีเจอร์หลักของ HappiU</h2>
+            <p class="s-banner-sub">ข้อมูลประกอบการออกแบบต้นแบบ (ไม่รวมฐานสองกลุ่ม)</p>
+          </div>
+        </div>
+
+        <div class="s-body" style="grid-template-rows: 1fr auto; gap: 20px;">
+          <!-- 3-Row Matrix -->
+          <div style="display: grid; grid-template-rows: repeat(3, 1fr); gap: 14px;">
+            <div class="matrix-row">
+              <div class="matrix-box student-side">
+                <span class="matrix-tag">ผู้หางาน (n = 59)</span>
+                <h4 style="font-size: 25px;">Facebook 55.9% • ข้อมูลไม่ชัด 28.8%</h4>
+                <p style="font-size: 20px;">ไม่รู้จักระบบ ม. 66.1% (เว็บ ม. 0%)</p>
+              </div>
+              <div class="matrix-arrow" aria-hidden="true">↔</div>
+              <div class="matrix-box employer-side">
+                <span class="matrix-tag">ผู้ประกอบการ (n = 6)</span>
+                <h4 style="font-size: 25px;">คนเห็นประกาศน้อย (2/6)</h4>
+                <p style="font-size: 20px;">กระจายโพสต์โซเชียล / ติดป้าย</p>
+              </div>
+              <div class="matrix-arrow" aria-hidden="true">→</div>
+              <div class="matrix-box solution-side">
+                <span class="matrix-tag">HappiU Solution</span>
+                <h4 style="font-size: 26px;">ศูนย์กลางประกาศมาตรฐาน ม.</h4>
+                <p style="font-size: 20px;">บังคับระบุค่าจ้าง กะ หน้าที่ และพื้นที่ชัดเจน</p>
+              </div>
+            </div>
+
+            <div class="matrix-row">
+              <div class="matrix-box student-side">
+                <span class="matrix-tag">ผู้หางาน (n = 59)</span>
+                <h4 style="font-size: 25px;">งานกระทบเรียน/สอบ 47.5%</h4>
+                <p style="font-size: 20px;">เลือกเวลายืดหยุ่นเป็นอันดับ 1 ร่วม (32.2%)</p>
+              </div>
+              <div class="matrix-arrow" aria-hidden="true">↔</div>
+              <div class="matrix-box employer-side">
+                <span class="matrix-tag">ผู้ประกอบการ (n = 6)</span>
+                <h4 style="font-size: 25px;">สนใจจับคู่ตารางว่าง (2/6)</h4>
+                <p style="font-size: 20px;">5/6 พร้อมยืดหยุ่นเมื่อแจ้งล่วงหน้า</p>
+              </div>
+              <div class="matrix-arrow" aria-hidden="true">→</div>
+              <div class="matrix-box solution-side">
+                <span class="matrix-tag">HappiU Solution</span>
+                <h4 style="font-size: 26px;">เทียบตารางเรียน–งาน &amp; จับคู่กะว่าง</h4>
+                <p style="font-size: 20px;">ตรวจเวลาชนก่อนตกลงกะ พร้อมแชทในแอป</p>
+              </div>
+            </div>
+
+            <div class="matrix-row">
+              <div class="matrix-box student-side">
+                <span class="matrix-tag">ผู้หางาน (n = 59)</span>
+                <h4 style="font-size: 25px;">เงียบหาย 20.3% • ไม่ตรงข้อตกลง 15.3%</h4>
+                <p style="font-size: 20px;">ต้องการผู้จ้างที่ตรวจสอบได้</p>
+              </div>
+              <div class="matrix-arrow" aria-hidden="true">↔</div>
+              <div class="matrix-box employer-side">
+                <span class="matrix-tag">ผู้ประกอบการ (n = 6)</span>
+                <h4 style="font-size: 25px;">เน้นความรับผิดชอบ (4/6 • 66.7%)</h4>
+                <p style="font-size: 20px;">สนใจยืนยันตัวตน ม. &amp; รีวิว (2/6)</p>
+              </div>
+              <div class="matrix-arrow" aria-hidden="true">→</div>
+              <div class="matrix-box solution-side">
+                <span class="matrix-tag">HappiU Solution</span>
+                <h4 style="font-size: 26px;">ยืนยันตัวตน ม. + ติดตามผล &amp; รีวิว</h4>
+                <p style="font-size: 20px;">ม.ตรวจผู้จ้าง แจ้งสถานะ เช็กอิน และสะสมประวัติ</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8 Open-Ended Keyword Chips -->
+          <div class="bento-card" style="padding: 18px 24px;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px;">
+              <h3 class="card-title" style="font-size:25px;">8 ความต้องการจากคำตอบปลายเปิดผู้หางาน (59 รายการ)</h3>
+              <span style="font-size:18px; color:#57524B;">สรุปเชิงเนื้อหา • ไม่จัดอันดับความถี่</span>
+            </div>
+            <div class="theme-grid-8">
+              <div class="theme-chip-card"><strong>1. ข้อมูลงานชัดเจน</strong></div>
+              <div class="theme-chip-card"><strong>2. ตรวจผู้จ้างปลอดภัย</strong></div>
+              <div class="theme-chip-card"><strong>3. เทียบตารางเรียน–งาน</strong></div>
+              <div class="theme-chip-card"><strong>4. จับคู่ตามทักษะ</strong></div>
+              <div class="theme-chip-card"><strong>5. แผนที่และระยะทาง</strong></div>
+              <div class="theme-chip-card"><strong>6. ค่าจ้างคุ้มค่าตรงเวลา</strong></div>
+              <div class="theme-chip-card"><strong>7. รีวิวประสบการณ์จริง</strong></div>
+              <div class="theme-chip-card"><strong>8. แจ้งสถานะ &amp; สิทธิงาน</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="s-footer">
+          <span><strong>ทีม K-PORT ม.นเรศวร:</strong> ข้อมูล ณ 29 พ.ย. 2569 • ใช้ประกอบการออกแบบต้นแบบ ยังต้องทดสอบการใช้งานจริงเพิ่มเติม</span>
+          <span class="s-page-num">05 / 05</span>
+        </footer>
+      </section>
+    </div>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
