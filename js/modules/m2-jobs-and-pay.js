@@ -28,16 +28,12 @@
     ]
   };
 
+  const sharedEscapeHtml =
+    (root && root.HappiUUtils && typeof root.HappiUUtils.escapeHtml === "function" && root.HappiUUtils.escapeHtml) ||
+    (typeof require === "function" ? require("../services/utils").escapeHtml : null);
+
   function defaultHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (ch) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[ch];
-    });
+    return sharedEscapeHtml ? sharedEscapeHtml(value) : String(value ?? "");
   }
 
   function defaultCurrency(value) {

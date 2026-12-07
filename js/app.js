@@ -49,7 +49,7 @@ function emptyFilters() { return {kind:"all",q:"",category:"",duration:"",period
 let announcing;
 const main = document.querySelector("#main");
 const dialog = document.querySelector("#dialog");
-const html = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+const html = value => HappiUUtils.escapeHtml(value);
 const currency = value => Number(value).toLocaleString("th-TH",{maximumFractionDigits:2}) + " บาท";
 const jobBy = id => state.jobs.find(job => job.id === id);
 const appBy = id => state.applications.find(app => app.id === id);
@@ -228,7 +228,7 @@ function persist() {
     localStorage.setItem(key + ":ui", JSON.stringify({
       role,
       page,
-      student: state.student,
+      studentId: state.studentId,
       demoEmployer: state.demoEmployer,
       signedIn: !!state.signedIn
     }));
@@ -243,14 +243,87 @@ function save(message) {
   render(false);
   if (message) announce(message);
 }
-function go(next, params = {}) {
+const GUEST_ROUTES = new Set(["landing", "home", "detail", "login", "tutors", "tutor-detail"]);
+let lastSyncedHash = "";
+function isKnownRoute(name) {
+  return name === "login" ||
+    Object.hasOwn(tutorPages, name) ||
+    Object.hasOwn(pages.student, name) ||
+    Object.hasOwn(pages.employer, name) ||
+    Object.hasOwn(pages.admin, name);
+}
+function encodeRouteHash(targetPage, params = {}) {
+  const sp = new URLSearchParams();
+  for (const [k, val] of Object.entries(params || {})) {
+    if (val === undefined || val === null || val === "") continue;
+    if (typeof val === "object") {
+      try {
+        const serialized = JSON.stringify(val);
+        if (serialized && serialized !== "{}") sp.set(k, serialized);
+      } catch {}
+    } else {
+      sp.set(k, String(val));
+    }
+  }
+  const qs = sp.toString();
+  return "#" + encodeURIComponent(targetPage) + (qs ? "?" + qs : "");
+}
+function decodeRouteHash(rawHash) {
+  const clean = String(rawHash || "").replace(/^#/, "");
+  if (!clean) return null;
+  const qIdx = clean.indexOf("?");
+  const rawPage = qIdx >= 0 ? clean.slice(0, qIdx) : clean;
+  const query = qIdx >= 0 ? clean.slice(qIdx + 1) : "";
+  let targetPage = "";
+  try {
+    targetPage = decodeURIComponent(rawPage);
+  } catch {
+    return null;
+  }
+  if (!isKnownRoute(targetPage)) return null;
+  const params = {};
+  if (query) {
+    const sp = new URLSearchParams(query);
+    for (const [k, v] of sp.entries()) {
+      if (k === "criteria") {
+        try {
+          const parsed = JSON.parse(v);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) params[k] = parsed;
+        } catch {}
+      } else if (k === "showWorkplace" || k === "showRecommendations") {
+        params[k] = v === "true";
+      } else if (k === "setupStep") {
+        const num = Number(v);
+        if (Number.isFinite(num)) params[k] = num;
+      } else {
+        params[k] = v;
+      }
+    }
+  }
+  return { page: targetPage, params };
+}
+function syncHashFromRoute({ replace = false } = {}) {
+  if (typeof window === "undefined" || !window.location) return;
+  const nextHash = encodeRouteHash(page, selected);
+  lastSyncedHash = nextHash;
+  if (window.location.hash === nextHash) return;
+  if (replace && window.history && typeof window.history.replaceState === "function") {
+    try {
+      window.history.replaceState(null, "", nextHash);
+      return;
+    } catch {}
+  }
+  window.location.hash = nextHash;
+}
+function go(next, params = {}, options = {}) {
+  const { syncHash = true, replaceHash = false } = options;
   chatNavOpen = false;
   if (next === "chat") {
     mobileChatView = params.mobileView === "list" || params.mobileView === "thread"
       ? params.mobileView
       : (params.app ? "thread" : "list");
   }
-  if (!state.signedIn && !["landing","home","detail","login","tutors","tutor-detail"].includes(next)) {
+  if (!state.signedIn && !GUEST_ROUTES.has(next)) {
     loginRole = "student";
     page = "login";
     selected = {after:next, ...params};
@@ -258,25 +331,47 @@ function go(next, params = {}) {
     page = next;
     selected = params;
   }
+  if (syncHash) {
+    syncHashFromRoute({ replace: replaceHash });
+  }
   render(true);
 }
-let lastDialogTrigger = null;
-function showDialog(title, content, choice) {
-  lastDialogTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  dialog.innerHTML = '<h2 id="dialog-title">' + html(title) + '</h2>' + content + actions(button("ปิด","close-dialog","secondary") + (choice || ""));
-  dialog.showModal();
+if (typeof window !== "undefined") {
+  window.addEventListener("hashchange", () => {
+    const currentHash = window.location.hash || "";
+    if (currentHash === lastSyncedHash) return;
+    lastSyncedHash = currentHash;
+    if (!currentHash || currentHash === "#") {
+      go(state.signedIn ? "home" : "landing", {}, { syncHash: false });
+      return;
+    }
+    const decoded = decodeRouteHash(currentHash);
+    if (decoded) {
+      go(decoded.page, decoded.params, { syncHash: false });
+    }
+  });
 }
-dialog?.addEventListener("close", () => {
-  if (lastDialogTrigger && lastDialogTrigger.isConnected) {
-    lastDialogTrigger.focus();
-  }
-  lastDialogTrigger = null;
-});
+function showDialog(title, content, choice) {
+  dialog.innerHTML = '<h2 id="dialog-title">' + html(title) + '</h2>' + content + actions(button("ปิด","close-dialog","secondary") + (choice || ""));
+  HappiUUtils.openModal(dialog);
+}
 function jobFacts(job, shift) {
   return dataList([["ผู้จ้าง",state.employers[job.employer].name],["สถานที่",job.location],["หน้าที่",job.description],...(shift ? [["เวลาทำงานที่เสนอ",time(shift)+" · ทำงาน "+hours(shift).toLocaleString("th-TH",{maximumFractionDigits:1})+" ชม./วัน"]] : []),["ค่าจ้าง",HappiUM2.formatJobPay(job, { currency })]]);
 }
 
-const jobArt = {"coffee": "/img/extracted/js-5df78e618667.webp", "books": "/img/extracted/js-1c7d892450cf.webp", "event": "/img/extracted/js-aa56de60f0ab.webp", "pawstay": "data:image/webp;base64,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", "petcorner": "/img/extracted/js-ae05305d1b1f.webp", "campusmart": "/img/extracted/js-56e798d02d03.webp", "campusstudio": "/img/extracted/js-5d8e4a84a4a3.webp", "learnroom": "data:image/webp;base64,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", "sport": "/img/extracted/js-0d4fa4f5bc4b.webp", "print": "data:image/webp;base64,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", "remote": "/img/extracted/js-fbedd83ed011.webp"};
+const jobArt = {
+  "coffee": "/img/extracted/js-5df78e618667.webp",
+  "books": "/img/extracted/js-1c7d892450cf.webp",
+  "event": "/img/extracted/js-aa56de60f0ab.webp",
+  "pawstay": "/img/extracted/js-pawstay.webp",
+  "petcorner": "/img/extracted/js-ae05305d1b1f.webp",
+  "campusmart": "/img/extracted/js-56e798d02d03.webp",
+  "campusstudio": "/img/extracted/js-5d8e4a84a4a3.webp",
+  "learnroom": "/img/extracted/js-learnroom.webp",
+  "sport": "/img/extracted/js-0d4fa4f5bc4b.webp",
+  "print": "/img/extracted/js-print.webp",
+  "remote": "/img/extracted/js-fbedd83ed011.webp"
+};
 
 const employerArtMap = {
   cafe:"coffee",
@@ -1039,7 +1134,7 @@ function openHiringDialog(id) {
       area("หมายเหตุถึงนิสิต (ถ้ามี)","note",app.hiringNote,false),"บันทึกสถานะ") +
     button("ยกเลิก","close-dialog","text-button");
   syncInterviewFields();
-  dialog.showModal();
+  HappiUUtils.openModal(dialog);
 }
 
 function studentApps() {
@@ -1949,7 +2044,7 @@ function actionForm(title, explanation, action, id, label) {
     form("decision",'<input type="hidden" name="command" value="' + html(action) + '"><input type="hidden" name="id" value="' + html(id) + '">' + (action === "job-edits" ?
       selectField("ส่วนที่ต้องแก้","reviewField",[["general","รายละเอียดประกาศ"],["location","สถานที่หรือจุดนัดพบ"]],"general") : "") + area(label,"reason"),"ยืนยัน") +
     button("ยกเลิก","close-dialog","text-button");
-  dialog.showModal();
+  HappiUUtils.openModal(dialog);
 }
 async function performUnifiedLogin(identifier, password, error) {
   if (!identifier || !password) return error("กรอกรหัสประจำตัวหรืออีเมล และรหัสผ่านให้ครบ");
@@ -1973,6 +2068,104 @@ async function performUnifiedLogin(identifier, password, error) {
     error(err.message || "เข้าสู่ระบบไม่สำเร็จ");
   }
 }
+async function fileToDataUrl(file, maxBytes = 5 * 1024 * 1024) {
+  if (!file || !file.name) return "";
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > maxBytes) {
+    throw new Error("รองรับเฉพาะรูป JPG, PNG หรือ WebP ขนาดไม่เกิน " + Math.round(maxBytes / (1024 * 1024)) + " MB");
+  }
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปได้"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function saveTutor(data, error) {
+  if (!canPostTutor()) return error("เข้าสู่ระบบด้วยรหัสนิสิตก่อนลงประกาศ");
+  const old = tutorBy(selected.tutor);
+  if (selected.tutor && old?.owner !== state.studentId) return error("แก้ได้เฉพาะประกาศของตัวเอง");
+  const values = tutorFields(data, ["subject", "level", "rate", "format", "experience", "bannerText"]);
+  const availability = HappiUM1.selectedAvailability(data);
+  if (availability === null) {
+    return error("เลือกวันและช่วงเวลาว่างให้ครบ โดยให้เวลาสิ้นสุดอยู่หลังเวลาเริ่ม");
+  }
+  if (!availability) {
+    return error("กรุณาเลือกวันและช่วงเวลาว่างอย่างน้อย 1 ช่วงเวลา");
+  }
+  const category = data.get("category") || tutorCategory(old || {});
+  const rate = Number(values.rate);
+  if (!values.subject || !values.experience || !Object.hasOwn(tutorSubjects, category) || !tutorLevels.includes(values.level) ||
+      !Object.hasOwn(tutorFormats, values.format) || !Number.isInteger(rate) || rate < 0 || rate > 10000) {
+    return error("กรอกข้อมูลการสอนและราคาต่อชั่วโมงให้ครบ");
+  }
+  try {
+    const bannerFile = data.get("bannerPhoto");
+    const bannerDataUrl = bannerFile?.name ? await fileToDataUrl(bannerFile, 5 * 1024 * 1024) : "";
+    const res = await HappiUApi.saveTutor({
+      id: old?.id || "",
+      ...values,
+      availability,
+      category,
+      rate,
+      bannerDataUrl,
+      removeBanner: data.get("removeBanner") === "on"
+    });
+    applyServerState(res.state);
+    go("tutor-detail", { tutor: res.tutorId });
+    announce(old ? "บันทึกการแก้ไขประกาศรับสอนแล้ว" : "เผยแพร่ประกาศรับสอนแล้ว");
+  } catch (err) {
+    error(err.message || "บันทึกประกาศไม่ได้ กรุณาลองใหม่");
+  }
+}
+
+async function requestTutor(data, error, formEl) {
+  const tutor = tutorBy(selected.tutor);
+  if (!tutor || (canPostTutor() && tutor.owner === state.studentId)) return error("เปิดประกาศของติวเตอร์ที่ต้องการติดต่อ");
+  const fields = tutorFields(data, ["name", "contact", "message"]);
+  const availability = HappiUM1.selectedAvailability(data);
+  if (availability === null) {
+    return error("เลือกวันและช่วงเวลาที่สะดวกเรียนให้ครบ โดยให้เวลาสิ้นสุดอยู่หลังเวลาเริ่ม");
+  }
+  if (!availability) {
+    return error("กรุณาเลือกวันและช่วงเวลาที่สะดวกเรียนอย่างน้อย 1 ช่วงเวลา");
+  }
+  if (Object.values(fields).some(value => !value)) return error("กรอกชื่อ ช่องทางติดต่อ และหัวข้อที่อยากเรียนให้ครบ");
+  const payload = {
+    ...fields,
+    message: ("วันเวลาที่สะดวก: " + availability + "\n" + fields.message).slice(0, 600)
+  };
+  try {
+    const res = await HappiUApi.requestTutor(tutor.id, payload);
+    applyServerState(res.state);
+    formEl.reset();
+    const receipt = document.createElement("p");
+    receipt.className = "callout good";
+    receipt.tabIndex = -1;
+    receipt.textContent = "ส่งคำขอติดต่อติวเตอร์เรียบร้อยแล้ว ติวเตอร์จะเห็นข้อความของคุณในระบบทันที";
+    formEl.replaceWith(receipt);
+    receipt.focus();
+  } catch (err) {
+    error(err.message || "ส่งคำขอไม่ได้ กรุณาลองใหม่");
+  }
+}
+
+async function submitTutorReview(data, error) {
+  const tutorId = String(data.get("tutorId") || selected.tutor || "").trim();
+  const reviewerName = String(data.get("reviewerName") || "").trim();
+  const rating = Number(data.get("rating"));
+  const comment = String(data.get("comment") || "").trim();
+  if (!reviewerName || !comment) return error("กรอกชื่อและข้อความรีวิวให้ครบ");
+  try {
+    const res = await HappiUApi.reviewTutor(tutorId, { reviewerName, rating, comment });
+    applyServerState(res.state);
+    render(false);
+    announce("ส่งรีวิวให้ติวเตอร์เรียบร้อยแล้ว");
+  } catch (err) {
+    error(err.message || "ส่งรีวิวไม่สำเร็จ");
+  }
+}
+
 const forms = {
   async "unified-login"(data, error) {
     const identifier = String(data.get("identifier") || "").trim();
@@ -2109,84 +2302,14 @@ const forms = {
   search(data) { filters.q=String(data.get("q")).trim(); render(false); main.querySelector('input[type=search]')?.focus(); },
   application:submitApplication,
   "job-editor":submitEditor,
-  async "chat-message"(data,error,formEl) {
+  "chat-message"(data, error, formEl) {
     const app = appBy(selected.app);
     if (!canChat(app)) return error("เปิดห้องนี้จากใบสมัครของคุณ");
     const rawText = String(data.get("message") || "");
     const message = rawText.trim();
     const file = data.get("attachment");
     if ((!message && !file?.name) || message.length > 1000) return error("พิมพ์ข้อความไม่เกิน 1,000 ตัวอักษร หรือเลือกรูป");
-
-    const control = formEl?.querySelector('[type="submit"]');
-    if (control) control.disabled = true;
-    let optimistic = null;
-    let optimisticLi = null;
-    let removedEmptyLi = null;
-    try {
-      let photoDataUrl = "";
-      if (file?.name) photoDataUrl = await chatPhoto(file);
-      // Optimistic "กำลังส่ง..." preview without destroying composer/attachment
-      const sentAt = new Date().toISOString();
-      optimistic = { from: role, text: message, photo: photoDataUrl || undefined, status: "sending", at: sentAt };
-      (app.messages ||= []).push(optimistic);
-      const log = main.querySelector(".chat-log");
-      if (log) {
-        const emptyLi = log.querySelector(".chat-empty");
-        if (emptyLi) {
-          removedEmptyLi = emptyLi;
-          emptyLi.remove();
-        }
-        const date = new Date(sentAt);
-        const stamp = Number.isNaN(date.getTime()) ? "" : '<time datetime="' + date.toISOString() + '">' + chatTimeFormat.format(date) + '</time>';
-        const temp = document.createElement("ul");
-        temp.innerHTML = '<li class="chat-message own"><p class="helper">คุณ</p>' +
-          (message ? (window.__happiuChatEmoji ? window.__happiuChatEmoji.renderBubble(message, chatText) : '<p class="chat-message-text">' + chatText(message) + '</p>') : "") +
-          (validPhoto(photoDataUrl) ? '<span class="chat-photo-button"><img src="' + html(photoDataUrl) + '" alt=""></span>' : "") +
-          '<div class="chat-msg-meta">' + stamp + '<span class="chat-msg-status">กำลังส่ง...</span></div></li>';
-        optimisticLi = temp.firstElementChild;
-        if (optimisticLi) {
-          log.appendChild(optimisticLi);
-          log.scrollTop = log.scrollHeight;
-        }
-      }
-      const res = await HappiUApi.sendMessage(app.id, { text: message, photoDataUrl });
-      const ta = formEl?.querySelector('textarea[name="message"]');
-      if (ta) ta.value = "";
-      const fileInput = formEl?.querySelector('input[name="attachment"]');
-      if (fileInput) fileInput.value = "";
-      releaseChatAttachmentPreview();
-      const preview = formEl?.querySelector("[data-chat-pending-photo]");
-      if (preview) {
-        preview.hidden = true;
-        preview.querySelector("img")?.removeAttribute("src");
-      }
-      applyServerState(res.state);
-      if (selected.app === app.id) {
-        render(false);
-      }
-      announce("ส่งข้อความแล้ว");
-      main.querySelector('textarea[name="message"]')?.focus();
-    } catch (err) {
-      if (optimistic && Array.isArray(app.messages)) {
-        const idx = app.messages.indexOf(optimistic);
-        if (idx >= 0) app.messages.splice(idx, 1);
-      }
-      if (optimisticLi?.isConnected) {
-        const log = optimisticLi.parentElement;
-        optimisticLi.remove();
-        if (removedEmptyLi && log && !log.children.length) {
-          log.appendChild(removedEmptyLi);
-        }
-      }
-      const errMsg = err.message || "ส่งข้อความไม่ได้";
-      if (selected.app === app.id && formEl?.isConnected) {
-        const errEl = formEl.querySelector("[data-form-error]");
-        if (errEl) errEl.textContent = errMsg;
-      }
-      announce(errMsg);
-    } finally {
-      if (control) control.disabled = false;
-    }
+    return sendChatPayload(app, { text: message, file }, formEl, { error, preserveDraft: false });
   },
   async "shift-offer"(data,error) {
     const app=appBy(data.get("application"));
@@ -2524,7 +2647,7 @@ const operations = {
           "ยืนยันการจ่ายเงินและส่งสลิป") +
         button("ยกเลิก", "close-dialog", "text-button") +
       '</div>';
-    dialog.showModal();
+    HappiUUtils.openModal(dialog);
   },
   "resign-job"(appId) {
     const app = appBy(appId);
@@ -2538,7 +2661,7 @@ const operations = {
         area("เหตุผลการลาออก (แจ้งให้ผู้จ้างทราบในแชท)", "reason", "", false),
         "ยืนยันแจ้งลาออก") +
       button("ยกเลิก", "close-dialog", "text-button");
-    dialog.showModal();
+    HappiUUtils.openModal(dialog);
   },
   "landing-browse"() {
     filters = emptyFilters();
@@ -2604,19 +2727,7 @@ const operations = {
   async "sign-out"() {
     HappiUApi.setToken("");
     try { await HappiUApi.logout(); } catch {}
-    try {
-      localStorage.removeItem(key);
-      localStorage.removeItem(key + ":ui");
-      localStorage.removeItem("happiu-auth-token");
-    } catch {}
-    state.signedIn = false;
-    state.students = {};
-    state.applications = [];
-    state.workSessions = [];
-    state.reports = [];
-    role = "student";
-    loginRole = "student";
-    loginMode = "login";
+    resetAuthSessionState();
     go("landing");
     announce("ออกจากระบบแล้ว");
   },
@@ -2696,7 +2807,7 @@ const operations = {
     if (!studentOwns(app) || app.status !== "pending") return;
     const job = jobBy(app.job);
     dialog.innerHTML = HappiUM3.renderConfirmDialogHtml("withdraw-app", app, job, null, { html, time, button });
-    dialog.showModal();
+    HappiUUtils.openModal(dialog);
   },
   async "confirm-withdraw"(id) {
     try {
@@ -2716,7 +2827,7 @@ const operations = {
     const job = jobBy(app.job);
     const shift = job ? shiftBy(job, app.shift) : null;
     dialog.innerHTML = HappiUM3.renderConfirmDialogHtml("decline-offer", app, job, shift, { html, time, button });
-    dialog.showModal();
+    HappiUUtils.openModal(dialog);
   },
   async "confirm-decline-offer"(id) {
     try {
@@ -2766,7 +2877,7 @@ const operations = {
       form("shift-offer",'<input type="hidden" name="application" value="' + html(id) + '">' +
         selectField("เวลาทำงานที่เสนอ","shift",[["","เลือกเวลาทำงาน"],...shifts.map(shift=>[shift.id,time(shift)])],""),"ยืนยันส่งข้อเสนอ") +
       button("ยกเลิก","close-dialog","text-button");
-    dialog.showModal();
+    HappiUUtils.openModal(dialog);
   },
   async decline(id) {
     try {
@@ -2972,23 +3083,153 @@ document.addEventListener("change",event=>{
   main.querySelector('select[name="'+select.name+'"]')?.focus();
 });
 
+async function sendChatPayload(app, { text = "", file = null } = {}, formEl = null, { error = null, preserveDraft = false } = {}) {
+  const message = String(text || "").trim();
+  const control = formEl?.querySelector('[type="submit"]');
+  if (control) control.disabled = true;
+  let optimistic = null;
+  let optimisticLi = null;
+  let removedEmptyLi = null;
+  try {
+    let photoDataUrl = "";
+    if (file?.name) photoDataUrl = await chatPhoto(file);
+    const sentAt = new Date().toISOString();
+    optimistic = { from: role, text: message, photo: photoDataUrl || undefined, status: "sending", at: sentAt };
+    (app.messages ||= []).push(optimistic);
+    const log = main.querySelector(".chat-log");
+    if (log) {
+      const emptyLi = log.querySelector(".chat-empty");
+      if (emptyLi) {
+        removedEmptyLi = emptyLi;
+        emptyLi.remove();
+      }
+      const date = new Date(sentAt);
+      const stamp = Number.isNaN(date.getTime()) ? "" : '<time datetime="' + date.toISOString() + '">' + chatTimeFormat.format(date) + '</time>';
+      const temp = document.createElement("ul");
+      temp.innerHTML = '<li class="chat-message own"><p class="helper">คุณ</p>' +
+        (message ? (window.__happiuChatEmoji ? window.__happiuChatEmoji.renderBubble(message, chatText) : '<p class="chat-message-text">' + chatText(message) + '</p>') : "") +
+        (validPhoto(photoDataUrl) ? '<span class="chat-photo-button"><img src="' + html(photoDataUrl) + '" alt=""></span>' : "") +
+        '<div class="chat-msg-meta">' + stamp + '<span class="chat-msg-status">กำลังส่ง...</span></div></li>';
+      optimisticLi = temp.firstElementChild;
+      if (optimisticLi) {
+        log.appendChild(optimisticLi);
+        log.scrollTop = log.scrollHeight;
+      }
+    }
+    const ta = formEl?.querySelector('textarea[name="message"]');
+    const savedDraft = preserveDraft && ta ? ta.value : "";
+    const savedSelStart = preserveDraft && ta ? ta.selectionStart : null;
+    const savedSelEnd = preserveDraft && ta ? ta.selectionEnd : null;
+    const res = await HappiUApi.sendMessage(app.id, { text: message, photoDataUrl });
+    if (!preserveDraft) {
+      if (ta) ta.value = "";
+      const fileInput = formEl?.querySelector('input[name="attachment"]');
+      if (fileInput) fileInput.value = "";
+      releaseChatAttachmentPreview();
+      const preview = formEl?.querySelector("[data-chat-pending-photo]");
+      if (preview) {
+        preview.hidden = true;
+        preview.querySelector("img")?.removeAttribute("src");
+      }
+    }
+    applyServerState(res.state);
+    if (selected.app === app.id) {
+      render(false);
+      const nextTa = main.querySelector('textarea[name="message"]');
+      if (preserveDraft && nextTa && savedDraft) {
+        nextTa.value = savedDraft;
+        if (savedSelStart !== null && nextTa.setSelectionRange) {
+          nextTa.setSelectionRange(savedSelStart, savedSelEnd ?? savedSelStart);
+        }
+      }
+    }
+    announce("ส่งข้อความแล้ว");
+    if (!preserveDraft) main.querySelector('textarea[name="message"]')?.focus();
+  } catch (err) {
+    if (optimistic && Array.isArray(app.messages)) {
+      const idx = app.messages.indexOf(optimistic);
+      if (idx >= 0) app.messages.splice(idx, 1);
+    }
+    if (optimisticLi?.isConnected) {
+      const log = optimisticLi.parentElement;
+      optimisticLi.remove();
+      if (removedEmptyLi && log && !log.children.length) {
+        log.appendChild(removedEmptyLi);
+      }
+    }
+    const errMsg = err.message || "ส่งข้อความไม่ได้";
+    if (error) error(errMsg);
+    else if (selected.app === app.id && formEl?.isConnected) {
+      const errEl = formEl.querySelector("[data-form-error]");
+      if (errEl) errEl.textContent = errMsg;
+    }
+    announce(errMsg);
+  } finally {
+    if (control) control.disabled = false;
+  }
+}
+
+document.addEventListener("happiu:chat-quick-send", event => {
+  const text = String(event.detail?.text || "").trim();
+  if (!text) return;
+  const app = appBy(selected.app);
+  if (!canChat(app)) return;
+  const formEl = event.detail?.form || main.querySelector("form.chat-composer");
+  sendChatPayload(app, { text }, formEl, { preserveDraft: true });
+});
+
+function resetAuthSessionState() {
+  try {
+    localStorage.removeItem(key);
+    localStorage.removeItem(key + ":ui");
+    localStorage.removeItem("happiu-auth-token");
+  } catch {}
+  state.signedIn = false;
+  state.students = {};
+  state.applications = [];
+  state.workSessions = [];
+  state.reports = [];
+  role = "student";
+  loginRole = "student";
+  loginMode = "login";
+}
+
+HappiUApi.setUnauthorizedHandler(() => {
+  const wasSignedIn = !!state.signedIn;
+  resetAuthSessionState();
+  if (wasSignedIn) {
+    go("login");
+    announce("เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง");
+  }
+});
+
 async function bootstrapFromBackend() {
+  const initialRoute = typeof window !== "undefined" ? decodeRouteHash(window.location.hash) : null;
+  if (initialRoute) {
+    page = initialRoute.page;
+    selected = initialRoute.params;
+  }
   try {
     const res = await HappiUApi.bootstrap();
     if (res.user) {
       applyServerState(res.state, res.user);
-      if (page === "landing" || page === "login") page = "home";
+      if (page === "landing" || page === "login") {
+        page = "home";
+        selected = {};
+      }
     } else {
       HappiUApi.setToken("");
       state.signedIn = false;
       applyServerState(res.state, null);
-      if (!["landing", "home", "detail", "login", "tutors", "tutor-detail"].includes(page)) {
-        page = "landing";
+      if (!GUEST_ROUTES.has(page)) {
+        page = initialRoute ? "login" : "landing";
+        selected = initialRoute ? { after: initialRoute.page, ...initialRoute.params } : {};
       }
     }
   } catch (err) {
     console.warn("HappiU API unavailable, falling back to local cache:", err.message);
   }
+  syncHashFromRoute({ replace: true });
   render(false);
 }
 

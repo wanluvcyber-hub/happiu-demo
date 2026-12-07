@@ -76,12 +76,15 @@
     },
     renderPicker() {
       return '<details class="chat-emoji-menu">' +
-        '<summary class="chat-emoji-trigger" aria-label="เลือกอีโมจิและสติ๊กเกอร์" title="อีโมจิและสติ๊กเกอร์">😊</summary>' +
-        '<div class="chat-emoji-popup" role="dialog" aria-label="ชุดอีโมจิและสติ๊กเกอร์ HappiU">' +
-          '<div class="chat-emoji-tabs" role="tablist">' +
-            TABS.map(t => '<button type="button" class="chat-emoji-tab" role="tab" data-emoji-tab="' + t.id + '" aria-selected="' + (t.id === activeTab) + '">' + t.label + '</button>').join("") +
+        '<summary class="chat-emoji-trigger" aria-expanded="false" aria-controls="chat-emoji-popup" aria-label="เลือกอีโมจิและสติ๊กเกอร์" title="อีโมจิและสติ๊กเกอร์">😊</summary>' +
+        '<div id="chat-emoji-popup" class="chat-emoji-popup" role="dialog" aria-label="ชุดอีโมจิและสติ๊กเกอร์ HappiU">' +
+          '<div class="chat-emoji-tabs" role="tablist" aria-label="หมวดอีโมจิและสติ๊กเกอร์">' +
+            TABS.map(t => {
+              const isSel = t.id === activeTab;
+              return '<button type="button" id="chat-emoji-tab-' + t.id + '" class="chat-emoji-tab" role="tab" data-emoji-tab="' + t.id + '" aria-selected="' + isSel + '" aria-controls="chat-emoji-tabpanel" tabindex="' + (isSel ? 0 : -1) + '">' + t.label + '</button>';
+            }).join("") +
           '</div>' +
-          '<div data-emoji-body role="tabpanel">' + renderPanelBody(activeTab) + '</div>' +
+          '<div id="chat-emoji-tabpanel" data-emoji-body role="tabpanel" aria-labelledby="chat-emoji-tab-' + activeTab + '">' + renderPanelBody(activeTab) + '</div>' +
         '</div>' +
       '</details>';
     },
@@ -101,16 +104,102 @@
     }
   };
 
+  function activateEmojiTab(popup, tabId, focusTab = false) {
+    if (!popup || !tabId) return;
+    activeTab = tabId;
+    popup.querySelectorAll("[data-emoji-tab]").forEach(btn => {
+      const isSel = btn.getAttribute("data-emoji-tab") === tabId;
+      btn.setAttribute("aria-selected", isSel ? "true" : "false");
+      btn.tabIndex = isSel ? 0 : -1;
+      if (isSel && focusTab) btn.focus();
+    });
+    const body = popup.querySelector("[data-emoji-body]");
+    if (body) {
+      body.setAttribute("aria-labelledby", "chat-emoji-tab-" + tabId);
+      body.innerHTML = renderPanelBody(tabId);
+    }
+  }
+
+  function dispatchQuickSend(targetEl, form, text) {
+    if (!text) return;
+    const host = form || document;
+    host.dispatchEvent(new CustomEvent("happiu:chat-quick-send", {
+      bubbles: true,
+      detail: { text, form, trigger: targetEl }
+    }));
+  }
+
+  document.addEventListener("toggle", (e) => {
+    const menu = e.target;
+    if (!(menu instanceof HTMLElement) || !menu.matches(".chat-emoji-menu")) return;
+    const summary = menu.querySelector("summary.chat-emoji-trigger");
+    if (summary) summary.setAttribute("aria-expanded", menu.open ? "true" : "false");
+    if (menu.open) {
+      const popup = menu.querySelector(".chat-emoji-popup");
+      if (popup) {
+        requestAnimationFrame(() => {
+          const target = popup.querySelector('[role="tab"][aria-selected="true"]') || popup.querySelector("button");
+          target?.focus();
+        });
+      }
+    } else if (menu.contains(document.activeElement) && document.activeElement !== summary) {
+      summary?.focus();
+    }
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    const menu = e.target instanceof Element ? e.target.closest(".chat-emoji-menu[open]") : null;
+    if (!menu) return;
+    const popup = menu.querySelector(".chat-emoji-popup");
+    const summary = menu.querySelector("summary.chat-emoji-trigger");
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      menu.open = false;
+      summary?.focus();
+      return;
+    }
+
+    const tabBtn = e.target.closest("[data-emoji-tab]");
+    if (tabBtn && popup) {
+      const tabs = [...popup.querySelectorAll("[data-emoji-tab]")];
+      const curIdx = tabs.indexOf(tabBtn);
+      if (curIdx >= 0) {
+        let nextIdx = -1;
+        if (e.key === "ArrowRight") nextIdx = (curIdx + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") nextIdx = (curIdx - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = tabs.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          activateEmojiTab(popup, tabs[nextIdx].getAttribute("data-emoji-tab"), true);
+          return;
+        }
+      }
+    }
+
+    if (e.key === "Tab" && popup && popup.contains(e.target)) {
+      const focusables = [...popup.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter(el => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
   document.addEventListener("click", (e) => {
     const tabBtn = e.target.closest("[data-emoji-tab]");
     if (tabBtn) {
-      activeTab = tabBtn.getAttribute("data-emoji-tab");
       const popup = tabBtn.closest(".chat-emoji-popup");
-      if (popup) {
-        popup.querySelectorAll("[data-emoji-tab]").forEach(b => b.setAttribute("aria-selected", b === tabBtn ? "true" : "false"));
-        const body = popup.querySelector("[data-emoji-body]");
-        if (body) body.innerHTML = renderPanelBody(activeTab);
-      }
+      activateEmojiTab(popup, tabBtn.getAttribute("data-emoji-tab"), false);
       return;
     }
 
@@ -119,12 +208,10 @@
       const form = openSt.closest("form.chat-composer");
       const menu = form && form.querySelector(".chat-emoji-menu");
       if (menu) {
-        activeTab = "stickers";
         menu.open = !menu.open;
         if (menu.open) {
-          menu.querySelectorAll("[data-emoji-tab]").forEach(b => b.setAttribute("aria-selected", b.getAttribute("data-emoji-tab") === "stickers" ? "true" : "false"));
-          const body = menu.querySelector("[data-emoji-body]");
-          if (body) body.innerHTML = renderPanelBody("stickers");
+          const popup = menu.querySelector(".chat-emoji-popup");
+          activateEmojiTab(popup, "stickers", false);
         }
       }
       return;
@@ -134,16 +221,8 @@
     if (quickSendBtn) {
       const em = quickSendBtn.getAttribute("data-chat-quick-send");
       const form = quickSendBtn.closest("form.chat-composer");
-      const ta = form && form.querySelector('textarea[name="message"]');
       burst(quickSendBtn, em);
-      if (ta && form && em) {
-        ta.value = em;
-        if (typeof form.requestSubmit === "function") {
-          form.requestSubmit();
-        } else {
-          form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-        }
-      }
+      dispatchQuickSend(quickSendBtn, form, em);
       return;
     }
 
@@ -170,17 +249,11 @@
       const id = stBtn.getAttribute("data-chat-sticker");
       const st = STICKERS[id];
       const form = stBtn.closest("form.chat-composer");
-      const ta = form && form.querySelector('textarea[name="message"]');
       const menu = form && form.querySelector(".chat-emoji-menu");
       if (menu) menu.open = false;
       burst(stBtn, st ? st.ico : "🐘");
-      if (ta && form) {
-        ta.value = "[sticker:" + id + "]";
-        if (typeof form.requestSubmit === "function") {
-          form.requestSubmit();
-        } else {
-          form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-        }
+      if (id && st) {
+        dispatchQuickSend(stBtn, form, "[sticker:" + id + "]");
       }
       return;
     }

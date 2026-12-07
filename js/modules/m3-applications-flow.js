@@ -117,16 +117,12 @@
     return { ok: true, application: app };
   }
 
+  const sharedEscapeHtml =
+    (root && root.HappiUUtils && typeof root.HappiUUtils.escapeHtml === "function" && root.HappiUUtils.escapeHtml) ||
+    (typeof require === "function" ? require("../services/utils").escapeHtml : null);
+
   function escapeHtml(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[ch];
-    });
+    return sharedEscapeHtml ? sharedEscapeHtml(value) : String(value == null ? "" : value);
   }
 
   function formatShiftTime(shift) {
