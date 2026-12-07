@@ -1,5 +1,5 @@
 const express = require("express");
-const { getDb, makeId, getScopedState } = require("../db");
+const { getDb, makeId, getScopedState, isSafeLocalUploadUrl } = require("../db");
 const { requireRole, optionalAuth } = require("../middleware/auth");
 const { saveDataUrlImage } = require("./uploads");
 const { validateAndNormalizeAvailability } = require("../../js/modules/m1-matching");
@@ -28,6 +28,9 @@ router.post("/", requireRole("student"), (req, res) => {
     const experience = String(req.body?.experience || "").trim().slice(0, 600);
     const bannerText = String(req.body?.bannerText || "").trim().slice(0, 200);
     let bannerUrl = String(req.body?.bannerUrl || "").trim();
+    if (bannerUrl && !isSafeLocalUploadUrl(bannerUrl)) {
+      return res.status(400).json({ error: "พาธรูปแบนเนอร์ไม่ถูกต้อง" });
+    }
 
     if (!subject || !VALID_LEVELS.has(level) || !VALID_FORMATS.has(format) || !availability || !experience || !Number.isFinite(rate) || rate < 0 || rate > 10000) {
       return res.status(400).json({ error: "กรอกข้อมูลการสอนและราคาต่อชั่วโมงให้ครบถ้วน" });

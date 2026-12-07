@@ -5,22 +5,40 @@ const os = require("node:os");
 const path = require("node:path");
 const zlib = require("node:zlib");
 
+const tempUploadsDir = path.join(os.tmpdir(), `happiu-sec-uploads-${Date.now()}-${process.pid}`);
+process.env.HAPPIU_UPLOADS_DIR = tempUploadsDir;
+
 const { createApp } = require("../index");
-const { closeDb, ROOT_DIR } = require("../db");
+const { closeDb, initDb, ROOT_DIR, UPLOADS_DIR } = require("../db");
+const { resolveJwtSecret } = require("../middleware/auth");
 
 let server;
 let baseUrl;
 let tempDbPath;
+const createdUploadUrls = [];
 
-async function api(pathname, { method = "GET", token, cookie, body } = {}) {
+function trackUpload(url) {
+  if (typeof url === "string" && url.startsWith("/uploads/")) {
+    createdUploadUrls.push(url);
+  }
+  return url;
+}
+
+async function api(pathname, { method = "GET", token, cookie, body, formData } = {}) {
   const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   if (cookie) headers.Cookie = cookie;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  let payload;
+  if (formData) {
+    payload = formData;
+  } else if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    payload = JSON.stringify(body);
+  }
   const res = await fetch(`${baseUrl}${pathname}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body)
+    body: payload
   });
   const data = await res.json().catch(() => ({}));
   return { status: res.status, headers: res.headers, data };
@@ -43,6 +61,11 @@ test.after(async () => {
   for (const suffix of ["", "-wal", "-shm"]) {
     try { fs.unlinkSync(tempDbPath + suffix); } catch {}
   }
+  for (const relUrl of createdUploadUrls) {
+    const cleanRel = relUrl.replace(/^\/uploads\//, "");
+    try { fs.unlinkSync(path.join(UPLOADS_DIR, cleanRel)); } catch {}
+  }
+  try { fs.rmSync(tempUploadsDir, { recursive: true, force: true }); } catch {}
 });
 
 test("Security 1: Guest GET /api/state exposes zero student PII, chats, work sessions, reports, or tutor requests", async () => {
@@ -181,4 +204,232 @@ test("Performance & Constraints: Asset budgets, zero backdrop-filter, zero >4KB 
   assert.equal(cssRes.status, 200);
   assert.equal(cssRes.headers.get("content-encoding"), "gzip");
   assert.doesNotMatch(cssRes.headers.get("cache-control") || "", /no-store/i);
+});
+
+const TINY_PNG_BUFFER = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==",
+  "base64"
+);
+
+test("Security 6: Multipart magic-byte rejection & zero orphan files on check-out and pay", async () => {
+  const stuLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "NU-DEMO-002", password: "happiu123" } // Thanwa has open ws-seed-thanwa-it
+  });
+  assert.equal(stuLogin.status, 200);
+  const stuToken = stuLogin.data.token;
+
+  const checkinsDir = path.join(UPLOADS_DIR, "checkins");
+  const beforeCheckins = fs.existsSync(checkinsDir) ? fs.readdirSync(checkinsDir).length : 0;
+
+  const spoofCheckOut = new FormData();
+  spoofCheckOut.append("photo", new Blob(["<svg onload=alert(1)>"], { type: "image/png" }), "spoof.png");
+  const badCheckOut = await api("/api/work-sessions/ws-seed-thanwa-it-1/check-out", {
+    method: "POST",
+    token: stuToken,
+    formData: spoofCheckOut
+  });
+  assert.equal(badCheckOut.status, 400);
+  const afterCheckins = fs.existsSync(checkinsDir) ? fs.readdirSync(checkinsDir).length : 0;
+  assert.equal(afterCheckins, beforeCheckins, "Failed check-out multipart must leave zero orphan files");
+
+  // Spoofed multipart slip on pay
+  const libLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "library@example.com", password: "happiu123" }
+  });
+  const slipsDir = path.join(UPLOADS_DIR, "slips");
+  const beforeSlips = fs.existsSync(slipsDir) ? fs.readdirSync(slipsDir).length : 0;
+
+  const spoofPay = new FormData();
+  spoofPay.append("slip", new Blob(["not-a-real-png"], { type: "image/png" }), "spoof-slip.png");
+  const badPay = await api("/api/work-sessions/ws-seed-pim-2/pay", {
+    method: "PATCH",
+    token: libLogin.data.token,
+    formData: spoofPay
+  });
+  assert.equal(badPay.status, 400);
+  const afterSlips = fs.existsSync(slipsDir) ? fs.readdirSync(slipsDir).length : 0;
+  assert.equal(afterSlips, beforeSlips, "Failed pay multipart must leave zero orphan files");
+});
+
+test("Security 7: Cross-tenant 403 on /uploads/slips and /uploads/checkins", async () => {
+  const pimLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "NU-DEMO-003", password: "happiu123" }
+  });
+  const libLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "library@example.com", password: "happiu123" }
+  });
+  const outsiderLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "NU-DEMO-001", password: "happiu123" }
+  });
+
+  // Upload real check-in photo for Pim on demo-pim-library
+  const checkInForm = new FormData();
+  checkInForm.append("applicationId", "demo-pim-library");
+  checkInForm.append("photo", new Blob([TINY_PNG_BUFFER], { type: "image/png" }), "ci.png");
+  const ci = await api("/api/work-sessions/check-in", {
+    method: "POST",
+    token: pimLogin.data.token,
+    formData: checkInForm
+  });
+  assert.equal(ci.status, 201);
+  const checkinUrl = trackUpload(ci.data.session.check_in_photo_url);
+
+  // Pay ws-seed-pim-2 with real slip so we have a real slip URL
+  const slipForm = new FormData();
+  slipForm.append("slip", new Blob([TINY_PNG_BUFFER], { type: "image/png" }), "slip.png");
+  const pay = await api("/api/work-sessions/ws-seed-pim-2/pay", {
+    method: "PATCH",
+    token: libLogin.data.token,
+    formData: slipForm
+  });
+  assert.equal(pay.status, 200);
+  const slipUrl = trackUpload(pay.data.session.payment_proof);
+
+  // Owner & employer can fetch, outsider gets 403, unauthenticated gets 401
+  assert.equal((await fetch(`${baseUrl}${checkinUrl}`, { headers: { Authorization: `Bearer ${pimLogin.data.token}` } })).status, 200);
+  assert.equal((await fetch(`${baseUrl}${checkinUrl}`, { headers: { Authorization: `Bearer ${libLogin.data.token}` } })).status, 200);
+  assert.equal((await fetch(`${baseUrl}${checkinUrl}`, { headers: { Authorization: `Bearer ${outsiderLogin.data.token}` } })).status, 403);
+  assert.equal((await fetch(`${baseUrl}${checkinUrl}`)).status, 401);
+
+  assert.equal((await fetch(`${baseUrl}${slipUrl}`, { headers: { Authorization: `Bearer ${pimLogin.data.token}` } })).status, 200);
+  assert.equal((await fetch(`${baseUrl}${slipUrl}`, { headers: { Authorization: `Bearer ${libLogin.data.token}` } })).status, 200);
+  assert.equal((await fetch(`${baseUrl}${slipUrl}`, { headers: { Authorization: `Bearer ${outsiderLogin.data.token}` } })).status, 403);
+
+  // Chat image upload + participant-only access
+  const chatForm = new FormData();
+  chatForm.append("photo", new Blob([TINY_PNG_BUFFER], { type: "image/png" }), "chat.png");
+  const chatUp = await api("/api/uploads/chat", {
+    method: "POST",
+    token: pimLogin.data.token,
+    formData: chatForm
+  });
+  assert.equal(chatUp.status, 200);
+  const chatUrl = trackUpload(chatUp.data.url);
+  const chatMsg = await api("/api/applications/demo-pim-library/messages", {
+    method: "POST",
+    token: pimLogin.data.token,
+    body: { photoUrl: chatUrl }
+  });
+  assert.equal(chatMsg.status, 201);
+  assert.equal((await fetch(`${baseUrl}${chatUrl}`, { headers: { Authorization: `Bearer ${pimLogin.data.token}` } })).status, 200);
+  assert.equal((await fetch(`${baseUrl}${chatUrl}`, { headers: { Authorization: `Bearer ${libLogin.data.token}` } })).status, 200);
+  assert.equal((await fetch(`${baseUrl}${chatUrl}`, { headers: { Authorization: `Bearer ${outsiderLogin.data.token}` } })).status, 403);
+});
+
+test("Security 8: Unsafe URL rejection on profile photoUrl, tutor bannerUrl, chat photoUrl & report attachment", async () => {
+  const stuLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "NU-DEMO-001", password: "happiu123" }
+  });
+  const token = stuLogin.data.token;
+
+  const badProfile = await api("/api/student/profile", {
+    method: "PATCH",
+    token,
+    body: { photoUrl: "javascript:alert(1)" }
+  });
+  assert.equal(badProfile.status, 400);
+
+  const badTutor = await api("/api/tutors", {
+    method: "POST",
+    token,
+    body: {
+      subject: "ติว",
+      category: "math",
+      level: "มหาวิทยาลัย",
+      rate: 100,
+      format: "online",
+      availability: "จันทร์ 18:00–20:00",
+      experience: "ดี",
+      bannerUrl: "https://evil.example/banner.png"
+    }
+  });
+  assert.equal(badTutor.status, 400);
+
+  const badChat = await api("/api/applications/demo-baitong-library/messages", {
+    method: "POST",
+    token,
+    body: { photoUrl: "https://evil.example/track.png" }
+  });
+  assert.equal(badChat.status, 400);
+
+  const badReport = await api("/api/reports", {
+    method: "POST",
+    token,
+    body: { jobId: "cafe", reason: "อื่นๆ", detail: "test", attachment: "javascript:alert(1)" }
+  });
+  assert.equal(badReport.status, 400);
+});
+
+test("Security 9: JWT_SECRET production fail-closed guard & demo/reset production guard", async () => {
+  assert.throws(() => resolveJwtSecret({ NODE_ENV: "production", JWT_SECRET: "" }), /FATAL/);
+  assert.throws(() => resolveJwtSecret({ NODE_ENV: "production", JWT_SECRET: "short-secret" }), /FATAL/);
+  assert.throws(() => resolveJwtSecret({ NODE_ENV: "production", JWT_SECRET: "happiu-change-this-secret-in-production" }), /FATAL/);
+  assert.throws(() => resolveJwtSecret({ NODE_ENV: "production", JWT_SECRET: "replace-with-random-64-char-hex-secret-in-production" }), /FATAL/);
+  const strong = "a".repeat(64);
+  assert.equal(resolveJwtSecret({ NODE_ENV: "production", JWT_SECRET: strong }), strong);
+
+  const stuLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "NU-DEMO-001", password: "happiu123" }
+  });
+  const prevEnv = process.env.NODE_ENV;
+  const prevDemo = process.env.ENABLE_DEMO_RESET;
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.ENABLE_DEMO_RESET;
+    const blocked = await api("/api/demo/reset", { method: "POST", token: stuLogin.data.token });
+    assert.equal(blocked.status, 403);
+  } finally {
+    process.env.NODE_ENV = prevEnv;
+    if (prevDemo === undefined) delete process.env.ENABLE_DEMO_RESET;
+    else process.env.ENABLE_DEMO_RESET = prevDemo;
+  }
+});
+
+test("Security 10: authLimiter enforces 429 on /api/auth/login when ENABLE_AUTH_RATE_LIMIT=true", async () => {
+  const prevFlag = process.env.ENABLE_AUTH_RATE_LIMIT;
+  const prevMax = process.env.AUTH_RATE_LIMIT_MAX;
+  const rateDbPath = path.join(os.tmpdir(), `happiu-ratelimit-${Date.now()}.db`);
+  let rlServer;
+  try {
+    process.env.ENABLE_AUTH_RATE_LIMIT = "true";
+    process.env.AUTH_RATE_LIMIT_MAX = "3";
+    const rlApp = createApp({ dbPath: rateDbPath });
+    await new Promise(resolve => {
+      rlServer = rlApp.listen(0, "127.0.0.1", resolve);
+    });
+    const rlUrl = `http://127.0.0.1:${rlServer.address().port}`;
+    for (let i = 0; i < 3; i++) {
+      const r = await fetch(`${rlUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: "nobody", password: "wrong" })
+      });
+      assert.equal(r.status, 401);
+    }
+    const limited = await fetch(`${rlUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier: "nobody", password: "wrong" })
+    });
+    assert.equal(limited.status, 429);
+  } finally {
+    if (rlServer) await new Promise(resolve => rlServer.close(resolve));
+    // Re-open or leave clean: note createApp sets global dbInstance, re-init main tempDbPath on next call
+    closeDb();
+    initDb(tempDbPath);
+    for (const suffix of ["", "-wal", "-shm"]) {
+      try { fs.unlinkSync(rateDbPath + suffix); } catch {}
+    }
+    if (prevFlag === undefined) delete process.env.ENABLE_AUTH_RATE_LIMIT;
+    else process.env.ENABLE_AUTH_RATE_LIMIT = prevFlag;
+    if (prevMax === undefined) delete process.env.AUTH_RATE_LIMIT_MAX;
+    else process.env.AUTH_RATE_LIMIT_MAX = prevMax;
+  }
 });

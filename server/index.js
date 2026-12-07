@@ -4,7 +4,7 @@ const compression = require("compression");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const path = require("path");
-const { ROOT_DIR, UPLOADS_DIR, initDb } = require("./db");
+const { ROOT_DIR, UPLOADS_DIR, initDb, getDb } = require("./db");
 const { seedDatabase } = require("./seed");
 const { requireAuth } = require("./middleware/auth");
 
@@ -15,6 +15,71 @@ const workSessionRoutes = require("./routes/work-sessions");
 const applicationRoutes = require("./routes/applications");
 const tutorRoutes = require("./routes/tutors");
 const scheduleAiRoutes = require("./routes/schedule-ai");
+
+function authorizeUploadAccess(folder) {
+  return (req, res, next) => {
+    requireAuth(req, res, () => {
+      if (req.user.role === "admin") return next();
+      const entityId = req.user.entityId;
+      if (!entityId) {
+        return res.status(403).json({ error: "บัญชีนี้ไม่มีสิทธิ์เข้าถึงไฟล์นี้" });
+      }
+
+      let relPath = "";
+      try {
+        relPath = decodeURIComponent(req.path || "").replace(/^\/+/, "");
+      } catch {
+        return res.status(400).json({ error: "พาธไฟล์ไม่ถูกต้อง" });
+      }
+      if (!relPath || relPath.includes("..") || relPath.includes("/") || relPath.includes("\\")) {
+        return res.status(403).json({ error: "ไม่มีสิทธิ์เข้าถึงไฟล์นี้" });
+      }
+
+      const targetUrl = `/uploads/${folder}/${relPath}`;
+      const db = getDb();
+      let allowed = false;
+
+      if (folder === "slips") {
+        allowed = Boolean(
+          db.prepare(
+            "SELECT 1 FROM work_sessions WHERE payment_proof = ? AND (student_id = ? OR employer_id = ?) LIMIT 1"
+          ).get(targetUrl, entityId, entityId) ||
+          db.prepare(
+            "SELECT 1 FROM applications WHERE work_proof = ? AND (student_id = ? OR employer_id = ?) LIMIT 1"
+          ).get(targetUrl, entityId, entityId)
+        );
+      } else if (folder === "checkins") {
+        allowed = Boolean(
+          db.prepare(
+            "SELECT 1 FROM work_sessions WHERE (check_in_photo_url = ? OR check_out_photo_url = ?) AND (student_id = ? OR employer_id = ?) LIMIT 1"
+          ).get(targetUrl, targetUrl, entityId, entityId)
+        );
+      } else if (folder === "chat") {
+        allowed = Boolean(
+          db.prepare(
+            "SELECT 1 FROM chat_messages WHERE photo_url = ? AND (student_id = ? OR employer_id = ?) LIMIT 1"
+          ).get(targetUrl, entityId, entityId)
+        );
+      }
+
+      if (!allowed) {
+        allowed = Boolean(
+          db.prepare(
+            `SELECT 1 FROM reports r
+             LEFT JOIN jobs j ON j.id = r.job_id
+             WHERE r.attachment = ? AND (r.student_id = ? OR j.employer_id = ?)
+             LIMIT 1`
+          ).get(targetUrl, entityId, entityId)
+        );
+      }
+
+      if (!allowed) {
+        return res.status(403).json({ error: "ไม่มีสิทธิ์เข้าถึงไฟล์นี้" });
+      }
+      next();
+    });
+  };
+}
 
 function createApp({ dbPath } = {}) {
   const db = initDb(dbPath);
@@ -49,8 +114,19 @@ function createApp({ dbPath } = {}) {
   // HTTP compression (gzip/deflate)
   app.use(compression());
 
-  // Rate limiting (relaxed in test environment; auth routes have no attempt limit)
+  // Rate limiting (relaxed in test environment unless ENABLE_AUTH_RATE_LIMIT=true)
   const isTest = process.env.NODE_ENV === "test";
+  if (!isTest || process.env.ENABLE_AUTH_RATE_LIMIT === "true") {
+    const authLimiter = rateLimit({
+      windowMs: 15 * 60 * 1000,
+      max: Number(process.env.AUTH_RATE_LIMIT_MAX || 30),
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { error: "พยายามเข้าสู่ระบบหรือสมัครสมาชิกบ่อยเกินไป กรุณารอสักครู่" }
+    });
+    app.use("/api/auth/login", authLimiter);
+    app.use("/api/auth/register", authLimiter);
+  }
   if (!isTest) {
     const aiLimiter = rateLimit({
       windowMs: 60 * 60 * 1000,
@@ -80,11 +156,11 @@ function createApp({ dbPath } = {}) {
   app.use(express.json({ limit: "512kb" }));
   app.use(express.urlencoded({ extended: true, limit: "512kb" }));
 
-  // Static uploaded images: sensitive folders (slips, checkins, chat) require auth
+  // Static uploaded images: sensitive folders (slips, checkins, chat) verify participant/owner access
   const immutableUploadOpts = { maxAge: "365d", immutable: true, setHeaders: res => res.setHeader("X-Content-Type-Options", "nosniff") };
-  app.use("/uploads/slips", requireAuth, express.static(path.join(UPLOADS_DIR, "slips"), immutableUploadOpts));
-  app.use("/uploads/checkins", requireAuth, express.static(path.join(UPLOADS_DIR, "checkins"), immutableUploadOpts));
-  app.use("/uploads/chat", requireAuth, express.static(path.join(UPLOADS_DIR, "chat"), immutableUploadOpts));
+  app.use("/uploads/slips", authorizeUploadAccess("slips"), express.static(path.join(UPLOADS_DIR, "slips"), immutableUploadOpts));
+  app.use("/uploads/checkins", authorizeUploadAccess("checkins"), express.static(path.join(UPLOADS_DIR, "checkins"), immutableUploadOpts));
+  app.use("/uploads/chat", authorizeUploadAccess("chat"), express.static(path.join(UPLOADS_DIR, "chat"), immutableUploadOpts));
   app.use("/uploads/profiles", express.static(path.join(UPLOADS_DIR, "profiles"), immutableUploadOpts));
   app.use("/uploads/banners", express.static(path.join(UPLOADS_DIR, "banners"), immutableUploadOpts));
 

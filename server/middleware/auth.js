@@ -7,10 +7,22 @@ const COOKIE_NAME = "happiu_session";
 const JWT_EXPIRES_IN = "7d";
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
-function resolveJwtSecret() {
-  const configured = String(process.env.JWT_SECRET || "").trim();
-  if (IS_PROD) {
-    if (!configured || configured.length < 32 || configured.includes("change-in-prod")) {
+const INSECURE_JWT_PLACEHOLDERS = [
+  "change-in-prod",
+  "change-this-secret",
+  "replace-with-"
+];
+
+function resolveJwtSecret(env = process.env) {
+  const configured = String(env.JWT_SECRET || "").trim();
+  const isProd = env.NODE_ENV === "production";
+  if (isProd) {
+    const lower = configured.toLowerCase();
+    if (
+      !configured ||
+      configured.length < 32 ||
+      INSECURE_JWT_PLACEHOLDERS.some(placeholder => lower.includes(placeholder))
+    ) {
       throw new Error("FATAL: JWT_SECRET must be set to a strong secret (>= 32 chars) in production.");
     }
     return configured;
@@ -122,6 +134,7 @@ function requireRole(...roles) {
 module.exports = {
   COOKIE_NAME,
   JWT_SECRET,
+  resolveJwtSecret,
   signToken,
   setAuthCookie,
   clearAuthCookie,

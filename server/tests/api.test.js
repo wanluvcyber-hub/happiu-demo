@@ -578,3 +578,255 @@ test("6. R1 Structured Day/Time Availability Validation & Persistence (Profile, 
     assert.equal(check.ok, true, `Seeded tutor ${t.id} has invalid availability: ${t.availability}`);
   }
 });
+
+test("7. Tutor requests visibility scoped strictly to post owner", async () => {
+  // Baitong (NU-DEMO-001) owns tutor-demo-canva (which has seeded request treq-1)
+  const ownerLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "NU-DEMO-001", password: "happiu123" }
+  });
+  assert.equal(ownerLogin.status, 200);
+  const canvaAsOwner = ownerLogin.data.state.tutors.find(t => t.id === "tutor-demo-canva");
+  assert.ok(canvaAsOwner.requests.length >= 1, "Tutor owner must receive their own tutor_requests");
+
+  // Send a new request as guest/student
+  const reqPost = await api("/api/tutors/tutor-demo-canva/requests", {
+    method: "POST",
+    body: { name: "น้องทิว", contact: "LINE: @tiw", message: "สนใจเรียนวันเสาร์ครับ" }
+  });
+  assert.equal(reqPost.status, 201);
+  // Guest poster still does not see other requests on the tutor
+  assert.deepEqual(reqPost.data.state.tutors.find(t => t.id === "tutor-demo-canva").requests, []);
+
+  // Re-fetch as owner -> sees new request
+  const ownerState = await api("/api/state", { token: ownerLogin.data.token });
+  const ownerCanva = ownerState.data.state.tutors.find(t => t.id === "tutor-demo-canva");
+  assert.ok(ownerCanva.requests.some(r => r.contact === "LINE: @tiw"));
+
+  // Non-owner student (Pim) must see [] requests on tutor-demo-canva
+  const pimLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "NU-DEMO-003", password: "happiu123" }
+  });
+  const pimCanva = pimLogin.data.state.tutors.find(t => t.id === "tutor-demo-canva");
+  assert.deepEqual(pimCanva.requests, []);
+});
+
+test("8. Admin workflows (employers, jobs, reports) & live job edit protection", async () => {
+  const adminLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "ADMIN-NU-001", password: "happiu123" }
+  });
+  const adminToken = adminLogin.data.token;
+
+  const newEmp = await api("/api/auth/register", {
+    method: "POST",
+    body: { identifier: "freshshop@nu.ac.th", password: "password123", name: "ร้านใหม่ใกล้มอ" }
+  });
+  assert.equal(newEmp.status, 201);
+  const empToken = newEmp.data.token;
+  const empId = newEmp.data.user.entityId;
+
+  // Admin verifies employer
+  const verifyEmp = await api(`/api/admin/employers/${empId}`, {
+    method: "PATCH",
+    token: adminToken,
+    body: { action: "verify" }
+  });
+  assert.equal(verifyEmp.status, 200);
+  assert.equal(verifyEmp.data.state.employers[empId].status, "verified");
+
+  // Employer creates draft job and submits for review
+  const createJob = await api("/api/jobs", {
+    method: "POST",
+    token: empToken,
+    body: {
+      title: "พนักงานร้านน้ำปั่น",
+      category: "อาหารและเครื่องดื่ม",
+      location: "ประตู 4 มน.",
+      payType: "hourly",
+      rate: 60,
+      deadline: "2026-12-31",
+      description: "ช่วยชงเครื่องดื่มช่วงเย็น",
+      shifts: [{ id: "SH-1", day: "จันทร์", start: "17:00", end: "20:00" }]
+    }
+  });
+  assert.equal(createJob.status, 201);
+  const jobId = createJob.data.jobId;
+
+  const submitJob = await api(`/api/jobs/${jobId}/submit`, { method: "PATCH", token: empToken });
+  assert.equal(submitJob.status, 200);
+  assert.equal(submitJob.data.state.jobs.find(j => j.id === jobId).status, "review");
+
+  // Cannot edit job while in review
+  const editWhileReview = await api("/api/jobs", {
+    method: "POST",
+    token: empToken,
+    body: {
+      id: jobId,
+      title: "แก้ระหว่างรอตรวจ",
+      category: "อาหารและเครื่องดื่ม",
+      location: "ประตู 4 มน.",
+      payType: "hourly",
+      rate: 65,
+      deadline: "2026-12-31",
+      description: "อัปเดต",
+      shifts: [{ id: "SH-1", day: "จันทร์", start: "17:00", end: "20:00" }]
+    }
+  });
+  assert.equal(editWhileReview.status, 400);
+
+  // Admin requests edits -> employer can edit while preserving 'edits' status -> admin publishes
+  const reqEdits = await api(`/api/admin/jobs/${jobId}`, {
+    method: "PATCH",
+    token: adminToken,
+    body: { action: "edits", reason: "ระบุเวลาให้ชัดเจน" }
+  });
+  assert.equal(reqEdits.status, 200);
+
+  const editWhenEdits = await api("/api/jobs", {
+    method: "POST",
+    token: empToken,
+    body: {
+      id: jobId,
+      title: "พนักงานร้านน้ำปั่น (อัปเดต)",
+      category: "อาหารและเครื่องดื่ม",
+      location: "ประตู 4 มน.",
+      payType: "hourly",
+      rate: 65,
+      deadline: "2026-12-31",
+      description: "ระบุเวลาชัดเจนแล้ว",
+      shifts: [{ id: "SH-1", day: "จันทร์", start: "17:00", end: "20:00" }]
+    }
+  });
+  assert.equal(editWhenEdits.status, 200);
+  assert.equal(editWhenEdits.data.state.jobs.find(j => j.id === jobId).status, "edits");
+
+  const pubJob = await api(`/api/admin/jobs/${jobId}`, {
+    method: "PATCH",
+    token: adminToken,
+    body: { action: "publish" }
+  });
+  assert.equal(pubJob.status, 200);
+  assert.equal(pubJob.data.state.jobs.find(j => j.id === jobId).status, "live");
+
+  // Reject editing a live job
+  const editWhileLive = await api("/api/jobs", {
+    method: "POST",
+    token: empToken,
+    body: {
+      id: jobId,
+      title: "แอบแก้งาน live",
+      category: "อาหารและเครื่องดื่ม",
+      location: "ประตู 4 มน.",
+      payType: "hourly",
+      rate: 70,
+      deadline: "2026-12-31",
+      description: "ไม่ควรผ่าน",
+      shifts: [{ id: "SH-1", day: "จันทร์", start: "17:00", end: "20:00" }]
+    }
+  });
+  assert.equal(editWhileLive.status, 400);
+
+  // Admin report workflow: start -> request-reply -> pause
+  const startRep = await api("/api/admin/reports/rep-seed-new", {
+    method: "PATCH",
+    token: adminToken,
+    body: { action: "start" }
+  });
+  assert.equal(startRep.status, 200);
+  assert.equal(startRep.data.state.reports.find(r => r.id === "rep-seed-new").status, "reviewing");
+
+  const closeRep = await api("/api/admin/reports/rep-seed-new", {
+    method: "PATCH",
+    token: adminToken,
+    body: { action: "close", reason: "ตรวจสอบเรียบร้อย" }
+  });
+  assert.equal(closeRep.status, 200);
+  assert.equal(closeRep.data.state.reports.find(r => r.id === "rep-seed-new").status, "closed");
+});
+
+test("9. Application offer/accept/decline/withdraw, chat messages & mutual reviews", async () => {
+  const stuLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "NU-DEMO-003", password: "happiu123" }
+  });
+  const stuToken = stuLogin.data.token;
+
+  const empLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { identifier: "cafe@example.com", password: "happiu123" }
+  });
+  const empToken = empLogin.data.token;
+
+  // Apply and withdraw
+  const app1 = await api("/api/applications", {
+    method: "POST",
+    token: stuToken,
+    body: { jobId: "cafe" }
+  });
+  assert.equal(app1.status, 201);
+  const withdrawRes = await api(`/api/applications/${app1.data.applicationId}/withdraw`, {
+    method: "PATCH",
+    token: stuToken
+  });
+  assert.equal(withdrawRes.status, 200);
+  assert.equal(withdrawRes.data.state.applications.find(a => a.id === app1.data.applicationId).status, "withdrawn");
+
+  // Re-apply after withdrawal, receive offer, decline offer
+  const app2 = await api("/api/applications", {
+    method: "POST",
+    token: stuToken,
+    body: { jobId: "cafe" }
+  });
+  assert.equal(app2.status, 201);
+  const app2Id = app2.data.applicationId;
+  const offer1 = await api(`/api/applications/${app2Id}/offer`, {
+    method: "PATCH",
+    token: empToken,
+    body: { shiftId: "CF-01" }
+  });
+  assert.equal(offer1.status, 200);
+  const declineOffer = await api(`/api/applications/${app2Id}/decline-offer`, {
+    method: "PATCH",
+    token: stuToken
+  });
+  assert.equal(declineOffer.status, 200);
+  assert.equal(declineOffer.data.state.applications.find(a => a.id === app2Id).status, "offer_declined");
+
+  // Re-apply, receive offer, accept offer, chat & review
+  const app3 = await api("/api/applications", {
+    method: "POST",
+    token: stuToken,
+    body: { jobId: "cafe" }
+  });
+  assert.equal(app3.status, 201);
+  const app3Id = app3.data.applicationId;
+  await api(`/api/applications/${app3Id}/offer`, {
+    method: "PATCH",
+    token: empToken,
+    body: { shiftId: "CF-01" }
+  });
+  const acceptRes = await api(`/api/applications/${app3Id}/accept`, {
+    method: "PATCH",
+    token: stuToken
+  });
+  assert.equal(acceptRes.status, 200);
+  assert.equal(acceptRes.data.state.applications.find(a => a.id === app3Id).status, "accepted");
+
+  const msgRes = await api(`/api/applications/${app3Id}/messages`, {
+    method: "POST",
+    token: stuToken,
+    body: { text: "สวัสดีครับ พร้อมเริ่มงานวันเสาร์นี้" }
+  });
+  assert.equal(msgRes.status, 201);
+  assert.ok(msgRes.data.state.applications.find(a => a.id === app3Id).messages.some(m => m.text.includes("พร้อมเริ่มงาน")));
+
+  const revStu = await api(`/api/applications/${app3Id}/review`, {
+    method: "POST",
+    token: stuToken,
+    body: { rating: 5, comment: "ร้านน่ารักมาก" }
+  });
+  assert.equal(revStu.status, 200);
+  assert.equal(revStu.data.state.applications.find(a => a.id === app3Id).studentReview.rating, 5);
+});

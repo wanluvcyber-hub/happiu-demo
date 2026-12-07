@@ -1,5 +1,5 @@
 const express = require("express");
-const { getDb, makeId, parseJson, getScopedState } = require("../db");
+const { getDb, makeId, parseJson, getScopedState, isSafeLocalUploadUrl } = require("../db");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { saveDataUrlImage } = require("./uploads");
 
@@ -25,21 +25,6 @@ router.post("/", requireRole("student"), (req, res) => {
     return res.status(400).json({ error: "กรุณาแนบเอกสารประกอบก่อนส่งใบสมัคร" });
   }
 
-  // Prevent duplicate active applications to the same job
-  const existing = db
-    .prepare("SELECT id, status FROM applications WHERE student_id = ? AND job_id = ?")
-    .all(studentId, jobId)
-    .find(a => !isClosed(a.status));
-
-  if (existing) {
-    // Do NOT create duplicate application or chat room — return existing application cleanly
-    return res.status(200).json({
-      duplicate: true,
-      applicationId: existing.id,
-      state: getScopedState(db, req.user)
-    });
-  }
-
   const student = db.prepare("SELECT * FROM students WHERE id = ?").get(studentId);
   const profile = {
     name: student.name,
@@ -55,11 +40,49 @@ router.post("/", requireRole("student"), (req, res) => {
   const appId = makeId("app");
   const nowIso = new Date().toISOString();
 
-  db.prepare(`
-    INSERT INTO applications
-      (id, student_id, job_id, employer_id, status, hiring_stage, profile_json, doc, created_at, updated_at)
-    VALUES (?, ?, ?, ?, 'pending', 'review', ?, ?, ?, ?)
-  `).run(appId, studentId, jobId, job.employer_id, JSON.stringify(profile), doc, nowIso, nowIso);
+  // Prevent duplicate active applications atomically
+  db.exec("BEGIN IMMEDIATE");
+  let existing = null;
+  try {
+    existing = db
+      .prepare("SELECT id, status FROM applications WHERE student_id = ? AND job_id = ?")
+      .all(studentId, jobId)
+      .find(a => !isClosed(a.status));
+
+    if (!existing) {
+      db.prepare(`
+        INSERT INTO applications
+          (id, student_id, job_id, employer_id, status, hiring_stage, profile_json, doc, created_at, updated_at)
+        VALUES (?, ?, ?, ?, 'pending', 'review', ?, ?, ?, ?)
+      `).run(appId, studentId, jobId, job.employer_id, JSON.stringify(profile), doc, nowIso, nowIso);
+    }
+    db.exec("COMMIT");
+  } catch (txErr) {
+    db.exec("ROLLBACK");
+    if (/UNIQUE constraint/i.test(txErr?.message || "")) {
+      const conflictApp = db
+        .prepare("SELECT id, status FROM applications WHERE student_id = ? AND job_id = ?")
+        .all(studentId, jobId)
+        .find(a => !isClosed(a.status));
+      if (conflictApp) {
+        return res.status(200).json({
+          duplicate: true,
+          applicationId: conflictApp.id,
+          state: getScopedState(db, req.user)
+        });
+      }
+    }
+    throw txErr;
+  }
+
+  if (existing) {
+    // Do NOT create duplicate application or chat room — return existing application cleanly
+    return res.status(200).json({
+      duplicate: true,
+      applicationId: existing.id,
+      state: getScopedState(db, req.user)
+    });
+  }
 
   res.status(201).json({
     applicationId: appId,
@@ -266,6 +289,9 @@ router.post("/:id/messages", requireAuth, (req, res) => {
 
     const text = String(req.body?.text || "").trim().slice(0, 1000);
     let photoUrl = String(req.body?.photoUrl || "").trim();
+    if (photoUrl && !isSafeLocalUploadUrl(photoUrl)) {
+      return res.status(400).json({ error: "พาธรูปภาพไม่ถูกต้อง" });
+    }
     if (!photoUrl && req.body?.photoDataUrl) {
       photoUrl = saveDataUrlImage(req.body.photoDataUrl, "chat") || "";
     }

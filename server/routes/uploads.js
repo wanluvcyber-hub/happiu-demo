@@ -151,6 +151,7 @@ router.post("/profile", requireAuth, profileUpload.single("photo"), (req, res) =
     }
     res.json({ url });
   } catch (err) {
+    if (req.file?.path) { try { fs.unlinkSync(req.file.path); } catch {} }
     res.status(400).json({ error: err.message || "อัปโหลดรูปไม่สำเร็จ" });
   }
 });
@@ -181,6 +182,7 @@ router.post("/chat", requireAuth, chatUpload.single("photo"), (req, res) => {
     if (!url) return res.status(400).json({ error: "กรุณาเลือกรูปภาพ (JPG, PNG หรือ WebP)" });
     res.json({ url });
   } catch (err) {
+    if (req.file?.path) { try { fs.unlinkSync(req.file.path); } catch {} }
     res.status(400).json({ error: err.message || "อัปโหลดรูปไม่สำเร็จ" });
   }
 });

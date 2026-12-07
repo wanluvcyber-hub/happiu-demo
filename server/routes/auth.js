@@ -78,15 +78,25 @@ router.post("/register", async (req, res) => {
     const contact = String(req.body?.contact || `${identifier.toLowerCase()}@nu.ac.th`).trim();
     const nick = String(req.body?.nick || displayName.split(/\s+/)[0]).trim();
 
-    db.prepare(`
-      INSERT INTO students (id, code, name, nick, year, faculty, major, contact, photo, intro, skills, experience, interests_json, availability, schedule_json)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', '', '', '', '[]', '', '[]')
-    `).run(studentId, identifier, displayName, nick, year, faculty, major, contact);
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      db.prepare(`
+        INSERT INTO students (id, code, name, nick, year, faculty, major, contact, photo, intro, skills, experience, interests_json, availability, schedule_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', '', '', '', '[]', '', '[]')
+      `).run(studentId, identifier, displayName, nick, year, faculty, major, contact);
 
-    db.prepare(`
-      INSERT INTO users (id, identifier, password_hash, role, display_name, entity_id)
-      VALUES (?, ?, ?, 'student', ?, ?)
-    `).run(userId, identifier, passwordHash, displayName, studentId);
+      db.prepare(`
+        INSERT INTO users (id, identifier, password_hash, role, display_name, entity_id)
+        VALUES (?, ?, ?, 'student', ?, ?)
+      `).run(userId, identifier, passwordHash, displayName, studentId);
+      db.exec("COMMIT");
+    } catch (txErr) {
+      db.exec("ROLLBACK");
+      if (/UNIQUE constraint/i.test(txErr?.message || "")) {
+        return res.status(409).json({ error: "รหัสนิสิตนี้มีบัญชีในระบบแล้ว" });
+      }
+      throw txErr;
+    }
 
     const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
     const formatted = formatUserResponse(user);
@@ -103,15 +113,25 @@ router.post("/register", async (req, res) => {
   const empId = makeId("emp");
   const empType = ["campus", "near", "online"].includes(req.body?.type) ? req.body.type : "near";
 
-  db.prepare(`
-    INSERT INTO employers (id, name, type, contact, status, reason, document)
-    VALUES (?, ?, ?, ?, 'pending', 'รอเจ้าหน้าที่มหาวิทยาลัยตรวจสอบข้อมูลผู้จ้าง', '')
-  `).run(empId, displayName, empType, identifier);
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.prepare(`
+      INSERT INTO employers (id, name, type, contact, status, reason, document)
+      VALUES (?, ?, ?, ?, 'pending', 'รอเจ้าหน้าที่มหาวิทยาลัยตรวจสอบข้อมูลผู้จ้าง', '')
+    `).run(empId, displayName, empType, identifier);
 
-  db.prepare(`
-    INSERT INTO users (id, identifier, password_hash, role, display_name, entity_id)
-    VALUES (?, ?, ?, 'employer', ?, ?)
-  `).run(userId, identifier, passwordHash, displayName, empId);
+    db.prepare(`
+      INSERT INTO users (id, identifier, password_hash, role, display_name, entity_id)
+      VALUES (?, ?, ?, 'employer', ?, ?)
+    `).run(userId, identifier, passwordHash, displayName, empId);
+    db.exec("COMMIT");
+  } catch (txErr) {
+    db.exec("ROLLBACK");
+    if (/UNIQUE constraint/i.test(txErr?.message || "")) {
+      return res.status(409).json({ error: "อีเมลนี้มีบัญชีในระบบแล้ว" });
+    }
+    throw txErr;
+  }
 
   const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
   const formatted = formatUserResponse(user);

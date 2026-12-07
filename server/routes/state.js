@@ -1,5 +1,5 @@
 const express = require("express");
-const { getDb, makeId, getScopedState } = require("../db");
+const { getDb, makeId, getScopedState, isSafeLocalUploadUrl } = require("../db");
 const { requireAuth, requireRole, optionalAuth } = require("../middleware/auth");
 const { seedDatabase } = require("../seed");
 const { saveDataUrlImage } = require("./uploads");
@@ -68,7 +68,11 @@ router.patch("/student/profile", requireRole("student"), (req, res) => {
     if (req.body?.removePhoto) {
       photo = "";
     } else if (req.body?.photoUrl !== undefined) {
-      photo = String(req.body.photoUrl).trim();
+      const nextPhotoUrl = String(req.body.photoUrl).trim();
+      if (!isSafeLocalUploadUrl(nextPhotoUrl)) {
+        return res.status(400).json({ error: "พาธรูปโปรไฟล์ไม่ถูกต้อง" });
+      }
+      photo = nextPhotoUrl;
     } else if (req.body?.photoDataUrl) {
       photo = saveDataUrlImage(req.body.photoDataUrl, "profiles") || photo;
     }
@@ -162,11 +166,15 @@ router.post("/jobs", requireRole("employer"), (req, res) => {
     if (!old || old.employer_id !== req.user.entityId) {
       return res.status(404).json({ error: "ไม่พบประกาศงานของร้านคุณ" });
     }
+    if (!["draft", "edits", "rejected"].includes(old.status)) {
+      return res.status(400).json({ error: "แก้ไขได้เฉพาะประกาศฉบับร่าง รายการที่ขอแก้ไข หรือรายการที่ไม่ผ่านเท่านั้น" });
+    }
+    const nextStatus = old.status === "edits" ? "edits" : "draft";
     db.prepare(`
       UPDATE jobs
-      SET title=?, kind=?, job_type=?, category=?, location=?, pay_type=?, rate=?, distance=?, status='draft', deadline=?, doc=?, description=?, skills=?, required_skills=?, required_major=?, shifts_json=?
+      SET title=?, kind=?, job_type=?, category=?, location=?, pay_type=?, rate=?, distance=?, status=?, deadline=?, doc=?, description=?, skills=?, required_skills=?, required_major=?, shifts_json=?
       WHERE id=?
-    `).run(title, kind, jobType, category, location, payType, rate, distance, deadline, doc, description, skills, requiredSkills, requiredMajor, JSON.stringify(shifts), id);
+    `).run(title, kind, jobType, category, location, payType, rate, distance, nextStatus, deadline, doc, description, skills, requiredSkills, requiredMajor, JSON.stringify(shifts), id);
     return res.json({ jobId: id, state: getScopedState(db, req.user) });
   }
 
@@ -254,6 +262,10 @@ router.post("/reports", requireRole("student"), (req, res) => {
   const reason = String(req.body?.reason || "อื่น ๆ").trim();
   const detail = String(req.body?.detail || "").trim().slice(0, 600);
   const attachment = String(req.body?.attachment || "").trim();
+  const isSafePlainFilename = /^[^\\/:?#"<>|\r\n\0]{1,120}$/.test(attachment) && !attachment.includes("..");
+  if (attachment && !isSafeLocalUploadUrl(attachment) && !isSafePlainFilename) {
+    return res.status(400).json({ error: "พาธไฟล์แนบไม่ถูกต้อง" });
+  }
   if (!jobId || !detail) return res.status(400).json({ error: "ระบุรายละเอียดเรื่องที่แจ้งให้ครบ" });
 
   const jobExists = db.prepare("SELECT id FROM jobs WHERE id = ?").get(jobId);

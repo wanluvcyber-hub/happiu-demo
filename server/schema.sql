@@ -5,6 +5,7 @@
 
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
+PRAGMA busy_timeout = 5000;
 
 -- ----------------------------------------------------------------------------
 -- 1. ข้อมูลอ้างอิงคณะและสาขาวิชา มหาวิทยาลัยนเรศวร (Reference Tables)
@@ -229,6 +230,9 @@ CREATE INDEX IF NOT EXISTS idx_apps_student ON applications(student_id, status);
 CREATE INDEX IF NOT EXISTS idx_apps_employer ON applications(employer_id, status);
 CREATE INDEX IF NOT EXISTS idx_apps_job ON applications(job_id);
 CREATE INDEX IF NOT EXISTS idx_apps_student_job ON applications(student_id, job_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_apps_active_unique
+  ON applications(student_id, job_id)
+  WHERE status NOT IN ('declined', 'withdrawn', 'offer_declined', 'resigned');
 CREATE INDEX IF NOT EXISTS idx_chat_thread ON chat_messages(thread_key, created_at);
 CREATE INDEX IF NOT EXISTS idx_ws_app ON work_sessions(application_id, check_in_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ws_student ON work_sessions(student_id, status);

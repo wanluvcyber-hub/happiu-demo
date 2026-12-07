@@ -145,6 +145,7 @@ router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), 
       state: getScopedState(db, req.user)
     });
   } catch (err) {
+    cleanupUploadedFiles(req);
     res.status(400).json({ error: err.message || "เช็กอินไม่สำเร็จ" });
   }
 });
@@ -155,19 +156,26 @@ router.post("/:id/check-out", requireRole("student"), checkinUpload.single("phot
     const db = getDb();
     const session = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(req.params.id);
     if (!session || session.student_id !== req.user.entityId) {
+      cleanupUploadedFiles(req);
       return res.status(404).json({ error: "ไม่พบรอบการทำงานที่กำลังเช็กอิน" });
     }
     if (session.status !== "checked_in") {
+      cleanupUploadedFiles(req);
       return res.status(400).json({ error: "รอบการทำงานนี้เช็กเอาต์ไปแล้ว" });
     }
 
     let photoUrl = "";
     if (req.file) {
+      if (!verifyUploadedFileMagic(req.file.path)) {
+        cleanupUploadedFiles(req);
+        return res.status(400).json({ error: "เนื้อหาไฟล์ไม่ใช่รูปภาพ JPG, PNG หรือ WebP ที่ถูกต้อง" });
+      }
       photoUrl = `/uploads/checkins/${req.file.filename}`;
     } else if (req.body?.photoDataUrl) {
       photoUrl = saveDataUrlImage(req.body.photoDataUrl, "checkins");
     }
     if (!photoUrl) {
+      cleanupUploadedFiles(req);
       return res.status(400).json({ error: "กรุณาถ่ายรูปหรือแนบรูปยืนยันการออกงานก่อนเช็กเอาต์" });
     }
 
@@ -192,6 +200,7 @@ router.post("/:id/check-out", requireRole("student"), checkinUpload.single("phot
       state: getScopedState(db, req.user)
     });
   } catch (err) {
+    cleanupUploadedFiles(req);
     res.status(400).json({ error: err.message || "เช็กเอาต์ไม่สำเร็จ" });
   }
 });
@@ -239,6 +248,10 @@ router.patch(
       let slipUrl = "";
       const uploadedFile = req.files?.slip?.[0] || req.files?.photo?.[0] || req.file;
       if (uploadedFile) {
+        if (!verifyUploadedFileMagic(uploadedFile.path)) {
+          cleanupUploadedFiles(req);
+          return res.status(400).json({ error: "เนื้อหาไฟล์สลิปไม่ใช่รูปภาพ JPG, PNG หรือ WebP ที่ถูกต้อง" });
+        }
         slipUrl = `/uploads/slips/${uploadedFile.filename}`;
       } else if (req.body?.slipDataUrl || req.body?.photoDataUrl) {
         slipUrl = saveDataUrlImage(req.body.slipDataUrl || req.body.photoDataUrl, "slips") || "";
