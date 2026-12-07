@@ -180,6 +180,7 @@ test("Performance & Constraints: Asset budgets, zero backdrop-filter, zero >4KB 
     "js/data/fixtures.js",
     "js/data/nu-faculties.js",
     "js/services/api.js",
+    "js/services/utils.js",
     "js/features/chat-emojis.js",
     "js/features/photo-checkin.js",
     "js/features/timetable-dnd.js",

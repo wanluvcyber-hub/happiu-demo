@@ -231,7 +231,7 @@ erDiagram
 - `idx_apps_employer` บน `applications(employer_id, status)`
 - `idx_apps_job` บน `applications(job_id)` — นับจำนวนผู้สมัครและดึงใบสมัครรายประกาศได้เร็ว
 - `idx_apps_student_job` บน `applications(student_id, job_id)` — ตรวจประวัติการสมัครซ้ำของนิสิตต่อประกาศ
-- `idx_apps_active_unique` (Partial `UNIQUE` Index) บน `applications(student_id, job_id) WHERE status IN ('pending', 'offered', 'accepted')` — ป้องกันนิสิตสมัครงานเดิมซ้ำซ้อนระหว่างที่ใบสมัครยังเปิดอยู่
+- `idx_apps_active_unique` (Partial `UNIQUE` Index) บน `applications(student_id, job_id) WHERE status NOT IN ('declined', 'withdrawn', 'offer_declined', 'resigned')` — ป้องกันนิสิตสมัครงานเดิมซ้ำซ้อนระหว่างที่ใบสมัครยังเปิดอยู่
 - `idx_chat_thread` บน `chat_messages(thread_key, created_at)` — โหลดประวัติแชทของแต่ละร้านได้เร็ว
 - `idx_ws_app` บน `work_sessions(application_id, check_in_at DESC)` — ดึงประวัติรอบเช็กอิน–เช็กเอาต์ของงานแต่ละใบได้เร็ว
 - `idx_ws_student` บน `work_sessions(student_id, status)` — คำนวณสรุปรายได้และชั่วโมงทำงานรวมของนิสิตได้เร็ว
