@@ -1,6 +1,6 @@
 # HappiU — Entity-Relationship Diagram (ERD)
 
-เอกสารแสดงโครงสร้างความสัมพันธ์ของฐานข้อมูล **HappiU v2.0 (SQLite)** ทั้ง **13 ตาราง + 3 SQL Views** อ้างอิงตรงจากไฟล์ Schema กลาง [server/schema.sql](file:///home/keng/Desktop/past-time/server/schema.sql)
+เอกสารแสดงโครงสร้างความสัมพันธ์ของฐานข้อมูล **HappiU v2.0 (SQLite)** ทั้ง **13 ตาราง + 3 SQL Views** อ้างอิงตรงจากไฟล์ Schema กลาง [server/schema.sql](../server/schema.sql)
 
 ---
 
@@ -77,6 +77,8 @@ erDiagram
         TEXT required_skills
         TEXT required_major
         TEXT reason
+        TEXT revision_original
+        TEXT revision_location
         TEXT shifts_json "ช่วงเวลาทำงานหลายรอบ (JSON Array)"
         TEXT created_at
     }
@@ -94,6 +96,10 @@ erDiagram
         TEXT profile_json
         TEXT doc
         TEXT work_status
+        TEXT work_in
+        TEXT work_out
+        REAL work_amount
+        TEXT work_proof
         TEXT student_review_json
         TEXT employer_review_json
         TEXT resigned_at
@@ -217,15 +223,24 @@ erDiagram
 
 ---
 
-## 3. ดัชนีเพิ่มความเร็ว (8 Indexes) และ SQL Views (3 Views)
+## 3. ดัชนีเพิ่มความเร็ว (17 Indexes) และ SQL Views (3 Views)
+- `idx_users_identifier_upper` บน `users(UPPER(identifier))` — ค้นหาบัญชีตอนล็อกอินแบบไม่สนตัวพิมพ์เล็ก/ใหญ่ได้เร็ว
 - `idx_jobs_employer_status` บน `jobs(employer_id, status)`
+- `idx_jobs_status` บน `jobs(status)` — กรองประกาศงานที่เผยแพร่อยู่ (`live`) หรือรอตรวจได้เร็ว
 - `idx_apps_student` บน `applications(student_id, status)`
 - `idx_apps_employer` บน `applications(employer_id, status)`
+- `idx_apps_job` บน `applications(job_id)` — นับจำนวนผู้สมัครและดึงใบสมัครรายประกาศได้เร็ว
+- `idx_apps_student_job` บน `applications(student_id, job_id)` — ตรวจประวัติการสมัครซ้ำของนิสิตต่อประกาศ
+- `idx_apps_active_unique` (Partial `UNIQUE` Index) บน `applications(student_id, job_id) WHERE status IN ('pending', 'offered', 'accepted')` — ป้องกันนิสิตสมัครงานเดิมซ้ำซ้อนระหว่างที่ใบสมัครยังเปิดอยู่
 - `idx_chat_thread` บน `chat_messages(thread_key, created_at)` — โหลดประวัติแชทของแต่ละร้านได้เร็ว
 - `idx_ws_app` บน `work_sessions(application_id, check_in_at DESC)` — ดึงประวัติรอบเช็กอิน–เช็กเอาต์ของงานแต่ละใบได้เร็ว
 - `idx_ws_student` บน `work_sessions(student_id, status)` — คำนวณสรุปรายได้และชั่วโมงทำงานรวมของนิสิตได้เร็ว
 - `idx_ws_employer` บน `work_sessions(employer_id, status)` — ดึงรายการรอรับรอง/รอโอนเงินฝั่งผู้จ้างได้เร็ว
 - `idx_tutors_owner` บน `tutors(owner_id)`
+- `idx_tutor_requests_tutor` บน `tutor_requests(tutor_id)` — ดึงคำขอติดต่อเรียนของติวเตอร์แต่ละคนได้เร็ว
+- `idx_tutor_reviews_tutor` บน `tutor_reviews(tutor_id)` — ดึงรีวิวและคำนวณคะแนนเฉลี่ยของติวเตอร์ได้เร็ว
+- `idx_reports_student` บน `reports(student_id)` — ดึงเรื่องร้องเรียนของนิสิตได้เร็ว
+- `idx_reports_job` บน `reports(job_id)` — ตรวจเรื่องร้องเรียนที่ผูกกับประกาศงานได้เร็ว
 
 ### Views ที่สร้างไว้ใน `server/schema.sql`
 - `v_login_accounts` — ดูบัญชีล็อกอินทุกบทบาทพร้อมคณะ/ประเภทผู้จ้าง

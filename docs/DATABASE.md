@@ -1,9 +1,9 @@
 # ฐานข้อมูล HappiU (SQLite Database Guide)
 
-- **ไฟล์ฐานข้อมูลจริง:** `data/happiu.db`
-- **ไฟล์โครงสร้าง SQL (แก้ไขง่ายจุดเดียว):** [server/schema.sql](file:///home/keng/Desktop/past-time/server/schema.sql) (มี `FOREIGN KEY ... ON DELETE CASCADE`, `CHECK` constraints, 8 Indexes และ 3 SQL Views)
-- **ตัวโหลดและสร้างข้อมูลเริ่มต้น:** [server/db.js](file:///home/keng/Desktop/past-time/server/db.js) และ [server/seed.js](file:///home/keng/Desktop/past-time/server/seed.js)
-- **เครื่องมือตรวจดูข้อมูลด่วน:** [server/db-tools.js](file:///home/keng/Desktop/past-time/server/db-tools.js) (`npm run db:inspect`)
+- **ไฟล์ฐานข้อมูลจริง:** `data/happiu.db` (สร้างและ seed อัตโนมัติเมื่อรันเซิร์ฟเวอร์)
+- **ไฟล์โครงสร้าง SQL (แก้ไขง่ายจุดเดียว):** [server/schema.sql](../server/schema.sql) (มี `FOREIGN KEY ... ON DELETE CASCADE`, `CHECK` constraints, 17 Indexes และ 3 SQL Views)
+- **ตัวโหลดและสร้างข้อมูลเริ่มต้น:** [server/db.js](../server/db.js) และ [server/seed.js](../server/seed.js)
+- **เครื่องมือตรวจดูข้อมูลด่วน:** [server/db-tools.js](../server/db-tools.js) (`npm run db:inspect`)
 
 ---
 
