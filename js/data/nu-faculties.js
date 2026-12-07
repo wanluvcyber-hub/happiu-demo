@@ -194,7 +194,7 @@
   );
 
   function esc(v) {
-    return String(v ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+    return root.HappiUUtils ? root.HappiUUtils.escapeHtml(v) : String(v ?? "");
   }
 
   function findFacultyEntry(name) {
@@ -249,7 +249,11 @@
       if (exceptEl && list === exceptEl) return;
       list.hidden = true;
       const combo = list.closest("[data-nu-combo]");
-      combo?.querySelector("[data-nu-input]")?.setAttribute("aria-expanded", "false");
+      const input = combo?.querySelector("[data-nu-input]");
+      if (input) {
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+      }
     });
   }
 
@@ -290,11 +294,12 @@
       }));
     }
 
+    const listId = listEl.id || `nu-${kind}-list`;
     if (!items.length) {
       listEl.innerHTML = `<li class="nu-combo-empty">ไม่พบข้อมูลที่ตรงกับ "${esc(query)}" (สามารถพิมพ์กรอกเองได้)</li>`;
     } else {
-      listEl.innerHTML = items.map(item => `
-        <li class="nu-combo-option" role="option"
+      listEl.innerHTML = items.map((item, idx) => `
+        <li id="${esc(listId)}-opt-${idx}" class="nu-combo-option" role="option" aria-selected="false"
             data-nu-pick="${esc(kind)}"
             data-value="${esc(item.value)}"
             data-faculty="${esc(item.faculty)}">
@@ -307,6 +312,7 @@
     closeAllCombos(listEl);
     listEl.hidden = false;
     inputEl?.setAttribute("aria-expanded", "true");
+    inputEl?.removeAttribute("aria-activedescendant");
   }
 
   // Global delegated listeners for all NU Faculty/Major comboboxes (browser only)
@@ -414,12 +420,22 @@
     if (event.key === "ArrowDown") {
       event.preventDefault();
       const next = (activeIdx + 1) % options.length;
-      options.forEach((o, i) => o.classList.toggle("is-active", i === next));
+      options.forEach((o, i) => {
+        const active = i === next;
+        o.classList.toggle("is-active", active);
+        o.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      if (options[next].id) input.setAttribute("aria-activedescendant", options[next].id);
       options[next].scrollIntoView({ block: "nearest" });
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       const prev = (activeIdx - 1 + options.length) % options.length;
-      options.forEach((o, i) => o.classList.toggle("is-active", i === prev));
+      options.forEach((o, i) => {
+        const active = i === prev;
+        o.classList.toggle("is-active", active);
+        o.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      if (options[prev].id) input.setAttribute("aria-activedescendant", options[prev].id);
       options[prev].scrollIntoView({ block: "nearest" });
     } else if (event.key === "Enter" && activeIdx >= 0) {
       event.preventDefault();

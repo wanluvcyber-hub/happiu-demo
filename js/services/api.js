@@ -1,7 +1,10 @@
 /* === HappiU Frontend REST API Client === */
 (function (root) {
   const TOKEN_KEY = "happiu-auth-token";
+  const DEFAULT_TIMEOUT_MS = 15000;
+  const LONG_TIMEOUT_MS = 30000;
   let memoryToken = "";
+  let unauthorizedHandler = null;
   try { localStorage.removeItem(TOKEN_KEY); } catch {}
 
   function getToken() {
@@ -13,20 +16,48 @@
     try { localStorage.removeItem(TOKEN_KEY); } catch {}
   }
 
-  async function request(path, { method = "GET", body, isFormData = false } = {}) {
+  function setUnauthorizedHandler(fn) {
+    unauthorizedHandler = typeof fn === "function" ? fn : null;
+  }
+
+  async function request(path, { method = "GET", body, isFormData = false, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
     const headers = {};
     const token = getToken();
     if (token) headers.Authorization = "Bearer " + token;
     if (body !== undefined && !isFormData) headers["Content-Type"] = "application/json";
 
-    const resp = await fetch(path, {
-      method,
-      credentials: "same-origin",
-      headers,
-      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body)
-    });
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const ms = Number.isFinite(Number(timeoutMs)) && Number(timeoutMs) > 0 ? Number(timeoutMs) : DEFAULT_TIMEOUT_MS;
+    const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
+
+    let resp;
+    try {
+      resp = await fetch(path, {
+        method,
+        credentials: "same-origin",
+        headers,
+        signal: controller ? controller.signal : undefined,
+        body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body)
+      });
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        const timeoutErr = new Error("การเชื่อมต่อเซิร์ฟเวอร์หมดเวลา กรุณาลองใหม่อีกครั้ง");
+        timeoutErr.status = 408;
+        throw timeoutErr;
+      }
+      throw err;
+    } finally {
+      if (timer !== null) clearTimeout(timer);
+    }
+
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
+      if (resp.status === 401 && path !== "/api/auth/login" && path !== "/api/auth/register") {
+        setToken("");
+        if (unauthorizedHandler) {
+          try { unauthorizedHandler(data, path); } catch {}
+        }
+      }
       const err = new Error(data.error || "เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์");
       err.status = resp.status;
       err.data = data;
@@ -38,6 +69,7 @@
   const HappiUApi = {
     getToken,
     setToken,
+    setUnauthorizedHandler,
     request,
 
     // Bootstrap & Auth
@@ -55,26 +87,28 @@
     saveStudentSchedule: (schedule) =>
       request("/api/student/schedule", { method: "PUT", body: { schedule } }),
     aiParseSchedule: (payload) =>
-      request("/api/schedule/ai-parse", { method: "POST", body: payload }),
+      request("/api/schedule/ai-parse", { method: "POST", body: payload, timeoutMs: LONG_TIMEOUT_MS }),
 
     // Uploads
     uploadProfilePhoto: (photoDataUrl) =>
-      request("/api/uploads/profile", { method: "POST", body: { photoDataUrl } }),
+      request("/api/uploads/profile", { method: "POST", body: { photoDataUrl }, timeoutMs: LONG_TIMEOUT_MS }),
     uploadBannerPhoto: (photoDataUrl) =>
-      request("/api/uploads/banner", { method: "POST", body: { photoDataUrl } }),
+      request("/api/uploads/banner", { method: "POST", body: { photoDataUrl }, timeoutMs: LONG_TIMEOUT_MS }),
     uploadChatPhoto: (photoDataUrl) =>
-      request("/api/uploads/chat", { method: "POST", body: { photoDataUrl } }),
+      request("/api/uploads/chat", { method: "POST", body: { photoDataUrl }, timeoutMs: LONG_TIMEOUT_MS }),
 
     // Work Sessions (Multi-round Photo Check-in / Check-out)
     checkIn: (applicationId, photoDataUrl, note = "") =>
       request("/api/work-sessions/check-in", {
         method: "POST",
-        body: { applicationId, photoDataUrl, note }
+        body: { applicationId, photoDataUrl, note },
+        timeoutMs: LONG_TIMEOUT_MS
       }),
     checkOut: (sessionId, photoDataUrl, note = "") =>
       request(`/api/work-sessions/${encodeURIComponent(sessionId)}/check-out`, {
         method: "POST",
-        body: { photoDataUrl, note }
+        body: { photoDataUrl, note },
+        timeoutMs: LONG_TIMEOUT_MS
       }),
     approveSession: (sessionId) =>
       request(`/api/work-sessions/${encodeURIComponent(sessionId)}/approve`, { method: "PATCH" }),
@@ -83,7 +117,8 @@
         return request(`/api/work-sessions/${encodeURIComponent(sessionId)}/pay`, {
           method: "PATCH",
           body: slipInput,
-          isFormData: true
+          isFormData: true,
+          timeoutMs: LONG_TIMEOUT_MS
         });
       }
       if (typeof Blob !== "undefined" && slipInput instanceof Blob) {
@@ -92,12 +127,14 @@
         return request(`/api/work-sessions/${encodeURIComponent(sessionId)}/pay`, {
           method: "PATCH",
           body: formData,
-          isFormData: true
+          isFormData: true,
+          timeoutMs: LONG_TIMEOUT_MS
         });
       }
       return request(`/api/work-sessions/${encodeURIComponent(sessionId)}/pay`, {
         method: "PATCH",
-        body: { slipDataUrl: typeof slipInput === "string" ? slipInput : "" }
+        body: { slipDataUrl: typeof slipInput === "string" ? slipInput : "" },
+        timeoutMs: LONG_TIMEOUT_MS
       });
     },
 
@@ -125,7 +162,11 @@
 
     // Tutors
     saveTutor: (payload) =>
-      request("/api/tutors", { method: "POST", body: payload }),
+      request("/api/tutors", {
+        method: "POST",
+        body: payload,
+        timeoutMs: payload && payload.bannerDataUrl ? LONG_TIMEOUT_MS : DEFAULT_TIMEOUT_MS
+      }),
     deleteTutor: (tutorId) =>
       request(`/api/tutors/${encodeURIComponent(tutorId)}`, { method: "DELETE" }),
     requestTutor: (tutorId, payload) =>

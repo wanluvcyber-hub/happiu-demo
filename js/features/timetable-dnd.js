@@ -20,13 +20,28 @@
   }
 
   function esc(v) {
-    return String(v ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+    return root.HappiUUtils.escapeHtml(v);
   }
 
   function render2DTimetable(student, workList, { mode = "all" } = {}) {
     const schedule = Array.isArray(student?.schedule) ? student.schedule : [];
     const courseCodes = [...new Set(schedule.map(l => l.code || l.course))];
-    const hoursRange = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => START_HOUR + i);
+    let startHour = START_HOUR;
+    let endHour = END_HOUR;
+    const considerSpan = (s, e) => {
+      if (s && String(s).includes(":")) {
+        const sm = toMin(s);
+        startHour = Math.max(0, Math.min(startHour, Math.floor(sm / 60)));
+      }
+      if (e && String(e).includes(":")) {
+        const em = toMin(e);
+        if (em > 0) endHour = Math.max(endHour, Math.min(23, Math.floor((em - 1) / 60)));
+      }
+    };
+    if (mode !== "job") schedule.forEach(item => considerSpan(item?.start, item?.end));
+    if (mode !== "study") (workList || []).forEach(({ shift }) => shift && considerSpan(shift.start, shift.end));
+
+    const hoursRange = Array.from({ length: endHour - startHour + 1 }, (_, i) => startHour + i);
     const totalHeight = hoursRange.length * ROW_HEIGHT;
 
     const timeAxisHtml = hoursRange
@@ -45,9 +60,9 @@
             .map((item, idx) => ({ item, idx }))
             .filter(({ item }) => item.day === day)
             .map(({ item, idx }) => {
-              const fromM = Math.max(START_HOUR * 60, toMin(item.start));
-              const toM = Math.min((END_HOUR + 1) * 60, Math.max(fromM + 30, toMin(item.end)));
-              const top = ((fromM - START_HOUR * 60) / 60) * ROW_HEIGHT;
+              const fromM = Math.max(startHour * 60, toMin(item.start));
+              const toM = Math.min((endHour + 1) * 60, Math.max(fromM + 30, toMin(item.end)));
+              const top = ((fromM - startHour * 60) / 60) * ROW_HEIGHT;
               const height = Math.max(32, ((toM - fromM) / 60) * ROW_HEIGHT - 4);
               const toneIdx = Math.max(0, courseCodes.indexOf(item.code || item.course)) % 6;
               return `
@@ -73,9 +88,9 @@
         : (workList || [])
             .filter(({ shift }) => shift && shift.day === day)
             .map(({ job, shift }) => {
-              const fromM = Math.max(START_HOUR * 60, toMin(shift.start));
-              const toM = Math.min((END_HOUR + 1) * 60, Math.max(fromM + 30, toMin(shift.end)));
-              const top = ((fromM - START_HOUR * 60) / 60) * ROW_HEIGHT;
+              const fromM = Math.max(startHour * 60, toMin(shift.start));
+              const toM = Math.min((endHour + 1) * 60, Math.max(fromM + 30, toMin(shift.end)));
+              const top = ((fromM - startHour * 60) / 60) * ROW_HEIGHT;
               const height = Math.max(34, ((toM - fromM) / 60) * ROW_HEIGHT - 4);
               return `
                 <div class="tt2d-block is-job" style="top:${top + 2}px;height:${height}px">
@@ -181,7 +196,7 @@
         <img class="icon-3d" src="img/icons-3d/tip-bulb.png" alt="">
         <span><strong>เคล็ดลับ:</strong> ลากกล่องวิชาเรียนไปวางยังวันหรือชั่วโมงที่ต้องการเพื่อจัดตารางสอนใหม่ได้ทันที (ระบบบันทึกอัตโนมัติ)</span>
       </div>
-      <div class="tt2d-scroll" data-tt2d-root>
+      <div class="tt2d-scroll" data-tt2d-root data-start-hour="${startHour}" data-end-hour="${endHour}">
         <div class="tt2d-grid">
           <div class="tt2d-time-col">
             <div class="tt2d-day-header"><strong>เวลา</strong><span>วัน</span></div>
@@ -247,16 +262,20 @@
         activeDropCell = null;
       }
       cell.classList.remove("is-drop-over");
-      const idx = draggedIndex !== null ? draggedIndex : Number(event.dataTransfer.getData("text/plain"));
+      const rawIdx = draggedIndex !== null ? String(draggedIndex) : (event.dataTransfer?.getData("text/plain") ?? "");
+      if (rawIdx === "") return;
+      const idx = Number(rawIdx);
       const schedule = getSchedule();
       if (!Number.isInteger(idx) || !schedule[idx]) return;
 
+      const gridStartHour = Number.isFinite(Number(containerEl.dataset.startHour)) ? Number(containerEl.dataset.startHour) : START_HOUR;
+      const gridEndHour = Number.isFinite(Number(containerEl.dataset.endHour)) ? Number(containerEl.dataset.endHour) : END_HOUR;
       const targetDay = cell.dataset.day;
       const targetHour = Number(cell.dataset.hour);
       const item = schedule[idx];
       const duration = Math.max(30, toMin(item.end) - toMin(item.start));
-      const newStartMin = Math.max(START_HOUR * 60, Math.min(21 * 60, targetHour * 60));
-      const newEndMin = Math.min(22 * 60, newStartMin + duration);
+      const newStartMin = Math.max(gridStartHour * 60, Math.min(gridEndHour * 60, targetHour * 60));
+      const newEndMin = Math.min((gridEndHour + 1) * 60, newStartMin + duration);
 
       const next = schedule.map((entry, i) =>
         i === idx
@@ -301,8 +320,8 @@
             <div class="actions"><button type="submit" class="primary">บันทึกเวลาย้าย</button>
               <button type="button" class="secondary" data-tt-move-cancel>ยกเลิก</button></div>
           </form>`;
-        dlg.showModal();
-        dlg.querySelectorAll("[data-tt-move-cancel]").forEach(btn => btn.addEventListener("click", () => { dlg.close(); moveBtn.focus(); }));
+        root.HappiUUtils.openModal(dlg, moveBtn);
+        dlg.querySelectorAll("[data-tt-move-cancel]").forEach(btn => btn.addEventListener("click", () => dlg.close()));
         dlg.querySelector("[data-tt-move-form]")?.addEventListener("submit", e => {
           e.preventDefault();
           const fd = new FormData(e.target);

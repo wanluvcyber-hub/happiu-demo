@@ -10,16 +10,12 @@
     [1, "1 ดาว - ควรปรับปรุง"]
   ];
 
+  const sharedEscapeHtml =
+    (global && global.HappiUUtils && typeof global.HappiUUtils.escapeHtml === "function" && global.HappiUUtils.escapeHtml) ||
+    (typeof require === "function" ? require("../services/utils").escapeHtml : null);
+
   function defaultEscHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (ch) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[ch];
-    });
+    return sharedEscapeHtml ? sharedEscapeHtml(value) : String(value ?? "");
   }
 
   function getEsc(helpers) {

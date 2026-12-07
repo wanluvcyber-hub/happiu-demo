@@ -124,7 +124,7 @@
     const actionLabel = isOut ? "ยืนยันเช็กเอาต์และส่งรับรอง" : "ยืนยันเช็กอินเข้าทำงาน";
     let capturedDataUrl = "";
 
-    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+    const esc = (v) => root.HappiUUtils.escapeHtml(v);
 
     dialogEl.innerHTML = `
       <div class="photo-checkin-modal">
@@ -256,14 +256,17 @@
       try {
         const img = new Image();
         const objectUrl = URL.createObjectURL(file);
-        await new Promise((resolve, reject) => {
-          img.onload = resolve;
-          img.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปภาพนี้ได้"));
-          img.src = objectUrl;
-        });
-        const dataUrl = drawWatermarkedPhoto(img, { mode, jobTitle, location, studentName });
-        URL.revokeObjectURL(objectUrl);
-        showCapturedPreview(dataUrl);
+        try {
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปภาพนี้ได้"));
+            img.src = objectUrl;
+          });
+          const dataUrl = drawWatermarkedPhoto(img, { mode, jobTitle, location, studentName });
+          showCapturedPreview(dataUrl);
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
       } catch (err) {
         errorEl.textContent = err.message || "ประมวลผลรูปภาพไม่สำเร็จ";
       }
@@ -312,7 +315,7 @@
       dialogEl.close();
     });
 
-    dialogEl.showModal();
+    root.HappiUUtils.openModal(dialogEl);
     startCamera();
   }
 
