@@ -114,7 +114,8 @@ const header = (title, desc="") => {
 };
 const panel = body => '<section class="panel">' + body + '</section>';
 const actions = body => '<div class="actions">' + body + '</div>';
-const empty = (title, detail, next="") => '<div class="empty"><h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
+const mascot = (pose, size, opts) => window.HappiUMascot ? HappiUMascot.html(pose, Object.assign({ size }, opts)) : "";
+const empty = (title, detail, next="", pose="confused") => '<div class="empty">' + mascot(pose, 112) + '<h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
 const callout = (message, kind="") => '<p class="callout ' + kind + '">' + html(message) + '</p>';
 const dataList = rows => '<dl>' + rows.map(([k,v]) => '<dt>' + html(k) + '</dt><dd>' + html(v) + '</dd>').join("") + '</dl>';
 const field = (label,name,value="",type="text",extra="") => '<label class="field">' + html(label) + '<input type="' + type + '" name="' + name + '" value="' + html(value) + '" ' + extra + '></label>';
@@ -219,9 +220,19 @@ function updateSkillPicker(picker, removal, choice) {
 
 const headingRow = (title, status="") => '<div class="labelrow"><h3>' + html(title) + '</h3>' + status + '</div>';
 
-function announce(message) {
+// Pick a mascot pose for a status message: problems -> stop, done -> celebrate.
+function announcePose(message) {
+  const m = String(message || "");
+  if (/ไม่สำเร็จ|ไม่ได้|ไม่พบ|ผิดพลาด|ล้มเหลว|ชนตาราง|ชนเวลา|กรุณา|ต้อง/.test(m)) return "stop";
+  if (/แล้ว|สำเร็จ|เรียบร้อย/.test(m)) return "celebrate";
+  return "";
+}
+function announce(message, pose = announcePose(message)) {
   const notice = document.querySelector("#announcement");
   notice.textContent = message;
+  if (message && pose && window.HappiUMascot) {
+    notice.insertAdjacentHTML("afterbegin", HappiUMascot.html(pose, { size: 40, still: true }));
+  }
   clearTimeout(announcing);
   announcing = setTimeout(() => { notice.textContent = ""; }, 4200);
 }
@@ -551,11 +562,9 @@ function attachLandingCarousel(track) {
   };
 }
 
-const happiuSearchArt = "/img/extracted/js-52cbfd1d2170.webp";
 
 function emptyJobSearch(title,detail,next) {
-  return '<div class="empty empty-search"><img src="' + happiuSearchArt +
-    '" width="94" height="94" alt=""><h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
+  return '<div class="empty empty-search">' + mascot("search", 112) + '<h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
 }
 
 const landingPinArt = {"print":"/img/extracted/js-d6844dd11239.webp","sport":"/img/extracted/js-a4cc9e9764c2.webp","remote":"/img/extracted/js-d19b6d7be828.webp"};
@@ -1922,6 +1931,9 @@ function observeAnimatedMascots() {
   }, { rootMargin: "40px" });
   targets.forEach(el => mascotObserver.observe(el));
 }
+function observePoseMascots() {
+  if (window.HappiUMascot) HappiUMascot.observe(main);
+}
 function filterChatRooms(pane, rawTerm) {
   if (!pane) return;
   const term = String(rawTerm || "").trim().toLowerCase();
@@ -1945,6 +1957,7 @@ function render(focus) {
   document.title = pageHeading ? `${pageHeading} | HappiU` : "HappiU | งานพาร์ตไทม์สำหรับนิสิต มน.";
   stopLandingCarousel = attachLandingCarousel(main.querySelector("#landing-jobs-track"));
   observeAnimatedMascots();
+  observePoseMascots();
   if (page === "schedule" && state.signedIn && role === "student") {
     const ttRoot = main.querySelector("[data-tt2d-root]");
     if (ttRoot && window.HappiUTimetable2D) {

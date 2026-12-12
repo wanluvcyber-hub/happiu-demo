@@ -1,0 +1,109 @@
+/* HappiU elephant mascot — pose system (js/features/mascot.js).
+   Motion: transform/opacity only, project tokens (--ease-out, --dur-*), which
+   00-tokens.css already zeroes under prefers-reduced-motion. */
+
+.mascot {
+  --mascot-size: 120px;
+  position: relative;
+  display: inline-block;
+  inline-size: var(--mascot-size);
+  block-size: var(--mascot-size);
+  flex: none;
+  vertical-align: middle;
+  pointer-events: none;
+  user-select: none;
+  animation: mascot-in 420ms var(--ease-out) both;
+}
+.mascot-layer {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+/* the loop sits on top of the still; it fades in only once frames are playing,
+   so there is never an empty box or a black video flash */
+.mascot-loop { opacity: 0; }
+.mascot.is-playing .mascot-loop { opacity: 1; }
+.mascot.is-playing .mascot-poster { opacity: 0; transition-delay: var(--dur-base); }
+.mascot-poster.is-entering { opacity: 0; }
+
+@keyframes mascot-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+
+/* ---- pose accents ------------------------------------------------------ */
+.mascot-fx { position: absolute; pointer-events: none; }
+
+.mascot-badge {
+  inset-block-start: 4%;
+  inset-inline-end: 6%;
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--mascot-size) * 0.22);
+  block-size: calc(var(--mascot-size) * 0.22);
+  min-inline-size: 18px;
+  min-block-size: 18px;
+  border-radius: 50%;
+  font: 800 calc(var(--mascot-size) * 0.14)/1 var(--font-sans, system-ui), system-ui;
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.16);
+  animation: mascot-badge-in 360ms var(--ease-out) 260ms both;
+}
+.mascot-badge--confused { background: var(--brand, #f08a3c); }
+.mascot-badge--stop { background: var(--bad, #d64545); animation-name: mascot-badge-in, mascot-nudge; animation-duration: 360ms, 600ms; animation-delay: 260ms, 700ms; }
+
+@keyframes mascot-badge-in { from { opacity: 0; transform: translateY(4px) scale(0.85); } }
+@keyframes mascot-nudge {
+  20%, 60% { transform: rotate(-10deg); }
+  40%, 80% { transform: rotate(10deg); }
+}
+
+/* celebrate: three sparkles that twinkle in a stagger */
+.mascot-sparkles { inset: 0; }
+.mascot-sparkles i {
+  position: absolute;
+  inline-size: calc(var(--mascot-size) * 0.11);
+  aspect-ratio: 1;
+  background: var(--sparkle, #f5b53d);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: mascot-twinkle 1.5s var(--ease-out) infinite both;
+}
+.mascot-sparkles i:nth-child(1) { inset-block-start: 6%;  inset-inline-start: 8%; }
+.mascot-sparkles i:nth-child(2) { inset-block-start: 0;   inset-inline-end: 10%; animation-delay: 0.5s; background: var(--sage-300, #a9c9b2); }
+.mascot-sparkles i:nth-child(3) { inset-block-start: 38%; inset-inline-end: 0;   animation-delay: 1s; }
+@keyframes mascot-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.6) rotate(0deg); }
+  30% { opacity: 1; transform: scale(1) rotate(20deg); }
+  60% { opacity: 0; transform: scale(0.8) rotate(40deg); }
+}
+
+/* think: thought dots */
+.mascot-dots { inset-block-start: 6%; inset-inline-end: 2%; display: flex; gap: 3px; }
+.mascot-dots i {
+  inline-size: calc(var(--mascot-size) * 0.05);
+  min-inline-size: 4px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--muted, #8a7d70);
+  animation: mascot-dot 1.2s ease-in-out infinite both;
+}
+.mascot-dots i:nth-child(2) { animation-delay: 0.15s; }
+.mascot-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes mascot-dot { 0%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot { animation: mascot-fade 200ms linear both; }
+  .mascot-sparkles i, .mascot-dots i { animation: none; opacity: 1; }
+  .mascot-badge, .mascot-badge--stop { animation: none; }
+}
+@keyframes mascot-fade { from { opacity: 0; } }
+
+/* ---- placements -------------------------------------------------------- */
+.empty .mascot { display: block; margin: 0 auto 6px; }
+.empty:has(> .mascot) { text-align: center; }
+
+.notice-pop:has(.mascot) { display: flex; align-items: center; gap: 8px; padding-inline-start: 8px; }
+.notice-pop .mascot { animation-duration: 260ms; }
+.notice-pop .mascot-fx { display: none; }

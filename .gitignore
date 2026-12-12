@@ -31,3 +31,6 @@ uploads/*
 assets/
 references/
 archive/
+
+# Blender mascot render output
+tools/mascot3d/out/
