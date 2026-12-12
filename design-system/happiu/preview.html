@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HappiU Design System v3</title>
+<link rel="stylesheet" href="../../css/00-tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-base); line-height: var(--lh-base); }
+  .wrap { width: min(1080px, calc(100% - 32px)); margin-inline: auto; padding-block: var(--space-10) var(--space-16); }
+  h1 { font-size: var(--text-3xl); line-height: var(--lh-3xl); font-weight: var(--fw-bold); margin: 0 0 var(--space-2); }
+  h2 { font-size: var(--text-2xl); line-height: var(--lh-2xl); font-weight: var(--fw-semibold); margin: var(--space-12) 0 var(--space-4); }
+  h3 { font-size: var(--text-xl); line-height: var(--lh-xl); font-weight: var(--fw-semibold); margin: 0; }
+  p { margin: 0; }
+  .lead { font-size: var(--text-lg); line-height: var(--lh-lg); color: var(--color-text-muted); }
+  .muted { color: var(--color-text-muted); }
+  .sm { font-size: var(--text-sm); line-height: var(--lh-sm); }
+  a { color: var(--color-link); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+  ::selection { background: var(--color-selection); }
+
+  .scale { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--space-2); margin-bottom: var(--space-4); }
+  .sw { border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--color-border); background: var(--color-surface); }
+  .sw i { display: block; height: 56px; }
+  .sw b { display: block; padding: 6px 8px 0; font-size: var(--text-xs); font-weight: var(--fw-semibold); }
+  .sw code { display: block; padding: 0 8px 6px; font-size: 11px; color: var(--color-text-muted); font-family: var(--font-mono); }
+  .label { font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--color-text-muted); margin: var(--space-6) 0 var(--space-2); }
+
+  .type-row { display: grid; grid-template-columns: 120px 1fr; gap: var(--space-4); align-items: baseline; padding-block: var(--space-3); border-bottom: 1px solid var(--color-border); }
+  .type-row code { font-size: var(--text-xs); color: var(--color-text-subtle); font-family: var(--font-mono); }
+
+  .demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-6); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); padding: var(--space-5); display: grid; gap: var(--space-3); transition: box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out); }
+  .card:hover { box-shadow: var(--shadow-md); border-color: var(--color-border-strong); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  .between { justify-content: space-between; }
+  .pay { font-size: var(--text-xl); font-weight: var(--fw-bold); color: var(--color-text); }
+  .pay small { font-size: var(--text-sm); font-weight: var(--fw-regular); color: var(--color-text-muted); }
+
+  .tag { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: var(--fw-medium); line-height: 1.4; }
+  .tag-brand { background: var(--color-primary-soft); color: var(--color-primary-soft-ink); }
+  .tag-accent { background: var(--color-accent-soft); color: var(--color-accent-soft-ink); }
+  .tag-neutral { background: var(--color-surface-sunken); color: var(--color-text-muted); border: 1px solid var(--color-border); }
+  .tag-success { background: var(--color-success-bg); color: var(--color-success); }
+  .tag-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+  .tag-danger { background: var(--color-danger-bg); color: var(--color-danger); }
+  .tag-info { background: var(--color-info-bg); color: var(--color-info); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-md); font: inherit; font-weight: var(--fw-semibold); font-size: var(--text-base); cursor: pointer; border: 1px solid transparent; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-on-brand); }
+  .btn-primary:hover { background: var(--color-primary-hover); }
+  .btn-primary:active { background: var(--color-primary-pressed); }
+  .btn-secondary { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border-strong); }
+  .btn-secondary:hover { background: var(--color-surface-hover); }
+  .btn-accent { background: var(--color-accent-soft); color: var(--color-accent); }
+  .btn-accent:hover { background: var(--sage-200); }
+  .btn-ghost { background: transparent; color: var(--color-link); }
+  .btn-ghost:hover { background: var(--color-primary-soft); }
+  .btn[disabled] { background: var(--color-surface-sunken); color: var(--color-text-subtle); border-color: var(--color-border); cursor: not-allowed; }
+
+  .field { display: grid; gap: var(--space-1); }
+  .field label { font-size: var(--text-sm); font-weight: var(--fw-medium); }
+  .field input { min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-border-input); border-radius: var(--radius-sm); font: inherit; background: var(--color-surface); color: var(--color-text); }
+  .field input::placeholder { color: var(--color-text-subtle); }
+  .field input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-focus); }
+  .field .hint { font-size: var(--text-sm); color: var(--color-text-subtle); }
+
+  .hero { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-10) var(--space-8); display: grid; gap: var(--space-4); }
+  .hero h1 { font-size: var(--text-4xl); line-height: var(--lh-4xl); }
+  .hero h1 em { font-style: normal; color: var(--color-brand); }
+
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
+  .role { border-radius: var(--radius-lg); padding: var(--space-4); background: var(--role-tint); color: var(--role-ink); font-weight: var(--fw-semibold); }
+
+  .ratio { display: flex; height: 40px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-border); }
+  .ratio span { display: grid; place-items: center; font-size: var(--text-xs); font-weight: var(--fw-semibold); }
+
+  @media (max-width: 560px) {
+    .type-row { grid-template-columns: 1fr; gap: 0; }
+    .hero { padding: var(--space-6) var(--space-5); }
+    .hero h1 { font-size: var(--text-3xl); line-height: var(--lh-3xl); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="sm muted">HappiU · Design System v3</p>
+    <h1>สี ฟอนต์ และองค์ประกอบพื้นฐาน</h1>
+    <p class="lead">แสด-เทา ตามสีประจำมหาวิทยาลัยนเรศวร เติมด้วยเขียวเสจ ใช้ IBM Plex Sans Thai คู่กับ Inter</p>
+  </header>
+
+  <h2>ตัวอย่างการใช้งาน</h2>
+  <section class="hero" aria-label="ตัวอย่าง hero">
+    <span class="tag tag-brand" style="justify-self:start">มหาวิทยาลัยนเรศวร</span>
+    <h1>งานพาร์ตไทม์<br><em>ที่เข้ากับเวลาเรียน</em></h1>
+    <p class="lead">ค้นหางานใน มน. รอบมหาวิทยาลัย และงานออนไลน์ เลือกกะที่ว่างตรงกับตารางเรียนของคุณ</p>
+    <div class="row">
+      <button class="btn btn-primary" type="button">ดูงานที่เปิดรับ</button>
+      <button class="btn btn-secondary" type="button">สำหรับนายจ้าง</button>
+    </div>
+  </section>
+
+  <div class="demo" style="margin-top: var(--space-6)">
+    <article class="card">
+      <div class="row between">
+        <span class="tag tag-brand">ในมหาวิทยาลัย</span>
+        <span class="tag tag-success">เปิดรับ</span>
+      </div>
+      <h3>ผู้ช่วยร้านกาแฟ คณะสถาปัตย์</h3>
+      <p class="sm muted">ร้าน Brew Lab · อาคารสถาปัตยกรรม ชั้น 1</p>
+      <div class="row">
+        <span class="tag tag-neutral">จ. พ. ศ.</span>
+        <span class="tag tag-neutral">13:00–17:00</span>
+        <span class="tag tag-accent">ไม่ต้องมีประสบการณ์</span>
+      </div>
+      <div class="row between">
+        <p class="pay">฿55 <small>/ ชั่วโมง</small></p>
+        <button class="btn btn-primary" type="button">สมัคร</button>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="row between">
+        <span class="tag tag-accent">งานออนไลน์</span>
+        <span class="tag tag-warning">ใกล้ปิดรับ</span>
+      </div>
+      <h3>ผู้ช่วยตัดต่อวิดีโอ (Remote)</h3>
+      <p class="sm muted">Studio Nan · ทำงานจากที่ไหนก็ได้</p>
+      <div class="row">
+        <span class="tag tag-neutral">ยืดหยุ่น</span>
+        <span class="tag tag-info">Premiere Pro</span>
+      </div>
+      <div class="row between">
+        <p class="pay">฿350 <small>/ ชิ้นงาน</small></p>
+        <button class="btn btn-secondary" type="button">บันทึก</button>
+      </div>
+    </article>
+
+    <form class="card" onsubmit="return false" aria-label="ตัวอย่างฟอร์ม">
+      <h3>ฟอร์ม</h3>
+      <div class="field">
+        <label for="f-name">ชื่อ-นามสกุล</label>
+        <input id="f-name" placeholder="เช่น สมชาย ใจดี">
+        <span class="hint">ใช้ชื่อตามบัตรนักศึกษา</span>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" type="button">บันทึก</button>
+        <button class="btn btn-ghost" type="button">ยกเลิก</button>
+        <button class="btn" type="button" disabled>ปิดใช้งาน</button>
+      </div>
+      <p class="sm">สถานะ: <span class="tag tag-danger">ถูกปฏิเสธ</span> · <a href="#">ดูรายละเอียด</a></p>
+    </form>
+  </div>
+
+  <h2>สัดส่วน 60 · 30 · 10</h2>
+  <div class="ratio" role="img" aria-label="พื้น 60 เปอร์เซ็นต์ เทา 30 เปอร์เซ็นต์ ส้ม 10 เปอร์เซ็นต์">
+    <span style="flex:60;background:var(--color-bg)">พื้นครีม-ขาว 60%</span>
+    <span style="flex:30;background:var(--gray-200);color:var(--gray-800)">เทาอุ่น 30%</span>
+    <span style="flex:10;background:var(--color-primary);color:#fff">ส้ม 10%</span>
+  </div>
+
+  <h2>พาเลตสี</h2>
+  <p class="label">แสด · Orange (สีหลัก)</p>
+  <div class="scale" data-scale="orange" data-steps="50 100 200 300 400 500 600 700 800 900"></div>
+  <p class="label">เทาอุ่น · Warm gray (โครงสร้าง)</p>
+  <div class="scale" data-scale="gray" data-steps="0 25 50 100 200 300 400 500 600 700 800 900"></div>
+  <p class="label">เขียวเสจ · Sage (สีเติมแต่ง)</p>
+  <div class="scale" data-scale="sage" data-steps="50 100 200 300 500 700 800"></div>
+
+  <p class="label">สถานะ</p>
+  <div class="row">
+    <span class="tag tag-success">สำเร็จ</span>
+    <span class="tag tag-warning">รอดำเนินการ</span>
+    <span class="tag tag-danger">ผิดพลาด</span>
+    <span class="tag tag-info">ข้อมูล</span>
+  </div>
+
+  <p class="label">สีตามบทบาท</p>
+  <div class="roles">
+    <div class="role">นักศึกษา · ส้ม</div>
+    <div class="role" style="--role-tint:var(--sage-100);--role-ink:var(--sage-700)">นายจ้าง · เสจ</div>
+    <div class="role" style="--role-tint:var(--gray-100);--role-ink:var(--gray-700)">แอดมิน · เทา</div>
+  </div>
+
+  <h2>ตัวอักษร</h2>
+  <div>
+    <div class="type-row"><code>4xl · 40 / 700</code><p style="font-size:var(--text-4xl);line-height:var(--lh-4xl);font-weight:700">หางานง่าย Happy U</p></div>
+    <div class="type-row"><code>3xl · 30 / 700</code><p style="font-size:var(--text-3xl);line-height:var(--lh-3xl);font-weight:700">งานที่เปิดรับทั้งหมด</p></div>
+    <div class="type-row"><code>2xl · 24 / 600</code><p style="font-size:var(--text-2xl);line-height:var(--lh-2xl);font-weight:600">งานน่าสนใจสัปดาห์นี้</p></div>
+    <div class="type-row"><code>xl · 20 / 600</code><p style="font-size:var(--text-xl);line-height:var(--lh-xl);font-weight:600">ผู้ช่วยร้านกาแฟ คณะสถาปัตย์</p></div>
+    <div class="type-row"><code>lg · 18 / 400</code><p style="font-size:var(--text-lg);line-height:var(--lh-lg)">ค้นหางานใน มน. รอบมหาวิทยาลัย และงานออนไลน์</p></div>
+    <div class="type-row"><code>base · 16 / 400</code><p>นักศึกษาสามารถเลือกกะงานที่ไม่ชนกับตารางเรียน ระบบจะแจ้งเตือนก่อนเริ่มงาน 1 ชั่วโมง และบันทึกชั่วโมงทำงานให้อัตโนมัติ</p></div>
+    <div class="type-row"><code>sm · 14 / 500</code><p class="sm" style="font-weight:500">อัปเดตล่าสุด 12 ธ.ค. 2569 · 08:30 น.</p></div>
+    <div class="type-row"><code>xs · 12 / 600</code><p style="font-size:var(--text-xs);font-weight:600">ใหม่</p></div>
+  </div>
+</div>
+<script>
+  const css = getComputedStyle(document.documentElement);
+  document.querySelectorAll('.scale').forEach(el => {
+    const name = el.dataset.scale;
+    el.innerHTML = el.dataset.steps.split(' ').map(s => {
+      const v = css.getPropertyValue(`--${name}-${s}`).trim();
+      return `<div class="sw"><i style="background:var(--${name}-${s})"></i><b>${name}-${s}</b><code>${v}</code></div>`;
+    }).join('');
+  });
+</script>
+</body>
+</html>

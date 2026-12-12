@@ -23,9 +23,9 @@
   justify-content: flex-end;
   background:
     radial-gradient(420px 200px at 10% 10%, rgba(255, 132, 46, 0.34), transparent 65%),
-    radial-gradient(360px 200px at 54% 95%, rgba(196, 138, 255, 0.28), transparent 65%),
-    radial-gradient(380px 200px at 94% 15%, rgba(56, 211, 179, 0.28), transparent 65%),
-    linear-gradient(135deg, #ffefd9 0%, #f5ecff 52%, #e4faf2 100%);
+    radial-gradient(360px 200px at 54% 95%, color-mix(in srgb, var(--color-info) 28%, transparent), transparent 65%),
+    radial-gradient(380px 200px at 94% 15%, color-mix(in srgb, var(--sage-300) 28%, transparent), transparent 65%),
+    linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-info-bg) 52%, var(--color-success-bg) 100%);
 }
 .nu-id-campus {
   display: inline-flex;
@@ -34,7 +34,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.94);
-  color: #52525b;
+  color: var(--color-text-muted);
   font-size: .76rem;
   font-weight: 700;
 }
@@ -53,7 +53,7 @@
   height: 94px;
   margin-top: -42px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--color-surface);
   padding: 4px;
   box-shadow: 0 10px 24px rgba(24, 24, 27, 0.12);
 }
@@ -69,10 +69,10 @@
 .nu-id-avatar span.student-avatar {
   display: grid !important;
   place-items: center !important;
-  background: linear-gradient(135deg, #ff8c3b 0%, #ea580c 58%, #c084fc 140%) !important;
-  color: #ffffff !important;
+  background: linear-gradient(135deg, var(--orange-400) 0%, var(--color-primary) 58%, var(--color-info-bg) 140%) !important;
+  color: var(--color-text-on-brand) !important;
   font-size: 1.55rem !important;
-  font-weight: 800 !important;
+  font-weight:700 !important;
   letter-spacing: -.01em;
   text-shadow: 0 2px 6px rgba(154, 52, 18, 0.25);
 }
@@ -82,11 +82,11 @@ body[data-role="student"] .mast .account span.student-avatar {
   width: 32px !important;
   height: 32px !important;
   border-radius: 50% !important;
-  background: linear-gradient(135deg, #ff8c3b 0%, #ea580c 100%) !important;
-  color: #ffffff !important;
+  background: linear-gradient(135deg, var(--orange-400) 0%, var(--color-primary) 100%) !important;
+  color: var(--color-text-on-brand) !important;
   font-size: .74rem !important;
   font-weight: 700 !important;
-  box-shadow: 0 0 0 2px #ffffff, 0 1px 3px rgba(24, 24, 27, 0.12);
+  box-shadow: 0 0 0 2px var(--gray-0), 0 1px 3px rgba(24, 24, 27, 0.12);
   flex: none;
 }
 .nu-id-meta {
@@ -103,8 +103,8 @@ body[data-role="student"] .mast .account span.student-avatar {
 .nu-id-title-row h2 {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: 800;
-  color: #18181b;
+  font-weight:700;
+  color: var(--color-text);
   line-height: 1.2;
 }
 .nu-id-code {
@@ -112,9 +112,9 @@ body[data-role="student"] .mast .account span.student-avatar {
   align-items: center;
   padding: 3px 10px;
   border-radius: 999px;
-  background: #fff3e6;
-  border: 1px solid #f7caa1;
-  color: #b43c08;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-link);
   font-size: .78rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -122,7 +122,7 @@ body[data-role="student"] .mast .account span.student-avatar {
 .nu-id-sub {
   margin: 5px 0 0;
   font-size: .9rem;
-  color: #52525b;
+  color: var(--color-text-muted);
 }
 .profile-skill-row {
   display: flex;
@@ -133,9 +133,9 @@ body[data-role="student"] .mast .account span.student-avatar {
 .profile-skill-pill {
   padding: 4px 10px;
   border-radius: 999px;
-  background: #f5f3ef;
-  border: 1px solid #e7e4dc;
-  color: #3f3f46;
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+  color: var(--gray-700);
   font-size: .78rem;
   font-weight: 600;
 }
@@ -157,14 +157,14 @@ body[data-role="student"] .mast .account span.student-avatar {
   margin: 0;
   font-size: 1.08rem;
   font-weight: 700;
-  color: #18181b;
+  color: var(--color-text);
 }
 .profile-faculty-tag {
   padding: 4px 11px;
   border-radius: 999px;
-  background: #f3efff;
-  border: 1px solid #ddd2fc;
-  color: #5b21b6;
+  background: var(--color-info-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-info);
   font-size: .78rem;
   font-weight: 600;
 }
@@ -179,19 +179,19 @@ body[data-role="student"] .mast .account span.student-avatar {
   gap: 3px;
   padding: 11px 14px;
   border-radius: 14px;
-  background: #faf9f6;
-  border: 1px solid #efece6;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
   min-width: 0;
 }
 .profile-info-cell span {
   font-size: .76rem;
   font-weight: 500;
-  color: #71717a;
+  color: var(--color-text-subtle);
 }
 .profile-info-cell strong {
   font-size: .9rem;
   font-weight: 700;
-  color: #18181b;
+  color: var(--color-text);
   overflow-wrap: break-word;
   word-break: normal;
 }
@@ -215,7 +215,7 @@ body[data-role="student"] .mast .account span.student-avatar {
   padding: 18px 20px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #e7e4de;
+  border: 1px solid var(--color-border);
   box-shadow: 0 4px 14px rgba(24, 24, 27, 0.04);
   text-align: left;
   transition: transform .2s ease, box-shadow .2s ease;
@@ -231,22 +231,22 @@ body[data-role="student"] .mast .account span.student-avatar {
   border-radius: 11px;
   margin-bottom: 6px;
 }
-.stats.profile-stats > div:nth-child(1) { border-top: 3px solid #f97316; }
-.stats.profile-stats > div:nth-child(1) .icon { background: #fff1e2; color: #ea580c; }
-.stats.profile-stats > div:nth-child(2) { border-top: 3px solid #6366f1; }
-.stats.profile-stats > div:nth-child(2) .icon { background: #eef2ff; color: #4f46e5; }
-.stats.profile-stats > div:nth-child(3) { border-top: 3px solid #10b981; }
-.stats.profile-stats > div:nth-child(3) .icon { background: #e6f8ef; color: #059669; }
+.stats.profile-stats > div:nth-child(1) { border-top: 3px solid var(--color-focus); }
+.stats.profile-stats > div:nth-child(1) .icon { background: var(--color-primary-soft); color: var(--orange-600); }
+.stats.profile-stats > div:nth-child(2) { border-top: 3px solid var(--color-info); }
+.stats.profile-stats > div:nth-child(2) .icon { background: var(--color-info-bg); color: var(--color-info); }
+.stats.profile-stats > div:nth-child(3) { border-top: 3px solid var(--sage-500); }
+.stats.profile-stats > div:nth-child(3) .icon { background: var(--color-success-bg); color: var(--sage-500); }
 .stats.profile-stats > div strong {
   font-size: 1.55rem;
-  font-weight: 800;
-  color: #18181b;
+  font-weight:700;
+  color: var(--color-text);
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 .stats.profile-stats > div span {
   font-size: .82rem;
-  color: #71717a;
+  color: var(--color-text-subtle);
   font-weight: 500;
 }
 
@@ -257,7 +257,7 @@ details.profile-section.panel {
   transition: border-color .18s ease, box-shadow .18s ease;
 }
 details.profile-section.panel:hover {
-  border-color: #d8d3ca;
+  border-color: var(--color-border-strong);
   box-shadow: 0 8px 20px rgba(24, 24, 27, 0.055);
 }
 details.profile-section > summary .icon {
@@ -265,17 +265,17 @@ details.profile-section > summary .icon {
   height: 38px !important;
   padding: 9px !important;
   border-radius: 12px !important;
-  background: #fff2e6 !important;
-  color: #ea580c !important;
+  background: var(--color-primary-soft) !important;
+  color: var(--orange-600) !important;
   flex: none;
 }
 details.profile-section:nth-of-type(2) > summary .icon {
-  background: #e6f8ef !important;
-  color: #059669 !important;
+  background: var(--color-success-bg) !important;
+  color: var(--sage-500) !important;
 }
 details.profile-section:nth-of-type(3) > summary .icon {
-  background: #f1ebff !important;
-  color: #6d28d9 !important;
+  background: var(--color-info-bg) !important;
+  color: var(--color-info) !important;
 }
 
 @media (max-width: 760px) {
@@ -306,14 +306,14 @@ details.profile-section:nth-of-type(3) > summary .icon {
   background: rgba(255, 255, 255, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow: 0 4px 12px rgba(24, 24, 27, 0.06);
-  color: #c2410c;
+  color: var(--color-link);
 }
 .pagehead-badge .icon { width: 20px; height: 20px; }
-body[data-page="schedule"] .pagehead-badge { color: #2563eb; }
-body[data-page="applications"] .pagehead-badge { color: #7c3aed; }
-body[data-page="work"] .pagehead-badge { color: #059669; }
-body[data-page="profile"] .pagehead-badge { color: #be185d; }
-body[data-page="reports"] .pagehead-badge { color: #d97706; }
+body[data-page="schedule"] .pagehead-badge { color: var(--color-info); }
+body[data-page="applications"] .pagehead-badge { color: var(--color-info); }
+body[data-page="work"] .pagehead-badge { color: var(--sage-500); }
+body[data-page="profile"] .pagehead-badge { color: var(--orange-800); }
+body[data-page="reports"] .pagehead-badge { color: var(--orange-500); }
 
 body[data-role="student"] .pagehead.home-hero-rich {
   display: grid !important;
@@ -342,7 +342,7 @@ body[data-role="student"] .pagehead.home-hero-rich {
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 2px 10px rgba(24, 24, 27, 0.05);
-  color: #3f3f46;
+  color: var(--gray-700);
   font-size: .79rem;
   font-weight: 700;
 }
@@ -357,7 +357,7 @@ body[data-role="student"] .pagehead.home-hero-rich p {
   max-width: 48ch;
   font-size: .94rem;
   line-height: 1.6;
-  color: #3f444a;
+  color: var(--color-text-muted);
 }
 .home-hero-pills {
   display: flex;
@@ -374,7 +374,7 @@ body[data-role="student"] .pagehead.home-hero-rich p {
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow: 0 2px 8px rgba(24, 24, 27, 0.04);
-  color: #3f3f46;
+  color: var(--gray-700);
   font-size: .81rem;
   font-weight: 600;
 }
@@ -388,14 +388,14 @@ body[data-role="student"] .pagehead.home-hero-rich p {
   background: transparent;
   border: 0;
   box-shadow: none;
-  color: #ea580c;
+  color: var(--orange-600);
   flex: none;
 }
-.home-hero-pills > span:nth-child(2) > .icon { color: #0d9488; }
-.home-hero-pills > span:nth-child(3) > .icon { color: #7c3aed; }
+.home-hero-pills > span:nth-child(2) > .icon { color: var(--sage-500); }
+.home-hero-pills > span:nth-child(3) > .icon { color: var(--color-info); }
 .home-hero-pills strong {
-  color: #18181b;
-  font-weight: 800;
+  color: var(--color-text);
+  font-weight:700;
   font-variant-numeric: tabular-nums;
 }
 

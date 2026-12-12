@@ -239,12 +239,12 @@ body.at-chat .chat-thread .chat-log {
 
 .chat-room-status {
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--color-text-subtle);
   white-space: nowrap;
 }
 
 .chat-room-status.is-read {
-  color: #059669;
+  color: var(--sage-500);
   font-weight: 600;
 }
 
@@ -253,12 +253,12 @@ body.at-chat .chat-thread .chat-log {
   align-items: center;
   gap: 8px;
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--color-text-subtle);
   margin-top: 4px;
 }
 
 .chat-msg-status {
-  color: #059669;
+  color: var(--sage-500);
   font-weight: 600;
 }
 
@@ -422,20 +422,20 @@ body.at-login .footer {
   padding: 10px 12px;
   border-radius: 10px;
   font-weight: 600;
-  color: #475569;
+  color: var(--color-text-muted);
   cursor: pointer;
   min-height: 40px;
 }
 
 .auth-mode-tabs button[aria-pressed="true"] {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--color-surface);
+  color: var(--color-text);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .auth-hint-line {
   font-size: 0.82rem;
-  color: #475569;
+  color: var(--color-text-muted);
   background: rgba(249, 115, 22, 0.08);
   border: 1px solid rgba(249, 115, 22, 0.2);
   border-radius: 10px;
@@ -447,7 +447,7 @@ body.at-login .footer {
 .quick-login-box {
   margin-top: 4px;
   padding-top: 14px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-border);
   display: grid;
   gap: 8px;
 }
@@ -456,7 +456,7 @@ body.at-login .footer {
   margin: 0;
   font-size: 0.84rem;
   font-weight: 700;
-  color: #334155;
+  color: var(--gray-700);
 }
 
 .quick-login-grid {
@@ -468,10 +468,10 @@ body.at-login .footer {
   width: 100%;
   min-height: 48px;
   padding: 10px 12px;
-  border: 1px solid #fed7aa;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #fffaf5;
-  color: #0f172a;
+  background: var(--color-bg);
+  color: var(--color-text);
   text-align: left;
   display: grid;
   gap: 3px;
@@ -480,12 +480,12 @@ body.at-login .footer {
 }
 
 .quick-login-card:hover:not(:disabled) {
-  border-color: #ea580c;
-  background: #fff3e6;
+  border-color: var(--color-focus);
+  background: var(--color-primary-soft);
 }
 
 .quick-login-card:focus-visible {
-  outline: 2px solid #c2410c;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -506,8 +506,8 @@ body.at-login .footer {
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #ffedd5;
-  color: #9a3412;
+  background: var(--color-primary-soft);
+  color: var(--color-link);
   font-size: 0.76rem;
   font-weight: 700;
 }
@@ -515,26 +515,26 @@ body.at-login .footer {
 .quick-login-cta {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #9a3412;
+  color: var(--color-link);
 }
 
 .quick-login-name {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .quick-login-creds {
   font-size: 0.8rem;
-  color: #334155;
+  color: var(--gray-700);
   overflow-wrap: anywhere;
 }
 
 .quick-login-creds code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.78rem;
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
   padding: 1px 5px;
   border-radius: 4px;
 }
@@ -556,7 +556,7 @@ body.at-login .footer {
   display: block;
   font-size: 0.88rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--color-text);
   margin-bottom: 8px;
 }
 
@@ -576,17 +576,17 @@ body.at-login .footer {
   font-size: 0.88rem;
   font-weight: 600;
   background: rgba(15, 23, 42, 0.06);
-  color: #475569;
+  color: var(--color-text-muted);
 }
 
 .wizard-step-pill.is-active {
-  background: #ea580c;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-text-on-brand);
 }
 
 .wizard-step-pill.is-done {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 .skills-banner-dismissible {
@@ -601,7 +601,7 @@ body.at-login .footer {
 .skills-banner-dismiss-btn {
   margin-left: auto;
   font-size: 0.85rem;
-  color: #64748b !important;
+  color: var(--color-text-subtle) !important;
 }
 
 /* 5. Clickable Landing Cards & Job Type Badges */
@@ -665,7 +665,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #0f172a;
+  background: var(--color-text);
   border-radius: 16px;
   overflow: hidden;
   display: flex;
@@ -687,7 +687,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   right: 12px;
   bottom: 12px;
   background: rgba(15, 23, 42, 0.82);
-  color: #ffffff;
+  color: var(--color-text-on-brand);
   border-radius: 12px;
   padding: 10px 14px;
   display: flex;
@@ -702,20 +702,20 @@ dialog#dialog:has(.photo-checkin-modal) {
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--color-text-on-brand);
 }
 
-.stamp-pill.is-in { background: #059669; }
-.stamp-pill.is-out { background: #ea580c; }
+.stamp-pill.is-in { background: var(--sage-500); }
+.stamp-pill.is-out { background: var(--color-primary); }
 
 .photo-camera-fallback {
   padding: 24px;
   text-align: center;
-  color: #e2e8f0;
+  color: var(--color-text-on-brand);
 }
 
 .photo-camera-fallback .helper {
-  color: #cbd5e1;
+  color: var(--sage-200);
 }
 
 .photo-controls {
@@ -781,7 +781,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   border: 1px solid rgba(15, 23, 42, 0.1);
   border-radius: 12px;
   overflow: hidden;
-  background: #0f172a;
+  background: var(--color-text);
   padding: 0;
   cursor: pointer;
   text-align: left;
@@ -798,7 +798,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   display: block;
   padding: 6px 10px;
   font-size: 0.78rem;
-  color: #f8fafc;
+  color: var(--color-text-on-brand);
   background: rgba(15, 23, 42, 0.88);
 }
 
@@ -841,9 +841,9 @@ dialog#dialog:has(.photo-checkin-modal) {
   justify-content: center;
   font-size: 0.95rem;
   font-weight: 700;
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  color: #475569;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  color: var(--color-text-muted);
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
   overflow: hidden;
 }
@@ -860,28 +860,28 @@ dialog#dialog:has(.photo-checkin-modal) {
 }
 
 .hstep.is-done .hstep-dot {
-  background: #ecfdf5;
-  border-color: #10b981;
-  color: #047857;
+  background: var(--color-success-bg);
+  border-color: var(--sage-500);
+  color: var(--color-success);
 }
 
 .hstep.is-current .hstep-dot {
-  background: #fff7ed;
-  border-color: #ea580c;
-  color: #c2410c;
+  background: var(--color-bg);
+  border-color: var(--color-focus);
+  color: var(--color-link);
   box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.16);
 }
 
 .hstep.is-closed .hstep-dot {
-  background: #fef2f2;
-  border-color: #dc2626;
-  color: #dc2626;
+  background: var(--color-surface-sunken);
+  border-color: var(--color-primary);
+  color: var(--orange-700);
 }
 
 .hstep-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--gray-700);
   line-height: 1.25;
 }
 
@@ -889,7 +889,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   flex: 1;
   min-width: 18px;
   height: 2px;
-  background: #cbd5e1;
+  background: var(--sage-200);
   margin-bottom: 18px;
 }
 
@@ -901,7 +901,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   cursor: pointer;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #c2410c;
+  color: var(--color-link);
   padding: 4px 2px;
   list-style: none;
   display: inline-flex;
@@ -941,7 +941,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9rem;
-  color: #475569;
+  color: var(--color-text-muted);
   padding: 4px 0;
 }
 
@@ -949,8 +949,8 @@ dialog#dialog:has(.photo-checkin-modal) {
   position: relative;
   border-radius: 20px;
   overflow: hidden;
-  background: linear-gradient(135deg, #c2410c, #7c3aed);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-info));
+  color: var(--color-text-on-brand);
   margin-bottom: 18px;
   min-height: 160px;
   display: flex;
@@ -981,7 +981,7 @@ dialog#dialog:has(.photo-checkin-modal) {
 
 .tutor-banner-overlay h2 {
   margin: 8px 0 4px;
-  color: #ffffff;
+  color: var(--color-text-on-brand);
 }
 
 .tutor-banner-overlay p {
@@ -1014,8 +1014,8 @@ dialog#dialog:has(.photo-checkin-modal) {
 }
 
 .tutor-rating-pill {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--color-warning-bg);
+  color: var(--color-link);
   font-weight: 700;
   padding: 4px 12px;
   border-radius: 999px;
@@ -1043,14 +1043,14 @@ dialog#dialog:has(.photo-checkin-modal) {
 }
 
 .tutor-review-top .stars {
-  color: #d97706;
+  color: var(--orange-500);
   letter-spacing: 1px;
 }
 
 .tutor-add-review > summary {
   cursor: pointer;
   font-weight: 600;
-  color: #c2410c;
+  color: var(--color-link);
   padding: 6px 0;
 }
 
@@ -1064,8 +1064,8 @@ dialog#dialog:has(.photo-checkin-modal) {
 }
 
 .schedule-tabs button[aria-pressed="true"] {
-  background: linear-gradient(135deg, #f97316, #ea580c) !important;
-  color: #ffffff !important;
+  background: linear-gradient(135deg, var(--orange-500), var(--color-primary)) !important;
+  color: var(--color-text-on-brand) !important;
   border-radius: 12px !important;
   box-shadow: 0 4px 12px rgba(234, 88, 12, 0.26) !important;
 }
@@ -1091,12 +1091,12 @@ dialog#dialog:has(.photo-checkin-modal) {
   margin: 0 !important;
   border-radius: 20px !important;
   border: 1px solid rgba(15, 23, 42, 0.09) !important;
-  background: #ffffff !important;
+  background: var(--color-surface) !important;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
 }
 
 .tt2d-ai-panel {
-  background: linear-gradient(180deg, #fffaf5 0%, #ffffff 42%) !important;
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-surface) 42%) !important;
   border-color: rgba(234, 88, 12, 0.2) !important;
 }
 
@@ -1140,7 +1140,7 @@ dialog#dialog:has(.photo-checkin-modal) {
 .tt2d-label {
   font-size: 0.84rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--gray-700);
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -1156,15 +1156,15 @@ dialog#dialog:has(.photo-checkin-modal) {
   padding: 4px 11px !important;
   border-radius: 999px !important;
   border: 1px solid rgba(234, 88, 12, 0.28) !important;
-  background: #fff7ed !important;
-  color: #c2410c !important;
+  background: var(--color-bg) !important;
+  color: var(--color-link) !important;
   font-size: 0.78rem !important;
   font-weight: 600 !important;
   cursor: pointer;
 }
 
 .tt2d-sample-btn:hover {
-  background: #ffedd5 !important;
+  background: var(--color-primary-soft) !important;
 }
 
 .tt2d-tool-form textarea {
@@ -1173,15 +1173,15 @@ dialog#dialog:has(.photo-checkin-modal) {
   padding: 10px 12px !important;
   border-radius: 12px !important;
   border: 1px solid rgba(15, 23, 42, 0.14) !important;
-  background: #f8fafc !important;
+  background: var(--color-bg) !important;
   font-size: 0.88rem;
   line-height: 1.5;
   resize: vertical;
 }
 
 .tt2d-tool-form textarea:focus {
-  background: #ffffff !important;
-  border-color: #f97316 !important;
+  background: var(--color-surface) !important;
+  border-color: var(--color-focus) !important;
   outline: 2px solid rgba(249, 115, 22, 0.2);
 }
 
@@ -1194,15 +1194,15 @@ dialog#dialog:has(.photo-checkin-modal) {
   padding: 0 12px !important;
   border-radius: 12px !important;
   border: 1px solid rgba(15, 23, 42, 0.14) !important;
-  background: #f8fafc !important;
+  background: var(--color-bg) !important;
   font-size: 0.9rem;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .tt2d-tool-form input:focus,
 .tt2d-tool-form select:focus {
-  background: #ffffff !important;
-  border-color: #f97316 !important;
+  background: var(--color-surface) !important;
+  border-color: var(--color-focus) !important;
   outline: 2px solid rgba(249, 115, 22, 0.2);
 }
 
@@ -1229,21 +1229,21 @@ dialog#dialog:has(.photo-checkin-modal) {
   padding: 4px 10px 4px 5px;
   border-radius: 12px;
   border: 1px dashed rgba(15, 23, 42, 0.24);
-  background: #f8fafc;
+  background: var(--color-bg);
   cursor: pointer;
   overflow: hidden;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .tt2d-file-picker:hover {
-  border-color: #f97316;
-  background: #fff7ed;
+  border-color: var(--color-focus);
+  background: var(--color-bg);
 }
 
 .tt2d-file-picker.has-file {
   border-style: solid;
-  border-color: rgba(16, 185, 129, 0.45);
-  background: #ecfdf5;
+  border-color: color-mix(in srgb, var(--sage-500) 45%, transparent);
+  background: var(--color-success-bg);
 }
 
 .tt2d-file-picker input[type="file"] {
@@ -1259,11 +1259,11 @@ dialog#dialog:has(.photo-checkin-modal) {
   flex: none;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid rgba(15, 23, 42, 0.14);
   font-size: 0.8rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--gray-700);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
@@ -1271,14 +1271,14 @@ dialog#dialog:has(.photo-checkin-modal) {
   min-width: 0;
   flex: 1;
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--color-text-subtle);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .tt2d-file-picker.has-file .tt2d-file-name {
-  color: #065f46;
+  color: var(--color-accent);
   font-weight: 600;
 }
 
@@ -1312,9 +1312,9 @@ dialog#dialog:has(.photo-checkin-modal) {
 .tt2d-hint-bar {
   padding: 10px 14px;
   border-radius: 12px;
-  background: rgba(124, 58, 237, 0.08);
-  border: 1px solid rgba(124, 58, 237, 0.18);
-  color: #4c1d95;
+  background: color-mix(in srgb, var(--color-info) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-info) 18%, transparent);
+  color: var(--color-info);
   font-size: 0.88rem;
   margin-bottom: 12px;
 }
@@ -1323,7 +1323,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   overflow-x: auto;
   border-radius: 18px;
   border: 1px solid rgba(15, 23, 42, 0.1);
-  background: #ffffff;
+  background: var(--color-surface);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
@@ -1340,25 +1340,25 @@ dialog#dialog:has(.photo-checkin-modal) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #f8fafc;
+  background: var(--color-bg);
   border-bottom: 1px solid rgba(15, 23, 42, 0.08);
   border-right: 1px solid rgba(15, 23, 42, 0.06);
   font-size: 0.82rem;
 }
 
 .tt2d-day-header strong {
-  color: #0f172a;
+  color: var(--color-text);
   font-size: 0.92rem;
 }
 
 .tt2d-day-header span {
-  color: #64748b;
+  color: var(--color-text-subtle);
   font-size: 0.72rem;
 }
 
 .tt2d-time-body {
   position: relative;
-  background: #f8fafc;
+  background: var(--color-bg);
   border-right: 1px solid rgba(15, 23, 42, 0.08);
 }
 
@@ -1369,7 +1369,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   padding-top: 4px;
   font-size: 0.76rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-subtle);
   border-bottom: 1px dashed rgba(15, 23, 42, 0.08);
   box-sizing: border-box;
 }
@@ -1387,7 +1387,7 @@ dialog#dialog:has(.photo-checkin-modal) {
 
 .tt2d-cell.is-drop-over {
   background: rgba(234, 88, 12, 0.16);
-  outline: 2px dashed #ea580c;
+  outline: 2px dashed var(--color-focus);
   outline-offset: -2px;
 }
 
@@ -1408,16 +1408,16 @@ dialog#dialog:has(.photo-checkin-modal) {
 
 .tt2d-block.is-study {
   cursor: grab;
-  border-left: 4px solid #7c3aed;
-  background: #f5f3ff;
-  color: #3b0764;
+  border-left: 4px solid var(--color-info);
+  background: var(--color-info-bg);
+  color: var(--color-info);
 }
 
-.tt2d-block.is-study.tone-1 { background: #eff6ff; border-left-color: #2563eb; color: #1e3a8a; }
-.tt2d-block.is-study.tone-2 { background: #ecfeff; border-left-color: #0891b2; color: #164e63; }
-.tt2d-block.is-study.tone-3 { background: #fdf2f8; border-left-color: #db2777; color: #831843; }
-.tt2d-block.is-study.tone-4 { background: #fefce8; border-left-color: #ca8a04; color: #713f12; }
-.tt2d-block.is-study.tone-5 { background: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+.tt2d-block.is-study.tone-1 { background: var(--color-info-bg); border-left-color: var(--color-info); color: var(--color-info); }
+.tt2d-block.is-study.tone-2 { background: var(--color-bg); border-left-color: var(--color-info); color: var(--color-info); }
+.tt2d-block.is-study.tone-3 { background: var(--color-surface-sunken); border-left-color: var(--orange-700); color: var(--orange-900); }
+.tt2d-block.is-study.tone-4 { background: var(--color-bg); border-left-color: var(--orange-500); color: var(--color-warning); }
+.tt2d-block.is-study.tone-5 { background: var(--color-bg); border-left-color: var(--sage-500); color: var(--color-accent); }
 
 .tt2d-block.is-study.is-dragging {
   opacity: 0.45;
@@ -1425,9 +1425,9 @@ dialog#dialog:has(.photo-checkin-modal) {
 }
 
 .tt2d-block.is-job {
-  border-left: 4px solid #ea580c;
-  background: #fff7ed;
-  color: #7c2d12;
+  border-left: 4px solid var(--color-focus);
+  background: var(--color-bg);
+  color: var(--orange-900);
   z-index: 3;
 }
 
@@ -1492,13 +1492,13 @@ dialog#dialog:has(.photo-checkin-modal) {
 
 .tt2d-file-picker:has(input:focus-visible),
 .photo-upload-btn:has(input:focus-visible) {
-  outline: 3px solid #c2410c;
+  outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
 
 .tt2d-job-pill {
-  background: #c2410c;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-text-on-brand);
   font-size: 0.64rem;
   font-weight: 700;
   padding: 1px 6px;
@@ -1646,7 +1646,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   margin: 14px 0 20px !important;
   border: 1px solid rgba(234, 88, 12, 0.2) !important;
   border-radius: 18px !important;
-  background: linear-gradient(135deg, #fffaf5 0%, #ffffff 55%, #fff5eb 100%) !important;
+  background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 55%, var(--color-surface-sunken) 100%) !important;
   box-shadow: 0 8px 24px rgba(154, 52, 18, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 
@@ -1661,7 +1661,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: linear-gradient(145deg, #fff1e0, #ffe4c4);
+  background: linear-gradient(145deg, var(--color-primary-soft), var(--color-selection));
   border: 1px solid rgba(234, 88, 12, 0.16);
   display: inline-flex;
   align-items: center;
@@ -1687,7 +1687,7 @@ dialog#dialog:has(.photo-checkin-modal) {
 .jdb-eyebrow {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #9a3412;
+  color: var(--color-link);
   letter-spacing: 0.01em;
 }
 
@@ -1700,8 +1700,8 @@ dialog#dialog:has(.photo-checkin-modal) {
 
 .jdb-amount {
   font-size: clamp(1.25rem, 2.2vw, 1.5rem);
-  font-weight: 800;
-  color: #c2410c;
+  font-weight:700;
+  color: var(--color-link);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
@@ -1709,13 +1709,13 @@ dialog#dialog:has(.photo-checkin-modal) {
 .jdb-unit {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #7c2d12;
+  color: var(--orange-900);
   opacity: 0.82;
 }
 
 .jdb-est {
   font-size: 0.78rem;
-  color: #64748b;
+  color: var(--color-text-subtle);
   font-weight: 500;
 }
 
@@ -1735,7 +1735,7 @@ dialog#dialog:has(.photo-checkin-modal) {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(15, 23, 42, 0.09);
-  color: #334155;
+  color: var(--gray-700);
   font-size: 0.83rem;
   font-weight: 600;
   white-space: nowrap;
@@ -1745,19 +1745,19 @@ dialog#dialog:has(.photo-checkin-modal) {
 .jdb-chip .icon {
   width: 15px;
   height: 15px;
-  color: #ea580c;
+  color: var(--orange-600);
 }
 
 .jdb-chip.is-open {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #065f46;
+  background: var(--color-success-bg);
+  border-color: var(--sage-200);
+  color: var(--color-accent);
 }
 
 .jdb-chip.is-full {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #991b1b;
+  background: var(--color-surface-sunken);
+  border-color: var(--color-border);
+  color: var(--color-danger);
 }
 
 .jdb-dot {
@@ -1809,8 +1809,8 @@ body[data-role] .mast .account.is-login-cta:not([hidden]) {
   min-height: 40px !important;
   border-radius: 999px !important;
   border: 1px solid rgba(194, 65, 12, 0.25) !important;
-  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
-  color: #ffffff !important;
+  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%) !important;
+  color: var(--color-text-on-brand) !important;
   font-weight: 700 !important;
   font-size: 0.88rem !important;
   gap: 7px !important;
@@ -1821,8 +1821,8 @@ body[data-role] .mast .account.is-login-cta:not([hidden]) {
 
 .mast .account.is-login-cta:not([hidden]):hover,
 body[data-role] .mast .account.is-login-cta:not([hidden]):hover {
-  background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%) !important;
-  color: #ffffff !important;
+  background: linear-gradient(135deg, var(--orange-400) 0%, var(--color-primary) 100%) !important;
+  color: var(--color-text-on-brand) !important;
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(234, 88, 12, 0.34) !important;
 }
@@ -1835,7 +1835,7 @@ body[data-role] .mast .account.is-login-cta:not([hidden]):active {
 .mast .account.is-login-cta .icon {
   width: 16px !important;
   height: 16px !important;
-  color: #ffffff !important;
+  color: var(--color-text-on-brand) !important;
   flex: none;
 }
 
@@ -1846,7 +1846,7 @@ body[data-role] .mast .account.is-login-cta:not([hidden]):active {
 /* 14. Tutor Owner Spotlight & Card Highlighting */
 .my-tutors-spotlight {
   border: 1.5px solid rgba(234, 88, 12, 0.28) !important;
-  background: linear-gradient(135deg, #fffaf5 0%, #ffffff 65%, #fff5eb 100%) !important;
+  background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 65%, var(--color-surface-sunken) 100%) !important;
   box-shadow: 0 10px 26px rgba(194, 65, 12, 0.08) !important;
   margin-bottom: 18px !important;
 }
@@ -1905,7 +1905,7 @@ body[data-role] .mast .account.is-login-cta:not([hidden]):active {
 
 .my-tutor-row-top strong {
   font-size: 0.98rem;
-  color: #1e293b;
+  color: var(--color-text);
 }
 
 .my-tutor-row-info .helper {
@@ -1931,8 +1931,8 @@ body[data-role] .mast .account.is-login-cta:not([hidden]):active {
   gap: 5px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f97316, #ea580c);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--orange-500), var(--color-primary));
+  color: var(--color-text-on-brand);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -1942,7 +1942,7 @@ body[data-role] .mast .account.is-login-cta:not([hidden]):active {
 
 .tutor-card.is-own-tutor {
   border: 2px solid rgba(234, 88, 12, 0.5) !important;
-  background: linear-gradient(180deg, #fffaf5 0%, #ffffff 42%) !important;
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-surface) 42%) !important;
   box-shadow: 0 10px 24px rgba(234, 88, 12, 0.11) !important;
   position: relative;
 }
@@ -1958,8 +1958,8 @@ body[data-role] .mast .account.is-login-cta:not([hidden]):active {
   z-index: 3;
   padding: 4px 11px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f97316, #c2410c);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--orange-500), var(--color-primary));
+  color: var(--color-text-on-brand);
   font-size: 0.75rem;
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(154, 52, 18, 0.35);
@@ -2006,7 +2006,7 @@ body[data-role] .mast .account.is-login-cta:not([hidden]):active {
   gap: 6px;
   padding: 4px;
   border-radius: 12px;
-  background: #f1f5f9;
+  background: var(--color-surface-sunken);
   border: 1px solid rgba(15, 23, 42, 0.06);
 }
 
@@ -2016,21 +2016,21 @@ body[data-role] .mast .account.is-login-cta:not([hidden]):active {
   border-radius: 9px !important;
   border: 0 !important;
   background: transparent !important;
-  color: #475569 !important;
+  color: var(--color-text-muted) !important;
   font-size: 0.83rem !important;
   font-weight: 600 !important;
   cursor: pointer;
 }
 
 .tutor-scope-tabs button[aria-pressed="true"] {
-  background: #ffffff !important;
-  color: #c2410c !important;
+  background: var(--color-surface) !important;
+  color: var(--color-link) !important;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
 }
 
 .tutor-hero-stats .is-own-stat {
   background: rgba(234, 88, 12, 0.12);
-  color: #9a3412;
+  color: var(--color-link);
   border-color: rgba(234, 88, 12, 0.25);
 }
 
@@ -2149,7 +2149,7 @@ form[data-form="unified-register"] button[type="submit"] {
   display: block;
   font-size: 0.88rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--gray-700);
   margin-bottom: 5px;
 }
 
@@ -2175,7 +2175,7 @@ form[data-form="unified-register"] button[type="submit"] {
   border: 0;
   border-radius: 8px !important;
   background: transparent;
-  color: #64748b;
+  color: var(--color-text-subtle);
   font-size: 0.95rem;
   cursor: pointer;
   display: inline-flex;
@@ -2185,7 +2185,7 @@ form[data-form="unified-register"] button[type="submit"] {
 
 .nu-combo-toggle:hover {
   background: rgba(15, 23, 42, 0.06);
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .nu-combo-list {
@@ -2197,7 +2197,7 @@ form[data-form="unified-register"] button[type="submit"] {
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid rgba(15, 23, 42, 0.12);
   border-radius: 14px;
   box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
@@ -2217,29 +2217,29 @@ form[data-form="unified-register"] button[type="submit"] {
 
 .nu-combo-option strong {
   font-size: 0.9rem;
-  color: #0f172a;
+  color: var(--color-text);
   font-weight: 600;
 }
 
 .nu-combo-option span {
   font-size: 0.76rem;
-  color: #64748b;
+  color: var(--color-text-subtle);
 }
 
 .nu-combo-option:hover,
 .nu-combo-option.is-active {
-  background: #fff3e6;
+  background: var(--color-primary-soft);
 }
 
 .nu-combo-option:hover strong,
 .nu-combo-option.is-active strong {
-  color: #c2410c;
+  color: var(--color-link);
 }
 
 .nu-combo-empty {
   padding: 10px 12px;
   font-size: 0.84rem;
-  color: #64748b;
+  color: var(--color-text-subtle);
 }
 
 /* 13. Payment Slip Upload Modal & Slip Thumbnail Viewer (R2) */
@@ -2257,12 +2257,12 @@ dialog#dialog:has(.pay-slip-modal) {
 
 .pay-slip-modal h2 {
   margin: 0;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .pay-slip-modal > .helper {
   margin: 0;
-  color: #475569;
+  color: var(--color-text-muted);
 }
 
 .pay-slip-summary {
@@ -2271,8 +2271,8 @@ dialog#dialog:has(.pay-slip-modal) {
   gap: 10px 14px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
 }
 
 .pay-slip-summary > div {
@@ -2284,17 +2284,17 @@ dialog#dialog:has(.pay-slip-modal) {
 
 .pay-slip-summary span {
   font-size: 0.78rem;
-  color: #475569;
+  color: var(--color-text-muted);
 }
 
 .pay-slip-summary strong {
   font-size: 0.94rem;
-  color: #0f172a;
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
 .pay-slip-amount {
-  color: #c2410c !important;
+  color: var(--color-link) !important;
   font-size: 1.04rem !important;
 }
 
@@ -2304,8 +2304,8 @@ dialog#dialog:has(.pay-slip-modal) {
   gap: 10px;
   padding: 14px;
   border-radius: 14px;
-  border: 1.5px dashed #cbd5e1;
-  background: #ffffff;
+  border: 1.5px dashed var(--color-border);
+  background: var(--color-surface);
 }
 
 .pay-slip-file-label {
@@ -2318,28 +2318,28 @@ dialog#dialog:has(.pay-slip-modal) {
 
 .pay-slip-file-title {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .pay-slip-file-label input[type="file"] {
   min-height: 44px;
   padding: 8px;
   border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  color: #0f172a;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
   font-size: 0.9rem;
 }
 
 .pay-slip-file-label input[type="file"]:focus-visible {
-  outline: 3px solid #ea580c;
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 .pay-slip-file-meta {
   margin: 0;
   font-weight: 600;
-  color: #065f46 !important;
+  color: var(--color-accent) !important;
 }
 
 .pay-slip-preview-wrap {
@@ -2347,8 +2347,8 @@ dialog#dialog:has(.pay-slip-modal) {
   justify-content: center;
   padding: 10px;
   border-radius: 12px;
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
 }
 
 .slip-upload-preview {
@@ -2368,13 +2368,13 @@ dialog#dialog:has(.pay-slip-modal) {
 }
 
 .work-slip-thumb {
-  border-color: rgba(4, 120, 87, 0.35);
-  background: #064e3b;
+  border-color: color-mix(in srgb, var(--sage-700) 35%, transparent);
+  background: var(--sage-800);
 }
 
 .work-slip-thumb span {
-  background: #065f46;
-  color: #ffffff;
+  background: var(--color-accent);
+  color: var(--color-text-on-brand);
   font-weight: 600;
 }
 
