@@ -80,6 +80,13 @@
     register: (payload) =>
       request("/api/auth/register", { method: "POST", body: payload }),
     me: () => request("/api/auth/me"),
+    verifyEmail: (email, code) =>
+      request("/api/auth/verify-email", { method: "POST", body: { email, code } }),
+    resendCode: (email) =>
+      request("/api/auth/resend-code", { method: "POST", body: { email } }),
+    deleteAccount: (password) =>
+      request("/api/auth/account", { method: "DELETE", body: { password } }),
+    authConfig: () => request("/api/auth/config"),
 
     // Student profile & schedule
     updateStudentProfile: (payload) =>

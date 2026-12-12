@@ -6,6 +6,7 @@ const rateLimit = require("express-rate-limit");
 const path = require("path");
 const { ROOT_DIR, UPLOADS_DIR, initDb, getDb } = require("./db");
 const { seedDatabase } = require("./seed");
+const { startRetentionJob } = require("./services/retention");
 const { requireAuth } = require("./middleware/auth");
 
 const authRoutes = require("./routes/auth");
@@ -84,8 +85,9 @@ function authorizeUploadAccess(folder) {
 function createApp({ dbPath } = {}) {
   const db = initDb(dbPath);
   if (process.env.AUTO_SEED !== "false") {
-    seedDatabase(db);
+    seedDatabase(db); // seeded demo accounts are inserted pre-verified
   }
+  startRetentionJob(db);
 
   const app = express();
   app.disable("x-powered-by");
@@ -126,6 +128,8 @@ function createApp({ dbPath } = {}) {
     });
     app.use("/api/auth/login", authLimiter);
     app.use("/api/auth/register", authLimiter);
+    app.use("/api/auth/verify-email", authLimiter);
+    app.use("/api/auth/resend-code", authLimiter);
   }
   if (!isTest) {
     const aiLimiter = rateLimit({

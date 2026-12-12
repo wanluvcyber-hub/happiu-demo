@@ -32,7 +32,18 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL CHECK(role IN ('student', 'employer', 'admin')),
   display_name TEXT NOT NULL,
   entity_id TEXT,                            -- อ้างอิง students.id หรือ employers.id
+  email_verified_at TEXT,                    -- NULL = ยังไม่ยืนยันอีเมล (เข้าสู่ระบบไม่ได้)
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- รหัสยืนยันอีเมลแบบใช้ครั้งเดียว (เก็บเฉพาะ hash, หมดอายุ 10 นาที)
+CREATE TABLE IF NOT EXISTS email_otps (
+  email TEXT PRIMARY KEY,
+  code_hash TEXT NOT NULL,
+  salt TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  last_sent_at TEXT NOT NULL
 );
 
 -- ----------------------------------------------------------------------------

@@ -2,7 +2,10 @@
 let state = readState();
 let role = state.signedIn && Object.hasOwn(names,state.demoRole) ? state.demoRole : "student";
 let loginRole = role;
-let loginMode = "login"; // "login" | "register"
+let loginMode = "login"; // "login" | "register" | "verify"
+let registerType = "student"; // "student" | "employer"
+let pendingEmail = "";
+let demoLogin = false; // server flag ENABLE_DEMO_LOGIN
 let navCollapsed = false;
 let chatNavOpen = false;
 let mobileChatView = "thread";
@@ -243,7 +246,7 @@ function save(message) {
   render(false);
   if (message) announce(message);
 }
-const GUEST_ROUTES = new Set(["landing", "home", "detail", "login", "tutors", "tutor-detail"]);
+const GUEST_ROUTES = new Set(["landing", "home", "detail", "login", "tutors", "tutor-detail", "privacy"]);
 let lastSyncedHash = "";
 function isKnownRoute(name) {
   return name === "login" ||
@@ -928,21 +931,22 @@ function login() {
   const job = jobBy(selected.job);
   const next = returning === "apply" && job ? callout("เข้าสู่ระบบแล้วจะกลับไปสมัคร " + job.title + " ต่อ","info") : "";
   const isRegister = loginMode === "register";
-  const defaultAccount = QUICK_LOGIN_ACCOUNTS[0];
-  const tabsHtml =
+  const isVerify = loginMode === "verify" && pendingEmail;
+  const demo = demoLogin ? QUICK_LOGIN_ACCOUNTS[0] : { identifier: "", password: "" };
+  const tabsHtml = isVerify ? "" :
     '<div class="auth-mode-tabs" role="group" aria-label="เข้าสู่ระบบหรือสร้างบัญชี">' +
       '<button type="button" data-action="auth-mode" data-id="login" aria-pressed="' + (!isRegister) + '">เข้าสู่ระบบ</button>' +
       '<button type="button" data-action="auth-mode" data-id="register" aria-pressed="' + isRegister + '">สร้างบัญชีใหม่</button>' +
     '</div>';
 
   const loginFormHtml = form("unified-login",
-    field("รหัสนิสิต / รหัสเจ้าหน้าที่ / อีเมลผู้ประกอบการ","identifier",defaultAccount.identifier,"text",'required maxlength="100" autocomplete="username" placeholder="เช่น 6631xxxx, NU-DEMO-001 หรือ cafe@example.com"') +
-    field("รหัสผ่าน","password",defaultAccount.password,"password",'required maxlength="80" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"'),
+    field("อีเมล","identifier",demo.identifier,"text",'required maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="เช่น yourname@nu.ac.th"') +
+    field("รหัสผ่าน","password",demo.password,"password",'required maxlength="80" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"'),
     "เข้าสู่ระบบ");
 
-  const quickLoginHtml =
-    '<section class="quick-login-box" aria-label="เข้าสู่ระบบด่วนด้วยบัญชีทดลอง 3 บทบาท">' +
-      '<p class="quick-login-title">เข้าสู่ระบบด่วน (กดเพื่อล็อกอินทันที)</p>' +
+  const quickLoginHtml = !demoLogin ? "" :
+    '<section class="quick-login-box" aria-label="บัญชีทดลองสำหรับนักพัฒนา">' +
+      '<p class="quick-login-title">บัญชีทดลอง (เปิดเฉพาะโหมดพัฒนา)</p>' +
       '<div class="quick-login-grid">' +
         QUICK_LOGIN_ACCOUNTS.map(acc =>
           '<button type="button" class="quick-login-card" data-action="quick-login" data-id="' + html(acc.role) + '">' +
@@ -951,38 +955,53 @@ function login() {
               '<span class="quick-login-cta">กดล็อกอิน →</span>' +
             '</span>' +
             '<strong class="quick-login-name">' + html(acc.name) + '</strong>' +
-            '<span class="quick-login-creds">รหัส: <code>' + html(acc.identifier) + '</code> · รหัสผ่าน: <code>' + html(acc.password) + '</code></span>' +
           '</button>'
         ).join("") +
       '</div>' +
     '</section>';
 
-  const registerFormHtml = form("unified-register",
+  const isStudent = registerType === "student";
+  const typeTabs =
+    '<div class="auth-mode-tabs" role="group" aria-label="ประเภทบัญชี">' +
+      '<button type="button" data-action="register-type" data-id="student" aria-pressed="' + isStudent + '">ฉันเป็นนิสิต มน.</button>' +
+      '<button type="button" data-action="register-type" data-id="employer" aria-pressed="' + !isStudent + '">ฉันเป็นผู้จ้าง</button>' +
+    '</div>';
+  const registerFormHtml = typeTabs + form("unified-register",
+    '<input type="hidden" name="accountType" value="' + registerType + '">' +
     '<div class="field-grid">' +
-      field("รหัสนิสิต / อีเมลผู้จ้าง","identifier","","text",'required maxlength="100" autocomplete="username" placeholder="เช่น 66310999 หรือ shop@..."') +
-      field("ชื่อ–นามสกุล / ชื่อร้าน","name","","text",'required maxlength="80" placeholder="เช่น สมชาย ใจดี หรือ คาเฟ่"') +
+      field(isStudent ? "อีเมลมหาวิทยาลัย (@nu.ac.th)" : "อีเมลติดต่อ","email","","email",
+        'required maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false"' +
+        (isStudent ? ' pattern="[^@\\s]+@nu\\.ac\\.th" title="ใช้อีเมล @nu.ac.th" placeholder="yourname@nu.ac.th"' : ' placeholder="shop@example.com"')) +
+      field(isStudent ? "ชื่อ–นามสกุล" : "ชื่อร้าน / หน่วยงาน","name","","text",'required maxlength="80" autocomplete="' + (isStudent ? "name" : "organization") + '"') +
     '</div>' +
-    HappiUFaculties.renderFacultyMajorFields({
-      facultyValue: "",
-      majorValue: "",
-      facultyLabel: "คณะ (นิสิต มน.)",
-      majorLabel: "สาขาวิชา (นิสิต มน.)"
-    }) +
-    '<div class="field-grid">' +
-      selectField("ชั้นปี (นิสิต)","year",[["1","ปี 1"],["2","ปี 2"],["3","ปี 3"],["4","ปี 4"]],"1") +
-      selectField("ประเภทสถานที่ (ผู้จ้าง)","type",[["near","รอบมหาวิทยาลัย"],["campus","ในมหาวิทยาลัย"],["online","ออนไลน์"]],"near") +
-    '</div>' +
-    field("รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)","password","","password",'required minlength="6" maxlength="80" autocomplete="new-password" placeholder="ตั้งรหัสผ่านอย่างน้อย 6 ตัวอักษร"'),
-    "สมัครสมาชิกและเข้าสู่ระบบ");
+    (isStudent
+      ? HappiUFaculties.renderFacultyMajorFields({ facultyValue: "", majorValue: "", facultyLabel: "คณะ", majorLabel: "สาขาวิชา" }) +
+        '<div class="field-grid">' + selectField("ชั้นปี","year",[["1","ปี 1"],["2","ปี 2"],["3","ปี 3"],["4","ปี 4"],["5","ปี 5"],["6","ปี 6"]],"1") + '</div>'
+      : '<div class="field-grid">' + selectField("ประเภทสถานที่","type",[["near","รอบมหาวิทยาลัย"],["campus","ในมหาวิทยาลัย"],["online","ออนไลน์"]],"near") + '</div>' +
+        callout("บัญชีผู้จ้างต้องให้เจ้าหน้าที่มหาวิทยาลัยตรวจสอบก่อน จึงจะเผยแพร่ประกาศงานได้","info")) +
+    field("รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)","password","","password",'required minlength="8" maxlength="72" autocomplete="new-password"') +
+    '<label class="share-option"><input type="checkbox" name="acceptPrivacy" required> ฉันได้อ่าน<a href="#privacy" target="_blank" rel="noopener">ประกาศความเป็นส่วนตัว</a>แล้ว</label>',
+    "สมัครและรับรหัสยืนยันทางอีเมล");
+
+  const verifyHtml = !isVerify ? "" :
+    callout("ส่งรหัสยืนยัน 6 หลักไปที่ " + pendingEmail + " แล้ว รหัสใช้ได้ 10 นาที","info") +
+    form("verify-email",
+      field("รหัสยืนยัน","code","","text",'required inputmode="numeric" pattern="\\d{6}" maxlength="6" autocomplete="one-time-code" enterkeyhint="done"'),
+      "ยืนยันและเข้าสู่ระบบ") +
+    '<div class="actions">' + button("ส่งรหัสใหม่","resend-code","text-button") + button("ใช้อีเมลอื่น","auth-mode","text-button","register") + '</div>';
+
+  const titleText = isVerify ? "ยืนยันอีเมล" : isRegister ? "สร้างบัญชี HappiU" : "เข้าสู่ระบบ HappiU";
+  const descText = isVerify ? "กรอกรหัสที่ได้รับทางอีเมลเพื่อเปิดใช้งานบัญชี"
+    : isRegister ? "นิสิตสมัครด้วยอีเมล @nu.ac.th · ผู้จ้างสมัครด้วยอีเมลใดก็ได้"
+    : "เข้าสู่ระบบด้วยอีเมลที่ใช้สมัคร";
+  const bodyHtml = isVerify ? verifyHtml : isRegister ? registerFormHtml : (loginFormHtml + quickLoginHtml);
 
   return '<section class="entry" aria-labelledby="login-title">' +
     '<div class="entry-form"><div class="entry-content">' +
-    '<h1 id="login-title">' + (isRegister ? 'สร้างบัญชี HappiU' : 'เข้าสู่ระบบ HappiU') + '</h1>' +
-    '<p class="entry-description">' +
-      (isRegister ? 'ระบบแยกบทบาทให้อัตโนมัติจากรหัสนิสิตหรืออีเมลผู้ประกอบการ' : 'กรอกรหัสหรือเลือกบัญชีทดลองด้านล่างเพื่อเข้าสู่ระบบได้ทันที') +
-    '</p>' +
+    '<h1 id="login-title">' + titleText + '</h1>' +
+    '<p class="entry-description">' + descText + '</p>' +
     tabsHtml +
-    (isRegister ? registerFormHtml : (loginFormHtml + quickLoginHtml)) +
+    bodyHtml +
     next +
     '</div></div>' +
     '<div class="entry-brand"><div class="entry-art" aria-hidden="true"><img src="' + campusClayArt + '" alt="" width="120" height="120" decoding="async"></div>' +
@@ -1364,7 +1383,7 @@ function profileForm() {
     '<span><strong>พอร์ตโฟลิโอ</strong><small>ประวัติงานที่ผู้จ้างรับรองชั่วโมงและผลประเมิน Work &amp; Grow</small></span></summary>' +
     HappiUM4.renderPortfolioReviews(studentApplications(), state, { html, jobBy, shiftBy, time }) + '</details>' +
     '<div class="profile-links">' + navButton("ตารางเรียนและงาน","schedule") + navButton("ติดตามเรื่องที่แจ้ง","reports") +
-    button("ออกจากระบบ","sign-out","text-button") + '</div>';
+    button("ออกจากระบบ","sign-out","text-button") + '</div>' + deleteAccountSection();
 }
 function employerOverview(applications) {
   const totals = {review:0,interview:0,training:0,hired:0,closed:0};
@@ -1767,7 +1786,7 @@ function employerProfile() {
       (e.reason ? callout(e.reason,"wait") : "") +
       form("employer-profile",
         '<input type="hidden" name="employer" value="' + id + '">' + field("ผู้ติดต่อ","contact",e.contact,"email","required") +
-        '<label class="field">เอกสารประกอบ<input type="file" name="document"></label>',"บันทึกและส่งตรวจ"))).join("");
+        '<label class="field">เอกสารประกอบ<input type="file" name="document"></label>',"บันทึกและส่งตรวจ"))).join("") + deleteAccountSection();
 }
 function adminJobEmployer(id) {
   const employer = state.employers[id];
@@ -1844,11 +1863,47 @@ function adminReports() {
         button("ระงับประกาศ","pause-report","danger",r.id)) : ""))).join("") :
       empty("ยังไม่มีเรื่องร้องเรียน","ลองส่งเรื่องจากหน้าประกาศฝั่งนิสิต"));
 }
+function privacyPage() {
+  const sec = (t, items) => '<h2>' + html(t) + '</h2><ul>' + items.map(i => '<li>' + html(i) + '</li>').join("") + '</ul>';
+  return header("ประกาศความเป็นส่วนตัว","HappiU เก็บข้อมูลเท่าที่จำเป็นต่อการหางานพาร์ตไทม์ (พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562)") +
+    panel('<div class="privacy-notice">' +
+      sec("ข้อมูลที่เราเก็บ", [
+        "นิสิต: อีเมล @nu.ac.th, ชื่อ–นามสกุล, คณะ, สาขา, ชั้นปี และรหัสผ่าน (เก็บแบบเข้ารหัสทางเดียว)",
+        "ผู้จ้าง: อีเมล, ชื่อร้านหรือหน่วยงาน, ประเภทสถานที่ และเอกสารที่ส่งให้เจ้าหน้าที่ตรวจสอบ",
+        "ข้อมูลที่คุณเลือกใส่เอง: รูปโปรไฟล์, ทักษะ, ตารางเรียน, ประสบการณ์",
+        "ข้อมูลการทำงาน: ใบสมัคร, แชต, เวลาเข้า–ออกงาน, รูปถ่ายเช็กอิน และหลักฐานการจ่ายเงิน"]) +
+      sec("เราไม่เก็บ", ["เลขบัตรประชาชน, ที่อยู่บ้าน, วันเกิด, เลขบัญชีธนาคาร, ข้อมูลสุขภาพ ศาสนา หรือข้อมูลชีวมิติ (ไม่ใช้รูปเช็กอินจดจำใบหน้า)"]) +
+      sec("ใช้เพื่ออะไร", [
+        "จับคู่งานกับนิสิต แสดงข้อมูลให้ผู้จ้างเมื่อคุณสมัครงาน และยืนยันชั่วโมงทำงานกับค่าจ้าง",
+        "ฐานทางกฎหมาย: จำเป็นต่อการให้บริการตามที่คุณขอ (มาตรา 24(3)) เราไม่ใช้ข้อมูลเพื่อโฆษณา"]) +
+      sec("ใครเห็นข้อมูล", [
+        "ผู้จ้างเห็นโปรไฟล์ของคุณเฉพาะงานที่คุณสมัคร",
+        "เจ้าหน้าที่มหาวิทยาลัยที่ดูแลระบบ เพื่อตรวจสอบผู้จ้างและเรื่องที่แจ้ง"]) +
+      sec("เก็บนานเท่าไร", [
+        "รูปเช็กอิน/เช็กเอาต์และหลักฐานการจ่ายเงิน ลบอัตโนมัติ 90 วันหลังจ่ายค่าจ้างแล้ว",
+        "รหัสยืนยันอีเมลหมดอายุใน 10 นาที",
+        "ข้อมูลบัญชีเก็บจนกว่าคุณจะลบบัญชี"]) +
+      sec("สิทธิของคุณ", [
+        "ดูและแก้ไขข้อมูลได้ที่หน้าโปรไฟล์",
+        "ลบบัญชีและข้อมูลทั้งหมดได้เองที่หน้าโปรไฟล์ › ลบบัญชี",
+        "สอบถามหรือร้องเรียนผ่านเมนูแจ้งเรื่อง หรือติดต่อเจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคลของมหาวิทยาลัย"]) +
+    '</div>') + '<div class="actions">' + navButton("กลับ", state.signedIn ? "home" : "login") + '</div>';
+}
+function deleteAccountSection() {
+  return '<details class="profile-section panel"><summary>' + icon("x") +
+    '<span><strong>ลบบัญชี</strong><small>ลบบัญชีและข้อมูลทั้งหมดของคุณออกจากระบบถาวร</small></span></summary>' +
+    callout("ลบแล้วกู้คืนไม่ได้ ใบสมัคร ประวัติงาน แชต และรูปที่อัปโหลดจะถูกลบทั้งหมด","bad") +
+    form("delete-account",
+      field("ยืนยันด้วยรหัสผ่าน","password","","password",'required autocomplete="current-password"') +
+      '<label class="share-option"><input type="checkbox" name="confirm" required> ฉันเข้าใจว่าการลบบัญชีกู้คืนไม่ได้</label>',
+      "ลบบัญชีถาวร") +
+  '</details>';
+}
 const pages = {
-  student:{landing,home:studentHome, detail, login, apply, schedule:studentSchedule, applications:studentApps, offer, chat:chatPage, work:studentWork, reports:studentReports, report:reportForm, profile:profileForm,
+  student:{landing,home:studentHome, detail, login, apply, schedule:studentSchedule, applications:studentApps, offer, chat:chatPage, work:studentWork, reports:studentReports, report:reportForm, profile:profileForm, privacy:privacyPage,
     "application-sent":applicationSent,"recommendation-setup":recommendationSetup},
-  employer:{home:employerHome, editor, applications:employerApps, chat:chatPage, work:employerWork, reports:employerReports, profile:employerProfile},
-  admin:{home:adminJobs, profile:adminEmployers, reports:adminReports}
+  employer:{home:employerHome, editor, applications:employerApps, chat:chatPage, work:employerWork, reports:employerReports, profile:employerProfile, privacy:privacyPage},
+  admin:{home:adminJobs, profile:adminEmployers, reports:adminReports, privacy:privacyPage}
 };
 let stopLandingCarousel = () => {};
 let mascotObserver = null;
@@ -2065,6 +2120,12 @@ async function performUnifiedLogin(identifier, password, error) {
     }
     announce("เข้าสู่ระบบในฐานะ " + names[res.user.role] + " แล้ว");
   } catch (err) {
+    if (err.data?.verificationRequired) {
+      pendingEmail = err.data.email || identifier;
+      loginMode = "verify";
+      render(false);
+      return announce(err.message);
+    }
     error(err.message || "เข้าสู่ระบบไม่สำเร็จ");
   }
 }
@@ -2174,31 +2235,55 @@ const forms = {
   },
   async "unified-register"(data, error) {
     const payload = {
-      identifier: String(data.get("identifier") || "").trim(),
+      accountType: String(data.get("accountType") || "student"),
+      email: String(data.get("email") || "").trim().toLowerCase(),
       name: String(data.get("name") || "").trim(),
       password: String(data.get("password") || ""),
       faculty: String(data.get("faculty") || "").trim(),
       major: String(data.get("major") || "").trim(),
       year: Number(data.get("year") || 1),
-      type: String(data.get("type") || "near")
+      type: String(data.get("type") || "near"),
+      acceptPrivacy: data.get("acceptPrivacy") === "on"
     };
-    if (!payload.identifier || !payload.name || !payload.password) {
-      return error("กรอกข้อมูลให้ครบถ้วน");
-    }
+    if (!payload.email || !payload.name || !payload.password) return error("กรอกข้อมูลให้ครบถ้วน");
+    if (payload.accountType === "student" && !/@nu\.ac\.th$/i.test(payload.email)) return error("นิสิตต้องใช้อีเมล @nu.ac.th");
+    if (!payload.acceptPrivacy) return error("กรุณารับทราบประกาศความเป็นส่วนตัว");
     try {
       const res = await HappiUApi.register(payload);
-      HappiUApi.setToken(res.token);
-      applyServerState(res.state, res.user);
-      const { after, ...params } = selected;
-      if (res.user.role === "student" && after) {
-        go(after, params);
-      } else {
-        filters = emptyFilters();
-        go("home");
-      }
-      announce("สร้างบัญชีและเข้าสู่ระบบเรียบร้อยแล้ว");
+      pendingEmail = res.email || payload.email;
+      loginMode = "verify";
+      render(false);
+      announce("ส่งรหัสยืนยันไปที่อีเมลแล้ว");
     } catch (err) {
       error(err.message || "สมัครสมาชิกไม่สำเร็จ");
+    }
+  },
+  async "verify-email"(data, error) {
+    const code = String(data.get("code") || "").replace(/\D/g, "");
+    if (code.length !== 6) return error("กรอกรหัส 6 หลัก");
+    try {
+      const res = await HappiUApi.verifyEmail(pendingEmail, code);
+      HappiUApi.setToken(res.token);
+      pendingEmail = "";
+      loginMode = "login";
+      applyServerState(res.state, res.user);
+      filters = emptyFilters();
+      go("home");
+      announce(res.user.role === "employer" ? "ยืนยันอีเมลแล้ว บัญชีผู้จ้างรอเจ้าหน้าที่ตรวจสอบ" : "ยืนยันอีเมลและเข้าสู่ระบบแล้ว");
+    } catch (err) {
+      error(err.message || "ยืนยันไม่สำเร็จ");
+    }
+  },
+  async "delete-account"(data, error) {
+    if (data.get("confirm") !== "on") return error("กรุณายืนยันว่าเข้าใจว่าลบแล้วกู้คืนไม่ได้");
+    try {
+      await HappiUApi.deleteAccount(String(data.get("password") || ""));
+      HappiUApi.setToken("");
+      resetAuthSessionState();
+      go("landing");
+      announce("ลบบัญชีและข้อมูลของคุณแล้ว");
+    } catch (err) {
+      error(err.message || "ลบบัญชีไม่สำเร็จ");
     }
   },
   "recommendation-step1"(data, error) {
@@ -2499,6 +2584,20 @@ const operations = {
     if (mode !== "login" && mode !== "register") return;
     loginMode = mode;
     render(false);
+  },
+  "register-type"(type) {
+    if (type !== "student" && type !== "employer") return;
+    registerType = type;
+    render(false);
+  },
+  async "resend-code"() {
+    if (!pendingEmail) return;
+    try {
+      const res = await HappiUApi.resendCode(pendingEmail);
+      announce(res.message || "ส่งรหัสใหม่แล้ว");
+    } catch (err) {
+      announce(err.message || "ส่งรหัสใหม่ไม่สำเร็จ");
+    }
   },
   async "quick-login"(roleKey) {
     const account = QUICK_LOGIN_ACCOUNTS.find(item => item.role === roleKey);
@@ -3209,6 +3308,10 @@ async function bootstrapFromBackend() {
     page = initialRoute.page;
     selected = initialRoute.params;
   }
+  HappiUApi.authConfig().then(cfg => {
+    demoLogin = Boolean(cfg && cfg.demoLogin);
+    if (demoLogin && page === "login") render(false);
+  }).catch(() => {});
   try {
     const res = await HappiUApi.bootstrap();
     if (res.user) {
