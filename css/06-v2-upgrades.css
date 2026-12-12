@@ -479,10 +479,10 @@ body.at-login .footer {
   transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
 }
 
-.quick-login-card:hover:not(:disabled) {
+@media (hover:hover) and (pointer:fine){.quick-login-card:hover:not(:disabled){
   border-color: var(--color-focus);
   background: var(--color-primary-soft);
-}
+}}
 
 .quick-login-card:focus-visible {
   outline: 2px solid var(--color-primary);
@@ -610,10 +610,10 @@ body.at-login .footer {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.landing-job[data-card-job]:hover {
+@media (hover:hover) and (pointer:fine){.landing-job[data-card-job]:hover{
   transform: translateY(-3px);
   box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
-}
+}}
 
 .job-type-pills {
   display: flex;
@@ -1163,9 +1163,9 @@ dialog#dialog:has(.photo-checkin-modal) {
   cursor: pointer;
 }
 
-.tt2d-sample-btn:hover {
+@media (hover:hover) and (pointer:fine){.tt2d-sample-btn:hover{
   background: var(--color-primary-soft) !important;
-}
+}}
 
 .tt2d-tool-form textarea {
   width: 100%;
@@ -1235,10 +1235,10 @@ dialog#dialog:has(.photo-checkin-modal) {
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.tt2d-file-picker:hover {
+@media (hover:hover) and (pointer:fine){.tt2d-file-picker:hover{
   border-color: var(--color-focus);
   background: var(--color-bg);
-}
+}}
 
 .tt2d-file-picker.has-file {
   border-style: solid;
@@ -1485,10 +1485,9 @@ dialog#dialog:has(.photo-checkin-modal) {
   justify-content: center;
 }
 
-.tt2d-move:hover,
-.tt2d-del:hover {
+@media (hover:hover) and (pointer:fine){.tt2d-move:hover,.tt2d-del:hover{
   background: rgba(15, 23, 42, 0.22);
-}
+}}
 
 .tt2d-file-picker:has(input:focus-visible),
 .photo-upload-btn:has(input:focus-visible) {
@@ -1559,18 +1558,14 @@ dialog#dialog:has(.photo-checkin-modal) {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .job-card:hover,
-    .tutor-card:hover,
-    .landing-job:hover {
+    @media (hover:hover) and (pointer:fine){.job-card:hover,.tutor-card:hover,.landing-job:hover{
       transform: translate3d(0, -4px, 0);
       box-shadow: none;
-    }
+    }}
 
-    .job-card:hover::after,
-    .tutor-card:hover::after,
-    .landing-job:hover::after {
+    @media (hover:hover) and (pointer:fine){.job-card:hover::after,.tutor-card:hover::after,.landing-job:hover::after{
       opacity: 1;
-    }
+    }}
   }
 
   .primary:not(:disabled),
@@ -1783,10 +1778,10 @@ dialog#dialog:has(.photo-checkin-modal) {
   box-shadow: 0 6px 18px rgba(234, 88, 12, 0.28) !important;
 }
 
-.jdb-cta .primary:hover {
+@media (hover:hover) and (pointer:fine){.jdb-cta .primary:hover{
   transform: translateY(-1px);
   box-shadow: 0 8px 22px rgba(234, 88, 12, 0.34) !important;
-}
+}}
 
 @media (max-width: 640px) {
   .job-detail-bar {
@@ -1819,13 +1814,12 @@ body[data-role] .mast .account.is-login-cta:not([hidden]) {
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
 }
 
-.mast .account.is-login-cta:not([hidden]):hover,
-body[data-role] .mast .account.is-login-cta:not([hidden]):hover {
+@media (hover:hover) and (pointer:fine){.mast .account.is-login-cta:not([hidden]):hover,body[data-role] .mast .account.is-login-cta:not([hidden]):hover{
   background: linear-gradient(135deg, var(--orange-400) 0%, var(--color-primary) 100%) !important;
   color: var(--color-text-on-brand) !important;
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(234, 88, 12, 0.34) !important;
-}
+}}
 
 .mast .account.is-login-cta:not([hidden]):active,
 body[data-role] .mast .account.is-login-cta:not([hidden]):active {
@@ -2183,10 +2177,10 @@ form[data-form="unified-register"] button[type="submit"] {
   justify-content: center;
 }
 
-.nu-combo-toggle:hover {
+@media (hover:hover) and (pointer:fine){.nu-combo-toggle:hover{
   background: rgba(15, 23, 42, 0.06);
   color: var(--color-text);
-}
+}}
 
 .nu-combo-list {
   position: absolute;
@@ -2226,15 +2220,21 @@ form[data-form="unified-register"] button[type="submit"] {
   color: var(--color-text-subtle);
 }
 
-.nu-combo-option:hover,
-.nu-combo-option.is-active {
+
+.nu-combo-option.is-active{
   background: var(--color-primary-soft);
 }
+@media (hover:hover) and (pointer:fine){.nu-combo-option:hover{
+  background: var(--color-primary-soft);
+}}
 
-.nu-combo-option:hover strong,
-.nu-combo-option.is-active strong {
+
+.nu-combo-option.is-active strong{
   color: var(--color-link);
 }
+@media (hover:hover) and (pointer:fine){.nu-combo-option:hover strong{
+  color: var(--color-link);
+}}
 
 .nu-combo-empty {
   padding: 10px 12px;

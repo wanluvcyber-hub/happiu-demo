@@ -52,11 +52,11 @@
   cursor: pointer;
   transition: transform .15s cubic-bezier(.22, 1, .36, 1), background .15s ease, border-color .15s ease;
 }
-.chat-quick-btn:hover {
+@media (hover:hover) and (pointer:fine){.chat-quick-btn:hover{
   transform: scale(1.16) translateY(-1px);
   background: var(--color-primary-soft);
   border-color: var(--orange-300);
-}
+}}
 .chat-quick-btn.is-sticker-shortcut {
   font-size: .76rem;
   font-weight: 700;
@@ -85,12 +85,17 @@
   transition: transform .16s ease, background .16s ease, border-color .16s ease;
 }
 .chat-emoji-trigger::-webkit-details-marker { display: none; }
-.chat-emoji-trigger:hover,
-.chat-emoji-menu[open] .chat-emoji-trigger {
+
+.chat-emoji-menu[open] .chat-emoji-trigger{
   background: var(--color-primary-soft);
   border-color: var(--orange-300);
   transform: scale(1.06);
 }
+@media (hover:hover) and (pointer:fine){.chat-emoji-trigger:hover{
+  background: var(--color-primary-soft);
+  border-color: var(--orange-300);
+  transform: scale(1.06);
+}}
 .chat-emoji-popup {
   position: absolute;
   bottom: calc(100% + 10px);
@@ -150,10 +155,10 @@
   cursor: pointer;
   transition: transform .14s cubic-bezier(.22, 1, .36, 1), background .14s ease;
 }
-.chat-emoji-item:hover {
+@media (hover:hover) and (pointer:fine){.chat-emoji-item:hover{
   background: var(--color-primary-soft);
   transform: scale(1.22);
-}
+}}
 .chat-sticker-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -174,10 +179,10 @@
   font: inherit;
   transition: transform .16s cubic-bezier(.22, 1, .36, 1), box-shadow .16s ease;
 }
-.chat-sticker-pick:hover {
+@media (hover:hover) and (pointer:fine){.chat-sticker-pick:hover{
   transform: translateY(-2px) scale(1.02);
   box-shadow: 0 6px 14px rgba(234, 88, 12, 0.14);
-}
+}}
 .chat-sticker-pick .st-ico {
   font-size: 1.65rem;
   line-height: 1;

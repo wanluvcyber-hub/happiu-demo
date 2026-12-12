@@ -220,10 +220,10 @@ body[data-role="student"] .mast .account span.student-avatar {
   text-align: left;
   transition: transform .2s ease, box-shadow .2s ease;
 }
-.stats.profile-stats > div:hover {
+@media (hover:hover) and (pointer:fine){.stats.profile-stats > div:hover{
   transform: translateY(-3px);
   box-shadow: 0 12px 24px rgba(24, 24, 27, 0.075);
-}
+}}
 .stats.profile-stats > div .icon {
   width: 36px;
   height: 36px;
@@ -256,10 +256,10 @@ details.profile-section.panel {
   margin-bottom: 12px;
   transition: border-color .18s ease, box-shadow .18s ease;
 }
-details.profile-section.panel:hover {
+@media (hover:hover) and (pointer:fine){details.profile-section.panel:hover{
   border-color: var(--color-border-strong);
   box-shadow: 0 8px 20px rgba(24, 24, 27, 0.055);
-}
+}}
 details.profile-section > summary .icon {
   width: 38px !important;
   height: 38px !important;
@@ -424,9 +424,9 @@ body[data-role="student"] .pagehead.home-hero-rich p {
   object-fit: contain;
   transition: transform .25s ease-out;
 }
-.home-hero-rich:hover .home-hero-art {
+@media (hover:hover) and (pointer:fine){.home-hero-rich:hover .home-hero-art{
   transform: translateY(-4px) scale(1.03);
-}
+}}
 @keyframes home-mascot-float {
   0%, 100% { transform: translateY(0) rotate(-0.8deg); }
   50% { transform: translateY(-7px) rotate(0.8deg); }

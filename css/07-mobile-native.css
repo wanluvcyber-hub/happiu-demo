@@ -1,0 +1,59 @@
+/* =====================================================================
+   HappiU — Mobile-native platform layer (loaded last)
+   Every rule here exists because a phone behaves differently from desktop.
+   ===================================================================== */
+
+html {
+  -webkit-tap-highlight-color: transparent; /* no gray flash on tap; :active below replaces it */
+  -webkit-text-size-adjust: 100%;           /* no font inflation in landscape */
+  overscroll-behavior-y: none;              /* app shell: no pull-to-refresh / page rubber-band */
+}
+
+/* iOS zooms into inputs under 16px and never zooms back out */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: max(16px, 1em); }
+}
+
+/* Controls fire click immediately and never get their label selected on long-press */
+button, a, [role="button"], summary, label, .chip, .tag, .nav-link {
+  touch-action: manipulation;
+}
+button, [role="button"], summary, .chip, .nav-link, .roles button, .tab {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Press feedback on finger-down (hover is gated to fine pointers) */
+@media (pointer: coarse) {
+  button:not(:disabled), a.primary, a.secondary, [role="button"], .nav-link {
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  button:not(:disabled):active, a.primary:active, a.secondary:active, [role="button"]:active, .nav-link:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Sticky header clears the notch / Dynamic Island (viewport-fit=cover is set) */
+.mast { padding-top: env(safe-area-inset-top, 0px); }
+
+/* Inner scrollers keep their own bounce but don't drag the page behind them */
+.chat-log, .chat-room-list, .chat-thread, dialog, .modal, [role="dialog"] {
+  overscroll-behavior: contain;
+}
+
+/* Native-scroll horizontal tracks: a swipe at the end must not trigger browser back/forward */
+.landing-jobs-grid, .chat-quick-emojis, .tt2d-scroll {
+  overscroll-behavior-x: contain;
+}
+
+/* Performance: off-screen job cards skip render, so their CSS-background photos
+   aren't fetched until scrolled near. `auto` remembers the real height once seen. */
+.job-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 440px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:active, a:active, [role="button"]:active, .nav-link:active { transform: none !important; }
+}
