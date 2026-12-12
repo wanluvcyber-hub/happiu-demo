@@ -97,8 +97,8 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
   const passwordHash = bcrypt.hashSync(DEFAULT_PASSWORD, 8);
 
   const insertUser = db.prepare(`
-    ${insertVerb} INTO users (id, identifier, password_hash, role, display_name, entity_id)
-    VALUES (?, ?, ?, ?, ?, ?)
+    ${insertVerb} INTO users (id, identifier, password_hash, role, display_name, entity_id, email_verified_at)
+    VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
   `);
 
   const insertStudent = db.prepare(`

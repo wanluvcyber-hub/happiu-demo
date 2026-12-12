@@ -131,11 +131,14 @@ test("Security 4: IDOR blocked on PATCH /api/reports/:id/reply across employers"
   const reportId = rep.data.state.reports[0].id;
 
   // Register a different employer and attempt to reply to emp-library's report
-  const otherEmp = await api("/api/auth/register", {
+  const otherReg = await api("/api/auth/register", {
     method: "POST",
-    body: { identifier: "other-shop@nu.ac.th", password: "password123", name: "ร้านอื่น" }
+    body: { accountType: "employer", email: "other-shop@example.com", password: "password123", name: "ร้านอื่น", acceptPrivacy: true }
   });
-  assert.equal(otherEmp.status, 201);
+  assert.equal(otherReg.status, 202);
+  const otp = (require("../services/mailer")._lastMessage().text.match(/\b(\d{6})\b/) || [])[1];
+  const otherEmp = await api("/api/auth/verify-email", { method: "POST", body: { email: "other-shop@example.com", code: otp } });
+  assert.equal(otherEmp.status, 200);
 
   const idorAttempt = await api(`/api/reports/${reportId}/reply`, {
     method: "PATCH",

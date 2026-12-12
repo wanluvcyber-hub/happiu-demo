@@ -67,26 +67,55 @@ test.after(async () => {
   }
 });
 
-test("1. Unified Auth: register new student with real student ID & login without choosing role", async () => {
+function lastOtp() {
+  const msg = require("../services/mailer")._lastMessage();
+  return msg && (msg.text.match(/\b(\d{6})\b/) || [])[1];
+}
+
+test("1. Auth: student registers with @nu.ac.th, must verify email before login", async () => {
+  const bad = await api("/api/auth/register", {
+    method: "POST",
+    body: { accountType: "student", email: "someone@gmail.com", password: "mypassword", name: "ทดสอบ", acceptPrivacy: true }
+  });
+  assert.equal(bad.status, 400, "students must use an NU email");
+
+  const noNotice = await api("/api/auth/register", {
+    method: "POST",
+    body: { accountType: "student", email: "somchai.t@nu.ac.th", password: "mypassword", name: "สมชาย ทดสอบ" }
+  });
+  assert.equal(noNotice.status, 400, "privacy notice acknowledgement is required");
+
   const reg = await api("/api/auth/register", {
     method: "POST",
     body: {
-      identifier: "66310999",
-      password: "mypassword",
-      name: "สมชาย ทดสอบ",
-      faculty: "คณะวิศวกรรมศาสตร์",
-      major: "วิศวกรรมคอมพิวเตอร์",
-      year: 2
+      accountType: "student", email: "Somchai.T@nu.ac.th", password: "mypassword", name: "สมชาย ทดสอบ",
+      faculty: "คณะวิศวกรรมศาสตร์", major: "วิศวกรรมคอมพิวเตอร์", year: 2, acceptPrivacy: true
     }
   });
-  assert.equal(reg.status, 201);
-  assert.equal(reg.data.user.role, "student");
-  assert.equal(reg.data.user.identifier, "66310999");
-  assert.ok(reg.data.token);
+  assert.equal(reg.status, 202);
+  assert.equal(reg.data.verificationRequired, true);
+  assert.equal(reg.data.token, undefined, "no session before verification");
+  const code = lastOtp();
+  assert.match(code, /^\d{6}$/);
+
+  const early = await api("/api/auth/login", { method: "POST", body: { identifier: "somchai.t@nu.ac.th", password: "mypassword" } });
+  assert.equal(early.status, 403);
+  assert.equal(early.data.verificationRequired, true);
+
+  const wrong = await api("/api/auth/verify-email", { method: "POST", body: { email: "somchai.t@nu.ac.th", code: code === "000000" ? "111111" : "000000" } });
+  assert.equal(wrong.status, 400);
+
+  const ok = await api("/api/auth/verify-email", { method: "POST", body: { email: "somchai.t@nu.ac.th", code: lastOtp() } });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.user.role, "student");
+  assert.ok(ok.data.token);
+
+  const reuse = await api("/api/auth/verify-email", { method: "POST", body: { email: "somchai.t@nu.ac.th", code: lastOtp() } });
+  assert.equal(reuse.status, 400, "a code works only once");
 
   const login = await api("/api/auth/login", {
     method: "POST",
-    body: { identifier: "66310999", password: "mypassword" }
+    body: { identifier: "somchai.t@nu.ac.th", password: "mypassword" }
   });
   assert.equal(login.status, 200);
   assert.equal(login.data.user.role, "student");
@@ -112,7 +141,7 @@ test("1. Unified Auth: register new student with real student ID & login without
 test("2. Multi-session photo check-in/check-out, employer approval, payment & resignation flow", async () => {
   const stuLogin = await api("/api/auth/login", {
     method: "POST",
-    body: { identifier: "66310999", password: "mypassword" }
+    body: { identifier: "somchai.t@nu.ac.th", password: "mypassword" }
   });
   const stuToken = stuLogin.data.token;
 
@@ -619,11 +648,13 @@ test("8. Admin workflows (employers, jobs, reports) & live job edit protection",
   });
   const adminToken = adminLogin.data.token;
 
-  const newEmp = await api("/api/auth/register", {
+  const newReg = await api("/api/auth/register", {
     method: "POST",
-    body: { identifier: "freshshop@nu.ac.th", password: "password123", name: "ร้านใหม่ใกล้มอ" }
+    body: { accountType: "employer", email: "freshshop@example.com", password: "password123", name: "ร้านใหม่ใกล้มอ", acceptPrivacy: true }
   });
-  assert.equal(newEmp.status, 201);
+  assert.equal(newReg.status, 202);
+  const newEmp = await api("/api/auth/verify-email", { method: "POST", body: { email: "freshshop@example.com", code: lastOtp() } });
+  assert.equal(newEmp.status, 200);
   const empToken = newEmp.data.token;
   const empId = newEmp.data.user.entityId;
 
@@ -829,4 +860,54 @@ test("9. Application offer/accept/decline/withdraw, chat messages & mutual revie
   });
   assert.equal(revStu.status, 200);
   assert.equal(revStu.data.state.applications.find(a => a.id === app3Id).studentReview.rating, 5);
+});
+
+test("Auth: OTP locks after 5 wrong attempts; resend-code never reveals accounts", async () => {
+  await api("/api/auth/register", {
+    method: "POST",
+    body: { accountType: "employer", email: "lock@example.com", password: "password123", name: "ร้านล็อก", acceptPrivacy: true }
+  });
+  const real = lastOtp();
+  const wrongCode = real === "123456" ? "654321" : "123456";
+  for (let i = 0; i < 5; i++) {
+    await api("/api/auth/verify-email", { method: "POST", body: { email: "lock@example.com", code: wrongCode } });
+  }
+  const locked = await api("/api/auth/verify-email", { method: "POST", body: { email: "lock@example.com", code: real } });
+  assert.equal(locked.status, 400, "correct code is rejected once locked");
+
+  const a = await api("/api/auth/resend-code", { method: "POST", body: { email: "lock@example.com" } });
+  const b = await api("/api/auth/resend-code", { method: "POST", body: { email: "nobody@example.com" } });
+  assert.equal(a.status, 200);
+  assert.deepEqual(a.data, b.data, "same answer for existing and unknown emails");
+});
+
+test("Auth: delete account erases the user and their data (PDPA erasure)", async () => {
+  await api("/api/auth/register", {
+    method: "POST",
+    body: { accountType: "student", email: "bye.bye@nu.ac.th", password: "password123", name: "ลาก่อน", acceptPrivacy: true }
+  });
+  const v = await api("/api/auth/verify-email", { method: "POST", body: { email: "bye.bye@nu.ac.th", code: lastOtp() } });
+  assert.equal(v.status, 200);
+
+  const wrongPw = await api("/api/auth/account", { method: "DELETE", token: v.data.token, body: { password: "nope" } });
+  assert.equal(wrongPw.status, 400);
+
+  const del = await api("/api/auth/account", { method: "DELETE", token: v.data.token, body: { password: "password123" } });
+  assert.equal(del.status, 200);
+
+  const login = await api("/api/auth/login", { method: "POST", body: { identifier: "bye.bye@nu.ac.th", password: "password123" } });
+  assert.equal(login.status, 401);
+  const { getDb } = require("../db");
+  assert.equal(getDb().prepare("SELECT COUNT(*) AS n FROM students WHERE code = 'BYE.BYE'").get().n, 0);
+});
+
+test("Retention: photos and slips of paid sessions are cleared after 90 days", async () => {
+  const { getDb } = require("../db");
+  const { purgePaidWorkPhotos } = require("../services/retention");
+  const db = getDb();
+  const s = db.prepare("SELECT id FROM work_sessions LIMIT 1").get();
+  if (!s) return; // seed has no sessions: nothing to purge
+  db.prepare("UPDATE work_sessions SET status = 'paid', check_in_photo_url = '/uploads/checkins/old.jpg', updated_at = '2000-01-01T00:00:00Z' WHERE id = ?").run(s.id);
+  assert.ok(purgePaidWorkPhotos(db) >= 1);
+  assert.equal(db.prepare("SELECT check_in_photo_url FROM work_sessions WHERE id = ?").get(s.id).check_in_photo_url, "");
 });

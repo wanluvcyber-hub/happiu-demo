@@ -36,9 +36,20 @@ function initDb(customPath) {
   const schemaPath = path.join(__dirname, "schema.sql");
   const schemaSql = fs.readFileSync(schemaPath, "utf8");
   db.exec(schemaSql);
+  migrate(db);
 
   dbInstance = db;
   return db;
+}
+
+// Additive migrations for databases created before a column existed.
+function migrate(db) {
+  const userCols = db.prepare("PRAGMA table_info(users)").all().map(c => c.name);
+  if (!userCols.includes("email_verified_at")) {
+    db.exec("ALTER TABLE users ADD COLUMN email_verified_at TEXT");
+    // Accounts that existed before email verification keep working.
+    db.exec("UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL");
+  }
 }
 
 function getDb() {
