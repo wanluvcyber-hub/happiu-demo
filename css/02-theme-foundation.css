@@ -1,7 +1,5 @@
 
 
-
-
 /* 2. Crisp Glass Header + Signature HappiU Rainbow-Sunset Accent Bar */
 .mast {
   position: sticky;
@@ -182,20 +180,6 @@ body[data-page="tutors"] .tutor-actions .primary {
 }}
 
 /* 6. Sunlit Landing Hero Enhancement */
-.landing-hero {
-  background: linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-selection) 52%, var(--color-surface-sunken) 100%);
-  border: 1px solid var(--color-border-strong);
-  box-shadow: 0 14px 36px rgba(217, 72, 15, 0.09);
-}
-.landing-copy h1 span { color: var(--color-link); }
-.landing-actions .primary {
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
-  box-shadow: 0 5px 0 var(--orange-900), 0 10px 22px rgba(207, 59, 2, 0.22);
-}
-.landing-art::before {
-  background: radial-gradient(circle at 38% 38%, var(--color-selection) 0%, var(--orange-300) 60%, var(--sage-300) 100%);
-  opacity: 0.92;
-}
 
 /* 7. Heroic "งานแนะนำสำหรับคุณ" Showcase Container */
 .recommendations {
@@ -305,58 +289,49 @@ body[data-page="tutors"] .tutor-actions .primary {
 }}
 
 /* 9. Colorful Category Filter Chips */
-.landing-pin-filters .chip[data-action],
 .filters .chip[data-action] {
   border-radius: 999px;
   font-weight: 600;
   transition: background .18s ease, color .18s ease, border-color .18s ease, transform .15s ease, box-shadow .18s ease;
 }
-.landing-pin-filters .chip[data-action][data-id="all"],
 .filters .chip[data-action][data-id="all"] {
   background: var(--color-primary-soft);
   border-color: var(--color-border-strong);
   color: var(--color-link);
 }
-.landing-pin-filters .chip[data-action][data-id="all"][aria-pressed="true"],
 .filters .chip[data-action][data-id="all"][aria-pressed="true"] {
   background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
   border-color: var(--color-primary);
   color: var(--color-text-on-brand);
   box-shadow: 0 4px 12px rgba(212, 62, 0, 0.24);
 }
-.landing-pin-filters .chip[data-action][data-id="campus"],
 .filters .chip[data-action][data-id="campus"] {
   background: var(--color-success-bg);
   border-color: var(--sage-200);
   color: var(--color-accent);
 }
-.landing-pin-filters .chip[data-action][data-id="campus"][aria-pressed="true"],
 .filters .chip[data-action][data-id="campus"][aria-pressed="true"] {
   background: linear-gradient(135deg, var(--sage-500) 0%, var(--color-success) 100%);
   border-color: var(--color-success);
   color: var(--color-text-on-brand);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--sage-500) 24%, transparent);
 }
-.landing-pin-filters .chip[data-action][data-id="near"],
 .filters .chip[data-action][data-id="near"] {
   background: var(--color-warning-bg);
   border-color: var(--orange-300);
   color: var(--color-warning);
 }
-.landing-pin-filters .chip[data-action][data-id="near"][aria-pressed="true"],
 .filters .chip[data-action][data-id="near"][aria-pressed="true"] {
   background: linear-gradient(135deg, var(--orange-400) 0%, var(--color-primary) 100%);
   border-color: var(--color-focus);
   color: var(--color-text-on-brand);
   box-shadow: 0 4px 12px rgba(217, 102, 4, 0.24);
 }
-.landing-pin-filters .chip[data-action][data-id="online"],
 .filters .chip[data-action][data-id="online"] {
   background: var(--color-info-bg);
   border-color: var(--color-info-bg);
   color: var(--color-info);
 }
-.landing-pin-filters .chip[data-action][data-id="online"][aria-pressed="true"],
 .filters .chip[data-action][data-id="online"][aria-pressed="true"] {
   background: linear-gradient(135deg, var(--color-info) 0%, var(--color-info) 100%);
   border-color: var(--color-info);
@@ -1082,23 +1057,7 @@ body[data-role="student"] .pagehead[data-page="reports"] h1 {
 }
 
 /* 2. Landing Hero & Recommendations Showcase: Matching iOS Glass-Mesh */
-.landing-hero {
-  background:
-    radial-gradient(500px 300px at 10% 14%, rgba(255, 132, 46, 0.26), transparent 64%),
-    radial-gradient(420px 280px at 54% 96%, color-mix(in srgb, var(--color-info) 20%, transparent), transparent 64%),
-    radial-gradient(460px 300px at 92% 24%, color-mix(in srgb, var(--sage-300) 24%, transparent), transparent 66%),
-    linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-bg) 54%, var(--color-success-bg) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow:
-    0 20px 46px rgba(29, 29, 31, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
-}
-.landing-actions .primary {
-  border-radius: 999px;
-  padding: 13px 26px;
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
-  box-shadow: 0 8px 20px rgba(217, 63, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
+
 .recommendations {
   background:
     radial-gradient(480px 260px at 8% 8%, rgba(255, 146, 56, 0.16), transparent 62%),
@@ -1148,7 +1107,6 @@ body[data-role="student"] .pagehead[data-page="reports"] h1 {
 
 /* 4. Elevated Job Cards, Landing Cards & Tutor Cards */
 .job-card[data-kind],
-.landing-job[data-kind],
 .tutor-card {
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.92);
@@ -1156,7 +1114,7 @@ body[data-role="student"] .pagehead[data-page="reports"] h1 {
     0 8px 24px rgba(29, 29, 31, 0.055),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
-@media (hover:hover) and (pointer:fine){.job-card[data-kind]:not(.is-recommended):hover,.landing-job[data-kind]:hover{
+@media (hover:hover) and (pointer:fine){.job-card[data-kind]:not(.is-recommended):hover{
   transform: translateY(-4px);
   box-shadow: 0 16px 32px rgba(29, 29, 31, 0.10);
 }}

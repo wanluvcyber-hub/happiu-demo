@@ -43,7 +43,8 @@ button, [role="button"], summary, .chip, .nav-link, .roles button, .tab {
 }
 
 /* Native-scroll horizontal tracks: a swipe at the end must not trigger browser back/forward */
-.landing-jobs-grid, .chat-quick-emojis, .tt2d-scroll {
+.chat-quick-emojis,
+.tt2d-scroll {
   overscroll-behavior-x: contain;
 }
 
@@ -57,3 +58,7 @@ button, [role="button"], summary, .chip, .nav-link, .roles button, .tab {
 @media (prefers-reduced-motion: reduce) {
   button:active, a:active, [role="button"]:active, .nav-link:active { transform: none !important; }
 }
+
+/* Guest "เข้าสู่ระบบ" pill: short label, never ellipsize it on narrow headers */
+.mast .account.is-login-cta { flex-shrink: 0; max-width: none; }
+.mast .account.is-login-cta > span:last-child { overflow: visible; text-overflow: clip; }

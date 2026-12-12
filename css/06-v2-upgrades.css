@@ -605,15 +605,6 @@ body.at-login .footer {
 }
 
 /* 5. Clickable Landing Cards & Job Type Badges */
-.landing-job[data-card-job] {
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-@media (hover:hover) and (pointer:fine){.landing-job[data-card-job]:hover{
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
-}}
 
 .job-type-pills {
   display: flex;
@@ -1526,9 +1517,8 @@ dialog#dialog:has(.photo-checkin-modal) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .landing-art img.landing-elephant,
   .home-hero-art,
-  body[data-page="tutors"] .pagehead-art {
+body[data-page="tutors"] .pagehead-art {
     animation: gpu-mascot-float 5.2s ease-in-out infinite;
     backface-visibility: hidden;
   }
@@ -1538,15 +1528,13 @@ dialog#dialog:has(.photo-checkin-modal) {
   }
 
   .job-card,
-  .tutor-card,
-  .landing-job {
+.tutor-card {
     position: relative;
     transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease-out;
   }
 
   .job-card::after,
-  .tutor-card::after,
-  .landing-job::after {
+.tutor-card::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1558,12 +1546,14 @@ dialog#dialog:has(.photo-checkin-modal) {
   }
 
   @media (hover: hover) and (pointer: fine) {
-    @media (hover:hover) and (pointer:fine){.job-card:hover,.tutor-card:hover,.landing-job:hover{
+    @media (hover:hover) and (pointer:fine){.job-card:hover,
+.tutor-card:hover{
       transform: translate3d(0, -4px, 0);
       box-shadow: none;
     }}
 
-    @media (hover:hover) and (pointer:fine){.job-card:hover::after,.tutor-card:hover::after,.landing-job:hover::after{
+    @media (hover:hover) and (pointer:fine){.job-card:hover::after,
+.tutor-card:hover::after{
       opacity: 1;
     }}
   }
@@ -2220,14 +2210,12 @@ form[data-form="unified-register"] button[type="submit"] {
   color: var(--color-text-subtle);
 }
 
-
 .nu-combo-option.is-active{
   background: var(--color-primary-soft);
 }
 @media (hover:hover) and (pointer:fine){.nu-combo-option:hover{
   background: var(--color-primary-soft);
 }}
-
 
 .nu-combo-option.is-active strong{
   color: var(--color-link);

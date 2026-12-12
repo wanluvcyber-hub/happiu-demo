@@ -655,7 +655,7 @@ function landing() {
     '<h1>งานพาร์ตไทม์<span>ที่เข้ากับเวลาเรียน</span></h1>' +
     '<p class="landing-description">ค้นหางานใน มน. รอบมหาวิทยาลัย และงานออนไลน์</p>' +
     '<div class="actions landing-actions">' + navButton("ดูงานที่เปิดรับ","home","primary") + navButton("หาติวเตอร์","tutors","text-button") +
-    '</div></div><div class="landing-art" aria-hidden="true"><img class="landing-elephant" src="' + campusClayArt + '" alt="" width="380" height="345" fetchpriority="high" decoding="async"></div></section>' +
+    '</div></div><div class="landing-art" aria-hidden="true"><img class="landing-elephant" src="' + campusClayArt + '" alt="" width="1376" height="512" fetchpriority="high" decoding="async"></div></section>' +
     (featured.length ? '<section class="landing-jobs" aria-labelledby="landing-jobs-title"><div class="section-head">' +
       '<div><h2 id="landing-jobs-title">งานน่าสนใจ</h2><p class="helper">ตัวอย่างประกาศงานใน HappiU</p></div><div class="landing-job-tools">' +
       '<div class="landing-carousel-controls" role="group" aria-label="ควบคุมการเลื่อนงาน" hidden>' +
