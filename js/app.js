@@ -568,6 +568,39 @@ function emptyJobSearch(title,detail,next) {
 }
 
 const landingPinArt = {"print":"/img/extracted/js-d6844dd11239.webp","sport":"/img/extracted/js-a4cc9e9764c2.webp","remote":"/img/extracted/js-d19b6d7be828.webp"};
+const landingKindInfo = {
+  campus:{art:landingPinArt.sport, line:"งานในคณะ ห้องสมุด สนามกีฬา และงานอีเวนต์ของมหาวิทยาลัย"},
+  near:{art:landingPinArt.print, line:"ร้านถ่ายเอกสาร คาเฟ่ และร้านค้ารอบ มน. เดินทางสะดวก"},
+  online:{art:landingPinArt.remote, line:"ตัดต่อคลิป ทำซับ ออกแบบ ทำได้จากหอพัก"}
+};
+const landingSteps = [
+  ["search","ใส่ตารางเรียน","HappiU แสดงเฉพาะกะงานที่ไม่ชนคาบเรียนของคุณ"],
+  ["think","เลือกงานที่ใช่","ดูค่าตอบแทน เวลา สถานที่ และความเข้ากันกับทักษะของคุณ"],
+  ["celebrate","สมัครแล้วเริ่มงาน","ถ่ายรูปเช็กอินตอนเข้างาน ระบบบันทึกเวลาทำงานให้"]
+];
+
+function landingSections(availableJobs) {
+  const counts = Object.fromEntries(Object.keys(groups).map(kind => [kind, availableJobs.filter(job => job.kind === kind).length]));
+  const kinds = Object.keys(groups).filter(kind => counts[kind] > 0).map(kind =>
+    '<button type="button" class="landing-kind-tile" data-kind="' + kind + '" data-action="landing-browse-kind" data-id="' + kind + '">' +
+    '<span class="landing-kind-text"><span class="landing-kind-name">' + html(groups[kind]) + '</span>' +
+    '<span class="landing-kind-count"><strong>' + counts[kind].toLocaleString("th-TH") + '</strong> งานเปิดรับ</span>' +
+    '<span class="landing-kind-line">' + html(landingKindInfo[kind].line) + '</span></span>' +
+    '<img class="landing-kind-art" src="' + landingKindInfo[kind].art + '" alt="" width="192" height="192" loading="lazy" decoding="async">' +
+    '</button>').join("");
+  const steps = landingSteps.map(([pose,title,detail]) =>
+    '<li class="landing-step">' + mascot(pose, 96) + '<div><h3>' + html(title) + '</h3><p>' + html(detail) + '</p></div></li>').join("");
+  const tutorCount = Object.keys(state.tutors || {}).length;
+  return (kinds ? '<section class="landing-kinds" aria-labelledby="landing-kinds-title">' +
+      '<h2 id="landing-kinds-title">เลือกงานตามที่ที่สะดวก</h2><div class="landing-kind-grid">' + kinds + '</div></section>' : '') +
+    '<section class="landing-how" aria-labelledby="landing-how-title"><h2 id="landing-how-title">หางานโดยไม่ต้องโดดเรียน</h2>' +
+      '<ol class="landing-steps">' + steps + '</ol></section>' +
+    '<section class="landing-tutor" aria-labelledby="landing-tutor-title"><div class="landing-tutor-copy">' +
+      '<h2 id="landing-tutor-title">ติดวิชาไหน มีรุ่นพี่ช่วยติว</h2>' +
+      '<p>' + (tutorCount ? 'ติวเตอร์ ' + tutorCount.toLocaleString("th-TH") + ' คนใน HappiU ' : '') + 'เลือกวิชา ดูราคา แล้วนัดเวลาที่ว่างตรงกัน</p>' +
+      navButton("หาติวเตอร์","tutors","primary") + '</div>' +
+      '<img class="landing-tutor-art" src="' + tutorClayArt + '" alt="" width="1376" height="512" loading="lazy" decoding="async"></section>';
+}
 
 const featuredJobPhotos = {
   "demo-event-photo":"photo",
@@ -664,7 +697,8 @@ function landing() {
       '<button class="secondary" type="button" data-carousel-step="1" aria-label="งานถัดไป" aria-controls="landing-jobs-track">' + icon("arrow") + '</button></div>' +
       '</div></div><div class="landing-pin-filters" role="group" aria-label="ประเภทงาน">' + categoryFilters + '</div>' +
       '<div id="landing-jobs-track" class="landing-jobs-grid" tabindex="0" role="group" aria-labelledby="landing-jobs-title">' +
-      (cards || '<p class="helper">ยังไม่มีงานในประเภทนี้</p>') + '</div></section>' : '');
+      (cards || '<p class="helper">ยังไม่มีงานในประเภทนี้</p>') + '</div></section>' : '') +
+    landingSections(availableJobs);
 }
 
 function recommendationSummary(job, match, shift) {
@@ -2777,6 +2811,11 @@ const operations = {
   },
   "landing-browse"() {
     filters = emptyFilters();
+    go("home");
+  },
+  "landing-browse-kind"(kind) {
+    if (!Object.hasOwn(groups,kind)) return;
+    filters = {...emptyFilters(), kind};
     go("home");
   },
   "landing-kind"(kind) {
