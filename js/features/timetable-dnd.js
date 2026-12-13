@@ -5,6 +5,7 @@
   const START_HOUR = 8;
   const END_HOUR = 21; // 08:00 - 21:00
   const ROW_HEIGHT = 48; // px per hour
+  let lastPlaced = null;
 
   function toMin(hhmm) {
     if (!hhmm || !hhmm.includes(":")) return START_HOUR * 60;
@@ -48,6 +49,8 @@
       .map(h => `<div class="tt2d-hour-label" style="height:${ROW_HEIGHT}px">${String(h).padStart(2, "0")}:00</div>`)
       .join("");
 
+    const activePlacedKey = lastPlaced && Date.now() - lastPlaced.at < 1500 ? lastPlaced.key : null;
+
     const dayColumnsHtml = DAYS.map((day, dIdx) => {
       // Background drop cells per hour
       const cellsHtml = hoursRange
@@ -65,8 +68,10 @@
               const top = ((fromM - startHour * 60) / 60) * ROW_HEIGHT;
               const height = Math.max(32, ((toM - fromM) / 60) * ROW_HEIGHT - 4);
               const toneIdx = Math.max(0, courseCodes.indexOf(item.code || item.course)) % 6;
+              const blockKey = `${day}|${item.start}|${item.end}|${item.course}`;
+              const placedCls = activePlacedKey && blockKey === activePlacedKey ? " is-just-placed" : "";
               return `
-                <div class="tt2d-block is-study tone-${toneIdx}" draggable="true"
+                <div class="tt2d-block is-study tone-${toneIdx}${placedCls}" draggable="true"
                      data-tt-drag-index="${idx}"
                      style="top:${top + 2}px;height:${height}px"
                      title="ลากหรือกดปุ่มย้ายเพื่อเปลี่ยนวันหรือเวลาเรียน">
@@ -115,6 +120,8 @@
         </div>
       `;
     }).join("");
+
+    if (lastPlaced) lastPlaced = null;
 
     const aiToolsHtml = `
       <div class="tt2d-tools-grid">
@@ -282,6 +289,10 @@
           ? { ...entry, day: targetDay, start: toClock(newStartMin), end: toClock(newEndMin) }
           : entry
       );
+      lastPlaced = {
+        key: `${targetDay}|${toClock(newStartMin)}|${toClock(newEndMin)}|${item.course}`,
+        at: Date.now()
+      };
       onSaveSchedule(next, `ย้ายวิชา ${item.course} ไปวัน${targetDay} ${toClock(newStartMin)}–${toClock(newEndMin)} น. แล้ว`);
     });
 
@@ -335,6 +346,10 @@
           }
           const next = schedule.map((entry, i) => (i === idx ? { ...entry, day, start, end } : entry));
           dlg.close();
+          lastPlaced = {
+            key: `${day}|${start}|${end}|${item.course}`,
+            at: Date.now()
+          };
           onSaveSchedule(next, `ย้ายวิชา ${item.course} ไปวัน${day} ${start}–${end} น. แล้ว`);
         });
         return;
