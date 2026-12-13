@@ -454,7 +454,7 @@ function jobArtKind(job) {
 
 const phoneLabels = {
   student:{home:"งาน", tutors:"ติวเตอร์", schedule:"ตาราง", work:"รายได้"},
-  employer:{home:"ประกาศ", applications:"ผู้สมัคร", work:"ชั่วโมง", reports:"ชี้แจง", profile:"ผู้จ้าง"},
+  employer:{home:"ประกาศ", applications:"ผู้สมัคร", chat:"แชท", work:"ชั่วโมง", reports:"ชี้แจง", profile:"ผู้จ้าง"},
   admin:{home:"ภาพรวม", jobs:"ประกาศ", profile:"ผู้จ้าง", reports:"ร้องเรียน"}
 };
 function mainNav() {

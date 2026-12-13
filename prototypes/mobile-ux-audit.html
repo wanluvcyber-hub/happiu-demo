@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBFAF8">
+<title>HappiU Mobile Audit</title>
+<style>
+@font-face{font-family:"Plex Thai";src:url("../fonts/ibm-plex-sans-thai/plex-thai-400.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Plex Thai";src:url("../fonts/ibm-plex-sans-thai/plex-thai-500.woff2") format("woff2");font-weight:500;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Plex Thai";src:url("../fonts/ibm-plex-sans-thai/plex-thai-600.woff2") format("woff2");font-weight:600;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Plex Thai";src:url("../fonts/ibm-plex-sans-thai/plex-thai-700.woff2") format("woff2");font-weight:700;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Inter UI";src:url("../fonts/inter-ui-400-700.woff") format("woff");font-weight:400 700;font-display:swap}
+
+:root{
+  --o50:#FFF8F2;--o100:#FFEEDF;--o200:#FFD8B8;--o300:#FFB880;--o400:#FF8E42;--o500:#F26A12;--o600:#E35A0C;--o700:#C94F06;--o800:#A8420A;--o900:#7E3310;
+  --g0:#fff;--g25:#FBFAF8;--g50:#F5F4F1;--g100:#EDEBE7;--g200:#E2DFDA;--g300:#CCC8C1;--g400:#938C84;--g500:#76706A;--g600:#5A554F;--g700:#413D38;--g800:#2B2825;--g900:#1C1A18;
+  --s50:#F2F7F3;--s100:#EAF2EC;--s200:#CFE2D4;--s300:#A9C9B2;--s500:#5E8A6B;--s700:#3A6347;--s800:#2D4E38;
+  --info:#1F5A8C;--info-bg:#E8F1FA;--warn:#855400;--warn-bg:#FFF4D6;--bad:#B42318;--bad-bg:#FDEDEB;--good:#1D7444;--good-bg:#E9F6EE;
+  --bg:var(--g25);--surface:#fff;--text:var(--g900);--muted:var(--g600);--line:var(--g200);
+  --font:"Inter UI","Plex Thai","IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.65}
+img{max-width:100%;display:block}
+a{color:var(--o800)}
+h1,h2,h3,h4{line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- doc chrome ---------- */
+.topnav{position:sticky;top:0;z-index:20;background:rgb(251 250 248 / .94);border-bottom:1px solid var(--line)}
+.topnav .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.topnav img{height:26px;width:auto}
+.toc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-left:auto;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;text-decoration:none;color:var(--g700);font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+@media (hover:hover) and (pointer:fine){.toc a:hover{background:var(--g100)}}
+
+.hero{padding:56px 0 40px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--o800);background:var(--o100);padding:6px 12px;border-radius:999px}
+.hero h1{font-size:clamp(30px,5vw,46px);font-weight:700;letter-spacing:-.01em;margin:18px 0 14px;max-width:18ch}
+.hero h1 em{font-style:normal;color:var(--o600)}
+.lead{font-size:18px;color:var(--muted);max-width:62ch}
+.verdict{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.vcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px}
+.vcard .num{font-size:34px;font-weight:700;line-height:1.1;color:var(--o700);font-variant-numeric:tabular-nums}
+.vcard .num small{font-size:16px;color:var(--muted);font-weight:500}
+.vcard h3{font-size:17px;margin:8px 0 4px}
+.vcard p{font-size:15px;color:var(--muted)}
+.vcard.sage .num{color:var(--s700)}
+
+section.block{padding:56px 0;border-top:1px solid var(--line)}
+.sec-head{display:flex;flex-direction:column;gap:8px;margin-bottom:28px;max-width:70ch}
+.sec-head .kicker{font-size:14px;font-weight:600;color:var(--o700);letter-spacing:.02em}
+.sec-head h2{font-size:clamp(24px,3.4vw,32px);font-weight:700}
+.sec-head p{color:var(--muted)}
+
+.callout{background:var(--s50);border:1px solid var(--s200);border-radius:16px;padding:16px 18px;color:var(--s800);font-size:15px;display:flex;gap:12px;align-items:flex-start}
+.callout .ic{color:var(--s700);margin-top:3px}
+
+/* before/after */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;justify-items:center}
+.ba-col{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.ba-label{font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px}
+.ba-label.before{background:var(--g100);color:var(--g700)}
+.ba-label.after{background:var(--o100);color:var(--o800)}
+.ba-notes{list-style:none;padding:0;margin:0;font-size:15px;color:var(--muted);max-width:340px;display:grid;gap:6px}
+.ba-notes li{display:flex;gap:8px}
+.ba-notes .ic{width:18px;height:18px;margin-top:4px}
+.ba-notes.bad .ic{color:var(--bad)}
+.ba-notes.good .ic{color:var(--good)}
+.shotframe{width:min(330px,100%);border-radius:36px;padding:9px;background:var(--g900);box-shadow:0 20px 50px rgb(46 34 22 / .18)}
+.shotframe img{border-radius:28px;width:100%;height:auto}
+@media (max-width:760px){.ba{grid-template-columns:1fr}}
+
+/* root cause */
+.causes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.cause{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.cause .n{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:700;background:var(--o100);color:var(--o800)}
+.cause h3{font-size:19px}
+.cause p{font-size:15px;color:var(--muted)}
+.cause .diagram{background:var(--g50);border-radius:14px;padding:14px;margin-top:4px}
+
+/* nested box diagram */
+.nest{border:2px dashed var(--g300);border-radius:12px;padding:10px;position:relative}
+.nest .nest{border-color:var(--o300)}
+.nest .nest .nest{border-color:var(--bad);background:#fff;font-size:13px;color:var(--g600);padding:8px;text-align:center}
+.nest-tag{font-size:12px;color:var(--g500);margin-bottom:6px;display:block}
+
+/* metrics table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--g100);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600;background:var(--g50)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.bar{height:8px;border-radius:4px;background:var(--g100);overflow:hidden;margin-top:6px;min-width:90px}
+.bar i{display:block;height:100%;background:var(--o500);border-radius:4px}
+.bar.s i{background:var(--s500)}
+
+/* findings */
+.finding{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;padding:28px 0;border-top:1px solid var(--g100)}
+.finding:first-of-type{border-top:0;padding-top:0}
+.finding .shots{display:flex;gap:10px}
+.finding .shots img{width:100%;border-radius:18px;border:1px solid var(--line)}
+.finding .shots.two img{width:calc(50% - 5px)}
+.finding h3{font-size:21px;margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.issues{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.issue{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.issue .top{display:block}
+.issue .top .sev{display:inline-block;margin-right:8px;vertical-align:1px}
+.issue .fix,.issue .ref{display:block!important;position:relative;padding-left:26px}
+.issue .fix .ic,.issue .ref .ic{position:absolute;left:0;top:0}
+.sev{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;flex:none;line-height:1.7}
+.sev.hi{background:var(--bad-bg);color:var(--bad)}
+.sev.mid{background:var(--warn-bg);color:var(--warn)}
+.sev.lo{background:var(--info-bg);color:var(--info)}
+.issue b{font-weight:600}
+.issue .fix{margin-top:6px;font-size:15px;color:var(--g700);display:flex;gap:8px}
+.issue .fix .ic{color:var(--good);width:18px;height:18px;margin-top:4px}
+.issue .ref{margin-top:6px;font-size:14px;color:var(--muted);display:flex;gap:8px}
+.issue .ref .ic{width:17px;height:17px;margin-top:3px;color:var(--o600)}
+.finding > *{min-width:0}
+@media (max-width:820px){.finding{grid-template-columns:minmax(0,1fr)}.finding .shots{max-width:420px}}
+
+/* ---------- PHONE MOCKUPS ---------- */
+.phones{display:flex;flex-wrap:wrap;gap:40px 32px;justify-content:center}
+.ph-col{display:flex;flex-direction:column;gap:14px;align-items:center;width:min(360px,100%)}
+.ph-cap{text-align:center;max-width:340px}
+.ph-cap h3{font-size:18px}
+.ph-cap p{font-size:15px;color:var(--muted)}
+.phone{width:100%;height:760px;border-radius:46px;background:var(--g900);padding:10px;box-shadow:0 24px 60px rgb(46 34 22 / .2)}
+.screen{position:relative;height:100%;border-radius:36px;overflow:hidden;background:var(--g25);isolation:isolate}
+.scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:100px}
+.scroll::-webkit-scrollbar{display:none}
+.sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:4px 28px 0;font:600 15px/1 "Inter UI",system-ui;color:var(--g900);position:relative;z-index:3}
+.sb .bat{display:flex;gap:5px;align-items:center}
+.sb .bat i{display:block;width:24px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+.sb .bat i::after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1px}
+.sb .sig{display:flex;gap:2px;align-items:flex-end}
+.sb .sig b{width:3px;background:currentColor;border-radius:1px}
+.sb.light{color:#fff}
+
+.m-pad{padding:0 16px}
+.m-appbar{display:flex;align-items:center;gap:12px;padding:6px 16px 12px}
+.m-appbar .hi{font-size:14px;color:var(--muted);line-height:1.4}
+.m-appbar h2{font-size:26px;font-weight:700;line-height:1.25}
+.iconbtn{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--g800);position:relative;flex:none}
+.iconbtn .dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--o600);border:2px solid #fff}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--o200),var(--o400));display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;flex:none}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--g100);border-radius:14px;padding:4px;gap:4px}
+.seg span{min-height:38px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600;color:var(--g600);border-radius:10px}
+.seg span.on{background:#fff;color:var(--g900);box-shadow:0 1px 3px rgb(46 34 22 / .12)}
+.seg span small{font-size:13px;color:var(--g500);font-weight:500}
+
+.search{display:flex;gap:8px;margin-top:12px}
+.search .field{flex:1;height:48px;border-radius:14px;background:#fff;border:1px solid var(--g300);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--g500);font-size:16px}
+.search .filter{width:48px;height:48px;border-radius:14px;background:var(--g900);color:#fff;display:grid;place-items:center;position:relative;flex:none}
+.search .filter b{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:var(--o600);color:#fff;font-size:12px;display:grid;place-items:center;border:2px solid var(--g25)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none;scroll-padding-inline:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--g300);background:#fff;display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:var(--g800)}
+.chip.on{background:var(--g900);color:#fff;border-color:var(--g900)}
+.chip.sage{background:var(--s100);border-color:var(--s200);color:var(--s800)}
+.chip .ic{width:17px;height:17px}
+
+.m-sec{display:flex;justify-content:space-between;align-items:baseline;padding:20px 16px 10px}
+.m-sec h3{font-size:18px;font-weight:700}
+.m-sec a{font-size:15px;font-weight:600;text-decoration:none;color:var(--o800);min-height:44px;display:inline-flex;align-items:center}
+
+/* compact job card */
+.jlist{display:grid;gap:10px;padding:0 16px}
+.jc{display:grid;grid-template-columns:76px 1fr auto;gap:12px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:18px;align-items:start}
+.jc img{width:76px;height:76px;border-radius:14px;object-fit:cover}
+.jc h4{font-size:16px;font-weight:600;line-height:1.35}
+.emp{font-size:14px;color:var(--muted);display:flex;gap:4px;align-items:center;line-height:1.45;margin-top:1px}
+.emp .ic{width:15px;height:15px;color:var(--s500)}
+.meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;color:var(--g600);margin-top:4px;line-height:1.5}
+.meta span{display:inline-flex;align-items:center;gap:4px}
+.meta .ic{width:15px;height:15px;color:var(--g500)}
+.save{width:40px;height:40px;margin:-6px -6px 0 0;border-radius:50%;display:grid;place-items:center;color:var(--g500)}
+.jc-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--g100)}
+.pay{font-size:17px;font-weight:700;color:var(--o800);font-variant-numeric:tabular-nums}
+.pay small{font-size:14px;font-weight:500;color:var(--muted)}
+.match{font-size:13px;font-weight:700;background:var(--s100);color:var(--s700);padding:4px 10px;border-radius:999px;display:inline-flex;gap:4px;align-items:center}
+.match .ic{width:14px;height:14px}
+.match.o{background:var(--o100);color:var(--o800)}
+
+/* banner (home) */
+.bn{margin:14px 16px 0;border-radius:20px;min-height:104px;display:grid;grid-template-columns:1fr 96px;align-items:center;overflow:hidden;position:relative}
+.bn .txt{padding:14px 0 14px 16px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
+.bn h4{font-size:17px;font-weight:700;line-height:1.35}
+.bn .cta{font-size:14px;font-weight:700;display:inline-flex;gap:4px;align-items:center;min-height:32px}
+.bn img{width:112px;height:112px;object-fit:contain;margin:0 -8px -10px auto;align-self:end}
+.bn.a{background:linear-gradient(120deg,var(--o100),var(--o50) 70%);border:1px solid var(--o200)}
+.bn.a h4{color:var(--g900)}.bn.a .cta{color:var(--o800)}
+.bn.b{background:var(--o700);color:#fff;grid-template-columns:auto 1fr 64px;gap:12px;padding:0 14px}
+.bn.b .big{font-size:48px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.bn.b .txt{padding:14px 0}
+.bn.b h4{color:#fff;font-size:16px}
+.bn.b .cta{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.bn.b img{width:60px;height:60px;margin:0}
+.bn.c{background:linear-gradient(120deg,var(--s100),var(--s50));border:1px solid var(--s200)}
+.bn.c h4{color:var(--s800)}.bn.c .cta{color:var(--s700)}
+
+/* tab bar */
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:5;background:rgb(255 255 255 / .97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px 24px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;color:var(--g600);position:relative;min-height:52px}
+.tab .pill{width:58px;height:32px;border-radius:16px;display:grid;place-items:center}
+.tab .ic{width:22px;height:22px}
+.tab.on{color:var(--o800);font-weight:700}
+.tab.on .pill{background:var(--o100);color:var(--o700)}
+.tab .badge{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--o600);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+.homebar{position:absolute;bottom:7px;left:50%;translate:-50% 0;width:120px;height:5px;border-radius:3px;background:var(--g900);z-index:9}
+
+/* detail */
+.d-photo{height:250px;position:relative}
+.d-photo img{width:100%;height:100%;object-fit:cover}
+.d-photo .fl{position:absolute;top:50px;left:16px;right:16px;display:flex;justify-content:space-between}
+.d-photo .fl span{display:flex;gap:8px}
+.circ{width:44px;height:44px;border-radius:50%;background:rgb(255 255 255 / .94);display:grid;place-items:center;color:var(--g900);box-shadow:0 2px 8px rgb(0 0 0 / .12)}
+.d-body{background:var(--g25);border-radius:26px 26px 0 0;margin-top:-26px;position:relative;padding:20px 16px 0}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--info-bg);color:var(--info)}
+.tag.g{background:var(--g100);color:var(--g700)}
+.d-body h2{font-size:24px;font-weight:700;margin:10px 0 8px}
+.emprow{display:flex;gap:10px;align-items:center;padding:10px 0 4px}
+.emprow .logo{width:44px;height:44px;border-radius:12px;background:var(--o100);display:grid;place-items:center;color:var(--o700)}
+.emprow b{font-size:16px;display:block;line-height:1.35}
+.emprow small{font-size:14px;color:var(--s700);display:flex;gap:4px;align-items:center}
+.emprow small .ic{width:15px;height:15px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.fact .k{font-size:13px;color:var(--muted);display:flex;gap:5px;align-items:center}
+.fact .k .ic{width:15px;height:15px}
+.fact .v{font-size:16px;font-weight:700;margin-top:2px;line-height:1.35}
+.why{margin-top:14px;background:var(--s50);border:1px solid var(--s200);border-radius:16px;padding:14px}
+.why .hd{display:flex;justify-content:space-between;align-items:center}
+.why .hd b{color:var(--s800);font-size:16px}
+.why ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-size:15px;color:var(--s800)}
+.why li{display:flex;gap:8px;align-items:flex-start}
+.why li .ic{width:17px;height:17px;margin-top:4px;color:var(--s500)}
+.d-text h3{font-size:18px;margin:20px 0 6px}
+.d-text p{font-size:16px;color:var(--g700)}
+.stickycta{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);padding:12px 16px 30px;display:flex;align-items:center;gap:14px}
+.stickycta .pay{font-size:20px;line-height:1.2}
+.stickycta .pay small{display:block;font-size:13px}
+.btn{flex:1;min-height:52px;border-radius:16px;background:var(--o700);color:#fff;font-weight:700;font-size:17px;display:grid;place-items:center;box-shadow:0 6px 16px rgb(201 79 6 / .28)}
+.btn.ghost{background:#fff;color:var(--g900);border:1px solid var(--g300);box-shadow:none;font-weight:600}
+.btn.sm{min-height:44px;font-size:15px;border-radius:12px;box-shadow:none}
+
+/* sheet */
+.dim{position:absolute;inset:0;background:rgb(28 26 24 / .45);z-index:6}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:7;background:#fff;border-radius:26px 26px 0 0;padding:8px 16px 30px;max-height:86%;display:flex;flex-direction:column}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--g300);margin:4px auto 10px}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sheet .hd h3{font-size:20px}
+.sheet .hd .x{width:44px;height:44px;border-radius:50%;background:var(--g100);display:grid;place-items:center}
+.fgroup{padding:12px 0;border-bottom:1px solid var(--g100)}
+.fgroup > b{font-size:16px;display:block;margin-bottom:10px}
+.fgroup .wrapchips{display:flex;flex-wrap:wrap;gap:8px}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.toggle-row span{font-size:15px;color:var(--g700);line-height:1.5}
+.toggle-row span b{display:block;font-size:16px;color:var(--g900)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--s500);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .2)}
+.range{height:6px;border-radius:3px;background:var(--g200);position:relative;margin:18px 6px 8px}
+.range i{position:absolute;left:30%;right:0;height:100%;background:var(--o600);border-radius:3px}
+.range b{position:absolute;left:30%;top:50%;translate:-50% -50%;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--o600);box-shadow:0 2px 6px rgb(0 0 0 / .15)}
+.range-lbl{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.sheet-foot{display:flex;gap:10px;padding-top:14px;margin-top:auto}
+.sheet-foot .btn.ghost{flex:0 0 96px}
+
+/* schedule */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:12px 12px 4px}
+.day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:14px;font-size:13px;color:var(--muted);min-height:64px}
+.day b{font-size:17px;color:var(--g900);font-variant-numeric:tabular-nums}
+.day i{display:flex;gap:3px;height:6px}
+.day i::before,.day i::after{content:"";width:5px;height:5px;border-radius:50%}
+.day.c i::before{background:var(--s500)}
+.day.w i::after{background:var(--o500)}
+.day.on{background:var(--g900);color:#fff}
+.day.on b{color:#fff}
+.agenda{padding:8px 16px 0;display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:52px 1fr;gap:10px}
+.slot .t{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:12px;line-height:1.3}
+.ev{border-radius:16px;padding:12px 14px;border-left:4px solid}
+.ev b{font-size:16px;display:block;line-height:1.4}
+.ev span{font-size:14px;color:var(--g600)}
+.ev.class{background:var(--s100);border-color:var(--s500)}
+.ev.work{background:var(--o100);border-color:var(--o500)}
+.ev.gap{background:#fff;border:1.5px dashed var(--o300);border-left-width:1.5px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ev.gap b{color:var(--o800);font-size:15px}
+.ev.gap .go{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:var(--o700);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
+.fab{position:absolute;right:16px;bottom:96px;z-index:5;height:56px;padding:0 20px 0 16px;border-radius:18px;background:var(--g900);color:#fff;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;box-shadow:0 10px 24px rgb(28 26 24 / .3)}
+.ai-row{margin:12px 16px 0;display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.ai-row img{width:40px;height:40px}
+.ai-row div{flex:1;font-size:14px;color:var(--muted);line-height:1.45}
+.ai-row div b{display:block;font-size:15px;color:var(--g900)}
+.ai-row .ic{color:var(--g400)}
+
+/* my jobs */
+.sum{margin:12px 16px 0;background:#fff;border:1px solid var(--line);border-radius:18px;display:grid;grid-template-columns:repeat(3,1fr)}
+.sum div{padding:12px;text-align:left}
+.sum div+div{border-left:1px solid var(--g100)}
+.sum small{font-size:13px;color:var(--muted);display:block}
+.sum b{font-size:18px;font-variant-numeric:tabular-nums}
+.sum .wait b{color:var(--warn)}.sum .ok b{color:var(--good)}
+.alert{margin:12px 16px 0;padding:12px 14px;border-radius:16px;background:var(--o50);border:1px solid var(--o200);display:flex;gap:10px;align-items:center;font-size:15px}
+.alert .ic{color:var(--o700)}
+.alert b{color:var(--o800)}
+.app{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+.app .r1{display:flex;gap:12px;align-items:center}
+.app .r1 img{width:48px;height:48px;border-radius:12px;object-fit:cover}
+.app .r1 div{flex:1;min-width:0}
+.app .r1 b{display:block;font-size:16px;line-height:1.35}
+.app .r1 small{font-size:14px;color:var(--muted)}
+.status{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.status.offer{background:var(--o100);color:var(--o800)}
+.status.int{background:var(--info-bg);color:var(--info)}
+.status.wait{background:var(--g100);color:var(--g700)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.steps i{height:5px;border-radius:3px;background:var(--g200)}
+.steps i.d{background:var(--s500)}.steps i.c{background:var(--o500)}
+.steplbl{font-size:14px;color:var(--g700)}
+.steplbl b{color:var(--o800)}
+.app .acts{display:flex;gap:8px}
+.app .acts .iconbtn{width:44px;height:44px;border-radius:12px}
+
+/* profile */
+.prof{display:flex;gap:14px;align-items:center;padding:6px 16px 0}
+.prof .big{width:72px;height:72px;font-size:26px}
+.prof h2{font-size:22px}
+.prof small{font-size:14px;color:var(--muted);display:block;line-height:1.5}
+.code{display:inline-block;font-size:13px;font-weight:700;color:var(--o800);background:var(--o100);padding:1px 8px;border-radius:999px;margin-top:4px}
+.meter{margin:14px 16px 0;padding:14px;border-radius:16px;background:var(--o50);border:1px solid var(--o200)}
+.meter .hd{display:flex;justify-content:space-between;font-size:15px}
+.meter .hd b{color:var(--o800)}
+.meter .track{height:8px;border-radius:4px;background:#fff;margin-top:8px;overflow:hidden}
+.meter .track i{display:block;height:100%;width:80%;background:var(--o500);border-radius:4px}
+.meter p{font-size:14px;color:var(--muted);margin-top:6px}
+.glabel{font-size:14px;font-weight:600;color:var(--muted);padding:20px 20px 8px}
+.group{margin:0 16px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px}
+.row+.row{border-top:1px solid var(--g100)}
+.row .ri{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.row .ri .ic{width:19px;height:19px}
+.row .ri.o{background:var(--o100);color:var(--o700)}
+.row .ri.s{background:var(--s100);color:var(--s700)}
+.row .ri.b{background:var(--info-bg);color:var(--info)}
+.row .ri.g{background:var(--g100);color:var(--g700)}
+.row span{flex:1;font-size:16px}
+.row em{font-style:normal;font-size:15px;color:var(--muted)}
+.row > .ic{color:var(--g400);width:18px;height:18px}
+.row.danger span{color:var(--bad);font-weight:600}
+.row.danger .ri{background:var(--bad-bg);color:var(--bad)}
+
+/* banner directions */
+.banners{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:24px}
+.bcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.bcard .stage{background:var(--g25);border-radius:16px;padding:10px 0;border:1px solid var(--g100)}
+.bcard .stage .bn{margin:0 12px}
+.bcard h3{font-size:18px}
+.bcard p{font-size:15px;color:var(--muted)}
+.bcard ul{margin:0;padding-left:20px;font-size:14px;color:var(--g700)}
+.rule-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:22px}
+.rule{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.rule b{display:block;margin-bottom:2px}
+
+/* IA diagram */
+.ia{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ia-col{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px}
+.ia-col h3{font-size:18px;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.tabs-demo{display:flex;gap:6px;flex-wrap:wrap}
+.tabs-demo span{font-size:14px;font-weight:600;padding:8px 12px;border-radius:12px;background:var(--g100);color:var(--g700);display:inline-flex;gap:6px;align-items:center}
+.tabs-demo span.x{background:var(--bad-bg);color:var(--bad);text-decoration:line-through}
+.tabs-demo span.new{background:var(--o100);color:var(--o800)}
+.ia-map{margin-top:14px;display:grid;gap:8px;font-size:15px}
+.ia-map div{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start;padding:10px 12px;background:var(--g50);border-radius:12px}
+.ia-map b{color:var(--o800)}
+.ia-map span{color:var(--g700)}
+@media (max-width:760px){.ia{grid-template-columns:1fr}}
+
+/* plan */
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.pcol{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px}
+.pcol .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pcol .ph b{font-size:18px}
+.pcol .ph span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.p0 .ph span{background:var(--bad-bg);color:var(--bad)}
+.p1 .ph span{background:var(--warn-bg);color:var(--warn)}
+.p2 .ph span{background:var(--info-bg);color:var(--info)}
+.pcol ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px;color:var(--g700)}
+.pcol code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--g100);padding:1px 6px;border-radius:6px;color:var(--g800);word-break:break-word}
+
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.check{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px}
+.check .ic{width:20px;height:20px;margin-top:2px}
+.check.ok .ic{color:var(--good)}
+.check.no .ic{color:var(--warn)}
+.check small{display:block;color:var(--muted);font-size:14px}
+
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.refc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.refc b{font-size:16px}
+.refc p{font-size:14px;color:var(--muted);margin-top:4px}
+.refc .use{font-size:14px;color:var(--o800);font-weight:600;margin-top:8px}
+
+/* card anatomy */
+.anat{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.anat-col{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px}
+.anat-col h3{font-size:18px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.anat-col h3 span{font-size:15px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.stack{margin-top:14px;display:flex;flex-direction:column;gap:3px}
+.stack div{display:flex;justify-content:space-between;align-items:center;padding:0 12px;border-radius:8px;font-size:14px;color:var(--g800);min-height:26px}
+.stack div b{font-variant-numeric:tabular-nums;font-weight:600}
+.stack .cut{background:var(--bad-bg);color:var(--bad)}
+.stack .shrink{background:var(--warn-bg);color:var(--warn)}
+.stack .keep{background:var(--s100);color:var(--s800)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:28px}
+.cmock{background:var(--g50);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.cmock > h3{font-size:18px}
+.cmock > p{font-size:15px;color:var(--muted)}
+.cmock .frame{width:min(358px,100%);margin:0 auto;display:grid;gap:10px}
+.jf{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:52px 1fr;gap:4px 12px}
+.jf .lg{width:52px;height:52px;border-radius:14px;overflow:hidden;background:var(--o100);grid-row:span 2}
+.jf .lg img{width:100%;height:100%;object-fit:cover}
+.jf h4{font-size:17px;font-weight:600;line-height:1.35}
+.jf .emp{margin:0}
+.jf .body{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.jf .payrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.jf .paypill{font-size:15px;font-weight:700;color:var(--o800);background:var(--o50);border:1px solid var(--o200);padding:3px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+.jf .meta{margin:0}
+.jf .foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:8px;border-top:1px solid var(--g100)}
+.jf .foot small{font-size:14px;color:var(--muted)}
+.jf .foot .btns{display:flex;gap:6px}
+.jf .foot .iconbtn{background:var(--g50);border:0}
+.codebox{background:var(--g900);color:#F5F4F1;border-radius:16px;padding:16px 18px;font:13.5px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre;margin-top:12px}
+.codebox .c{color:#A9C9B2}
+@media (max-width:760px){.anat{grid-template-columns:1fr}}
+
+footer.doc{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+@media (max-width:480px){
+  .wrap{padding:0 16px}
+  .hero{padding:36px 0 28px}
+  section.block{padding:40px 0}
+  .phone{height:720px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.5a8 8 0 0 1-11.7 7.1L4 20l1.3-4.3A8 8 0 1 1 20.5 11.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.2a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.5"/></symbol>
+  <symbol id="i-verified" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.3 12.3l2.6 2.6 4.8-5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9zM10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11.5l-2 4 2 4H5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+</svg>
+
+<header class="topnav">
+  <div class="wrap">
+    <img src="../img/extracted/html-28f7066962a2.webp" alt="HappiU" width="91" height="26">
+    <nav class="toc" aria-label="สารบัญ">
+      <a href="#card">การ์ดงานยาว</a>
+      <a href="#why">ทำไมอึดอัด</a>
+      <a href="#data">ตัวเลข</a>
+      <a href="#screens">ตรวจทีละหน้า</a>
+      <a href="#nav">โครงเมนูใหม่</a>
+      <a href="#redesign">ดีไซน์ใหม่</a>
+      <a href="#banner">แบนเนอร์</a>
+      <a href="#native">ความเป็นแอป</a>
+      <a href="#plan">ลำดับการแก้</a>
+      <a href="#refs">อ้างอิง</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= HERO ================= -->
+<div class="wrap hero">
+  <span class="eyebrow"><svg class="ic"><use href="#i-search"/></svg> ตรวจ UX/UI · มือถือ 390px · 13 ธ.ค. 2569</span>
+  <h1>HappiU บนมือถือ: <em>อึดอัด</em>เพราะอะไร และควรหน้าตาแบบไหน</h1>
+  <p class="lead">เปิดเว็บแอปจริงด้วยขนาดจอ iPhone (390×844) ล็อกอินเป็นนิสิต แล้วไล่ดู 10 หน้า วัดขนาดปุ่ม ขนาดตัวอักษร และพื้นที่ที่ใช้จริง สรุปได้ว่าปัญหาไม่ได้อยู่ที่สีหรือมาสคอต แต่อยู่ที่<strong>โครงเลย์เอาต์ของจอคอมที่ถูกบีบลงมาในจอมือถือ</strong> ข้างล่างนี้มีทั้งจุดที่ต้องแก้และดีไซน์ใหม่ที่ยังใช้สีแสด–เทา–เสจเดิม</p>
+
+  <div class="verdict">
+    <div class="vcard">
+      <div class="num">~1 <small>งาน / หน้าจอ</small></div>
+      <h3>เห็นงานน้อยเกินไป</h3>
+      <p>การ์ดงาน 1 ใบสูงราว 550px (มีรูป 168px อยู่บนสุด) ส่วนแบนเนอร์บนหน้าหางานสูง 370px เลยต้องเลื่อนลงก่อนจะเห็นชื่องานแรก</p>
+    </div>
+    <div class="vcard">
+      <div class="num">62% <small>ของข้อความ</small></div>
+      <h3>ตัวหนังสือเล็กกว่า 14px</h3>
+      <p>หน้าหางานมีข้อความขนาด 12–13px อยู่ 197 จุดจาก 316 จุด ภาษาไทยมีสระบนล่าง พอเล็กขนาดนี้ก็อ่านยาก</p>
+    </div>
+    <div class="vcard">
+      <div class="num">94/107 <small>ปุ่ม</small></div>
+      <h3>ปุ่มเล็กกว่า 44px</h3>
+      <p>ผ่านเกณฑ์ WCAG ขั้นต่ำ 24px แต่เล็กกว่าที่ iOS (44pt) และ Android (48dp) แนะนำ นิ้วเลยกดพลาดง่าย</p>
+    </div>
+    <div class="vcard sage">
+      <div class="num">ผ่าน <small>ชั้นแพลตฟอร์ม</small></div>
+      <h3>ส่วนที่ทำให้รู้สึกเป็นแอปทำไว้ดีแล้ว</h3>
+      <p>ปิด tap highlight แล้ว ช่องกรอก 16px ไม่ซูม เว้นขอบ safe area และกัน overscroll ไว้แล้ว ไม่ต้องรื้อส่วนนี้</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= BEFORE / AFTER ================= -->
+<section class="block" id="compare">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">ก่อน / หลัง</span>
+      <h2>หน้าหางาน: จอเท่ากัน แต่เห็นงานมากขึ้น 3–4 เท่า</h2>
+      <p>ซ้ายคือภาพหน้าจอจริงจากเว็บตอนนี้ ขวาคือดีไซน์ใหม่ที่ทำเป็น HTML เลื่อนดูในกรอบโทรศัพท์ได้</p>
+    </div>
+    <div class="ba">
+      <div class="ba-col">
+        <span class="ba-label before">ตอนนี้</span>
+        <div class="shotframe"><img src="mobile-ux-audit/s-home-0.webp" alt="หน้าหางานปัจจุบันบนมือถือ แบนเนอร์ใหญ่กินพื้นที่ครึ่งจอ" loading="lazy" width="585" height="1266"></div>
+        <ul class="ba-notes bad">
+          <li><svg class="ic"><use href="#i-x"/></svg>แบนเนอร์ทักทายพร้อมมาสคอตสูง 370px</li>
+          <li><svg class="ic"><use href="#i-x"/></svg>ชื่องานแรกอยู่ต่ำกว่าขอบล่างของจอ</li>
+          <li><svg class="ic"><use href="#i-x"/></svg>มุมขวาบนมีทั้งชื่อเล่นและปุ่ม "ออกจากระบบ" แย่งพื้นที่กัน</li>
+          <li><svg class="ic"><use href="#i-x"/></svg>แถบเมนูล่างมี 6 แท็บ แต่ไม่มี "แชท"</li>
+        </ul>
+      </div>
+      <div class="ba-col">
+        <span class="ba-label after">ดีไซน์ใหม่</span>
+        <div class="phone" style="width:min(330px,100%);height:714px">
+          <div class="screen">
+            <div class="scroll">
+              <div class="sb"><span>9:41</span><span class="bat"><span class="sig"><b style="height:5px"></b><b style="height:7px"></b><b style="height:9px"></b><b style="height:11px"></b></span><i></i></span></div>
+              <div class="m-appbar">
+                <div style="flex:1"><div class="hi">สวัสดี ใบตอง</div><h2>หางาน</h2></div>
+                <div class="iconbtn"><svg class="ic"><use href="#i-bell"/></svg><span class="dot"></span></div>
+              </div>
+              <div class="m-pad">
+                <div class="seg"><span class="on">งาน <small>27</small></span><span>ติวเตอร์ <small>14</small></span></div>
+                <div class="search"><div class="field"><svg class="ic"><use href="#i-search"/></svg>ชื่องาน ทักษะ ร้าน</div><div class="filter"><svg class="ic"><use href="#i-sliders"/></svg><b>2</b></div></div>
+              </div>
+              <div class="chips"><span class="chip sage"><svg class="ic"><use href="#i-check"/></svg>ไม่ชนตารางเรียน</span><span class="chip">ในมอ</span><span class="chip">หน้ามอ</span><span class="chip">ออนไลน์</span></div>
+              <div class="m-sec"><h3>แนะนำสำหรับคุณ</h3><a href="#redesign">ดูทั้งหมด</a></div>
+              <div class="jlist">
+                <div class="jc"><img src="../img/extracted/css-311f66a04af5.webp" alt=""><div><h4>พนักงานร้านกาแฟ</h4><div class="emp">ร้านกาแฟหน้ามอ <svg class="ic"><use href="#i-verified"/></svg></div><div class="meta"><span><svg class="ic"><use href="#i-clock"/></svg>จ. 17–20 น.</span><span><svg class="ic"><use href="#i-pin"/></svg>หน้ามอ</span></div></div><span class="save"><svg class="ic"><use href="#i-bookmark"/></svg></span><div class="jc-foot"><span class="pay">60 ฿<small>/ชม.</small></span><span class="match"><svg class="ic"><use href="#i-check"/></svg>ตรงกับคุณ 100%</span></div></div>
+                <div class="jc"><img src="../img/extracted/css-55afc357043f.webp" alt=""><div><h4>ผู้ช่วยงานห้องสมุด</h4><div class="emp">หน่วยงานห้องสมุด <svg class="ic"><use href="#i-verified"/></svg></div><div class="meta"><span><svg class="ic"><use href="#i-clock"/></svg>อ. 13–16 น.</span><span><svg class="ic"><use href="#i-pin"/></svg>ในมอ</span></div></div><span class="save"><svg class="ic"><use href="#i-bookmark"/></svg></span><div class="jc-foot"><span class="pay">70 ฿<small>/ชม.</small></span><span class="match">ตรงกับคุณ 80%</span></div></div>
+                <div class="jc"><img src="../img/extracted/css-354727b54a15.webp" alt=""><div><h4>ผู้ช่วยถ่ายภาพกิจกรรม</h4><div class="emp">สตูดิโอแคมปัส <svg class="ic"><use href="#i-verified"/></svg></div><div class="meta"><span><svg class="ic"><use href="#i-clock"/></svg>อา. 14–17 น.</span><span><svg class="ic"><use href="#i-pin"/></svg>ลานกิจกรรม</span></div></div><span class="save"><svg class="ic"><use href="#i-bookmark"/></svg></span><div class="jc-foot"><span class="pay">100 ฿<small>/ชม.</small></span><span class="match o">ใหม่</span></div></div>
+              </div>
+            </div>
+            <nav class="tabbar" aria-hidden="true">
+              <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-brief"/></svg></span>หางาน</span>
+              <span class="tab"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>ตาราง</span>
+              <span class="tab"><span class="pill"><svg class="ic"><use href="#i-doc"/></svg></span>งานของฉัน</span>
+              <span class="tab"><span class="pill"><svg class="ic"><use href="#i-chat"/></svg></span>แชท<span class="badge">2</span></span>
+              <span class="tab"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>ฉัน</span>
+            </nav>
+            <span class="homebar"></span>
+          </div>
+        </div>
+        <ul class="ba-notes good">
+          <li><svg class="ic"><use href="#i-check"/></svg>ใช้ large title สไตล์ iOS แทนแบนเนอร์ใหญ่ งานแรกขึ้นมาอยู่ราว 380px</li>
+          <li><svg class="ic"><use href="#i-check"/></svg>การ์ดงานแบบแถวสูงราว 150px เห็น 3 งานต่อหนึ่งจอ</li>
+          <li><svg class="ic"><use href="#i-check"/></svg>ย้าย "ไม่ชนตารางเรียน" ซึ่งเป็นจุดขายหลักขึ้นมาเป็นตัวกรองชิปแรก</li>
+          <li><svg class="ic"><use href="#i-check"/></svg>เมนูล่างเหลือ 5 แท็บ และมีแชทพร้อมตัวเลขข้อความใหม่</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CARD LENGTH ================= -->
+<section class="block" id="card">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">การ์ดงานยาวเกินไป</span>
+      <h2>ทำไมของเว็บอื่นเลื่อนดูง่าย แต่ของเรายาว</h2>
+      <p>วัดจากการ์ดในหน้าหางานของเราที่ความกว้าง 390px แล้วเทียบกับการ์ดของ jobfinfin.com จากภาพหน้าจอที่ส่งมา ต่างกันเกือบเท่าตัว และส่วนที่ต่างกันมากที่สุดคือ<strong>รูปใหญ่ที่อยู่บนสุดของการ์ด</strong></p>
+    </div>
+
+    <div class="anat">
+      <div class="anat-col">
+        <h3>การ์ดของ HappiU ตอนนี้ <span>≈ 550px</span></h3>
+        <div class="stack">
+          <div class="cut" style="min-height:118px">รูปงาน (job-card-photo) <b>168</b></div>
+          <div class="cut">ป้าย "พาร์ทไทม์" + หมวด <b>24</b></div>
+          <div class="keep" style="min-height:56px">โลโก้ + ชื่องาน + ร้าน <b>81</b></div>
+          <div class="shrink" style="min-height:60px">กล่อง "ความเข้ากันกับคุณ" <b>85–108</b></div>
+          <div class="shrink" style="min-height:82px">เวลา / ค่าจ้าง / ที่ (3 บรรทัด) <b>118</b></div>
+          <div class="cut" style="min-height:42px">เส้นคั่น + "ดูรายละเอียด" <b>60</b></div>
+          <div style="background:var(--g100)">ช่องว่างระหว่างส่วน + padding <b>~70</b></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--bad-bg)"></i>ตัดออกบนมือถือ</span><span><i style="background:var(--warn-bg)"></i>ย่อ</span><span><i style="background:var(--s100)"></i>เก็บไว้</span></div>
+      </div>
+      <div class="anat-col">
+        <h3>การ์ดของ jobfinfin.com <span>≈ 290px</span></h3>
+        <div class="stack">
+          <div class="keep" style="min-height:62px">โลโก้เล็กด้านซ้าย + ชื่องาน 2 บรรทัด + บริษัท ✓</div>
+          <div class="keep">เงินเดือนเป็น pill</div>
+          <div class="keep">ทำเล (1 บรรทัด)</div>
+          <div class="keep">หมวดงาน (ชิปเล็ก)</div>
+          <div class="keep" style="min-height:36px">ลงประกาศเมื่อไร + ปุ่มแชท / บันทึก</div>
+        </div>
+        <p style="font-size:15px;color:var(--muted);margin-top:14px">สิ่งที่เขาทำ: <b style="color:var(--g800)">ไม่มีรูปใหญ่</b> ทั้งการ์ดกดได้เลยไม่ต้องมีปุ่ม "ดูรายละเอียด" ข้อมูลแต่ละอย่างใช้บรรทัดเดียว และปุ่มรองเป็นไอคอนกลมอยู่มุมขวาล่าง จอเดียวเลยเห็นได้ 2.5–3 งาน</p>
+      </div>
+    </div>
+
+    <div class="cards2">
+      <div class="cmock">
+        <h3>แบบ A · โลโก้ซ้าย ไม่มีรูป (แนะนำ)</h3>
+        <p>ใกล้กับแบบที่ส่งมา ใช้ job-emblem ที่มีอยู่แล้วเป็นโลโก้ และย้ายรูปใหญ่ไปไว้ในหน้ารายละเอียดงาน การ์ดสูงราว 200px</p>
+        <div class="frame">
+          <div class="jf">
+            <span class="lg"><img src="../img/extracted/css-311f66a04af5.webp" alt=""></span>
+            <h4>พนักงานร้านกาแฟ</h4>
+            <div class="emp">ร้านกาแฟหน้ามอ <svg class="ic"><use href="#i-verified"/></svg></div>
+            <div class="body">
+              <div class="payrow"><span class="paypill">60 ฿/ชม.</span><span class="match"><svg class="ic"><use href="#i-check"/></svg>ตรงกับคุณ 100% · ไม่ชนเรียน</span></div>
+              <div class="meta"><span><svg class="ic"><use href="#i-clock"/></svg>จ. 17:00–20:00</span><span><svg class="ic"><use href="#i-pin"/></svg>หน้ามหาวิทยาลัย</span></div>
+            </div>
+            <div class="foot"><small>ลงประกาศ 4 ชม.ที่แล้ว</small><span class="btns"><span class="iconbtn"><svg class="ic"><use href="#i-chat"/></svg></span><span class="iconbtn"><svg class="ic"><use href="#i-bookmark"/></svg></span></span></div>
+          </div>
+          <div class="jf">
+            <span class="lg"><img src="../img/extracted/css-55afc357043f.webp" alt=""></span>
+            <h4>ผู้ช่วยงานห้องสมุด</h4>
+            <div class="emp">หน่วยงานห้องสมุด <svg class="ic"><use href="#i-verified"/></svg></div>
+            <div class="body">
+              <div class="payrow"><span class="paypill">70 ฿/ชม.</span><span class="match">ตรงกับคุณ 80%</span></div>
+              <div class="meta"><span><svg class="ic"><use href="#i-clock"/></svg>อ. 13:00–16:00</span><span><svg class="ic"><use href="#i-pin"/></svg>ในมหาวิทยาลัย</span></div>
+            </div>
+            <div class="foot"><small>ลงประกาศ 16 ชม.ที่แล้ว</small><span class="btns"><span class="iconbtn"><svg class="ic"><use href="#i-chat"/></svg></span><span class="iconbtn"><svg class="ic"><use href="#i-bookmark"/></svg></span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cmock">
+        <h3>แบบ B · รูปเล็กด้านซ้าย</h3>
+        <p>ยังเห็นรูปงานอยู่ (รูปเป็นจุดเด่นของ HappiU) แต่ย่อเหลือ 76px การ์ดสูงราว 150px และเห็นได้ 4 งานต่อจอ เป็นแบบเดียวกับในส่วนก่อน/หลัง</p>
+        <div class="frame">
+          <div class="jc"><img src="../img/extracted/css-311f66a04af5.webp" alt=""><div><h4>พนักงานร้านกาแฟ</h4><div class="emp">ร้านกาแฟหน้ามอ <svg class="ic"><use href="#i-verified"/></svg></div><div class="meta"><span><svg class="ic"><use href="#i-clock"/></svg>จ. 17–20 น.</span><span><svg class="ic"><use href="#i-pin"/></svg>หน้ามอ</span></div></div><span class="save"><svg class="ic"><use href="#i-bookmark"/></svg></span><div class="jc-foot"><span class="pay">60 ฿<small>/ชม.</small></span><span class="match"><svg class="ic"><use href="#i-check"/></svg>ตรงกับคุณ 100%</span></div></div>
+          <div class="jc"><img src="../img/extracted/css-55afc357043f.webp" alt=""><div><h4>ผู้ช่วยงานห้องสมุด</h4><div class="emp">หน่วยงานห้องสมุด <svg class="ic"><use href="#i-verified"/></svg></div><div class="meta"><span><svg class="ic"><use href="#i-clock"/></svg>อ. 13–16 น.</span><span><svg class="ic"><use href="#i-pin"/></svg>ในมอ</span></div></div><span class="save"><svg class="ic"><use href="#i-bookmark"/></svg></span><div class="jc-foot"><span class="pay">70 ฿<small>/ชม.</small></span><span class="match">ตรงกับคุณ 80%</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-head" style="margin:36px 0 0">
+      <h2 style="font-size:22px">แก้ยังไง: เริ่มจาก CSS ได้เลย ไม่ต้องรื้อ JS</h2>
+      <p><code>jobCard()</code> ใน <code>js/app.js</code> มีครบทุกส่วนที่ต้องใช้อยู่แล้ว ใช้ CSS ซ่อนหรือย่อเฉพาะบนจอเล็กก็ได้แบบ A ประมาณ 80% บนคอมและไอแพดยังเป็นการ์ดใหญ่แบบเดิม</p>
+    </div>
+    <div class="codebox"><span class="c">/* css/07-mobile-native.css — การ์ดงานบนมือถือ */</span>
+@media (max-width: 599px) {
+  .job-card { position: relative; padding: 14px; gap: 8px; }
+  .job-card-photo { display: none; }                  <span class="c">/* -168px: รูปไปอยู่หน้ารายละเอียด */</span>
+  .job-type-pills .tag.info { display: none; }        <span class="c">/* "พาร์ทไทม์" ซ้ำทุกใบ */</span>
+  .job-emblem { width: 52px; height: 52px; }
+  .recommendation-summary ul { display: none; }       <span class="c">/* เหลือแค่ % เป็นชิป */</span>
+  .job-card-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .job-card-footer .text-button { display: none; }    <span class="c">/* -60px: ทั้งการ์ดกดได้แทน */</span>
+
+  <span class="c">/* ทำให้ทั้งการ์ดกดได้ โดยยืดพื้นที่กดของปุ่มชื่องานให้ครอบทั้งการ์ด */</span>
+  .job-card .job-title::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .job-card a, .job-card-footer .tag { position: relative; z-index: 1; }  <span class="c">/* ลิงก์แผนที่ยังกดได้ */</span>
+}</div>
+    <div class="callout" style="margin-top:16px"><svg class="ic"><use href="#i-alert"/></svg><span>ถ้าจะทำแบบ A ให้ครบ (เวลาที่ลงประกาศและปุ่มแชท/บันทึกมุมขวาล่าง) ต้องเพิ่ม markup ใน <code>jobCard()</code> อีกเล็กน้อย และต้องแก้ <code>contain-intrinsic-size: auto 440px</code> ใน 07-mobile-native.css ให้เป็นราว 220px ด้วย ไม่อย่างนั้นแถบเลื่อนจะกระโดดตอนเลื่อนหน้า</span></div>
+  </div>
+</section>
+
+<!-- ================= ROOT CAUSES ================= -->
+<section class="block" id="why">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">ต้นเหตุ</span>
+      <h2>ที่อึดอัดมาจาก 3 เรื่องนี้</h2>
+      <p>บนคอมและไอแพดดูโอเคเพราะมีที่เหลือเยอะ พอจอแคบลง เลย์เอาต์เดิมทั้งหมดถูกบีบลงมาในคอลัมน์เดียว โดยที่ไม่ได้จัดลำดับใหม่ให้เข้ากับมือถือ</p>
+    </div>
+    <div class="causes">
+      <div class="cause">
+        <span class="n">1</span>
+        <h3>กล่องซ้อนกล่องซ้อนกล่อง</h3>
+        <p>หน้าเว้นขอบ 14px แล้วมีการ์ดของ section อีกชั้น (padding 14–20px) ข้างในเป็นการ์ดงาน และในการ์ดงานยังมีกล่อง "ความเข้ากันกับคุณ" อีกชั้น ทุกชั้นมีขอบและเงาของตัวเอง เนื้อหาจริงเลยเหลือกว้างประมาณ 290px จาก 390px</p>
+        <div class="diagram">
+          <div class="nest"><span class="nest-tag">หน้า · ขอบ 14px</span>
+            <div class="nest"><span class="nest-tag">การ์ด section · 14px</span>
+              <div class="nest">การ์ดงาน → กล่อง match → ข้อความ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cause">
+        <span class="n">2</span>
+        <h3>ส่วนหัวใหญ่ทุกหน้า</h3>
+        <p>ทุกหน้ามีแบนเนอร์หัวหน้าที่ประกอบด้วยไอคอน ชื่อหน้าตัวใหญ่ คำอธิบาย 2–5 บรรทัด และบางหน้ามีมาสคอต สูง 240–500px ซึ่งเป็นสูตรของหน้า landing บนจอคอม พอเป็นหน้าในแอปที่เปิดซ้ำทุกวัน พื้นที่ตรงนี้ควรใช้แสดงเนื้อหา</p>
+      </div>
+      <div class="cause">
+        <span class="n">3</span>
+        <h3>ทุกอย่างโชว์พร้อมกัน</h3>
+        <p>ทุกปุ่มและทุกฟอร์มวางเรียงลงมาในหน้าเดียว เช่น ใบสมัครมี 3 ปุ่มเรียงกัน หน้าตารางมีฟอร์ม AI และฟอร์มเพิ่มวิชา 6 ช่องอยู่ก่อนตาราง และหน้าติวเตอร์มีปุ่ม แก้ไข/ลบ ปนอยู่ในรายการ บนมือถือแอปทั่วไปจะซ่อนของพวกนี้ไว้ใน bottom sheet ปุ่ม FAB หรือเมนู ⋯</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:18px">
+      <svg class="ic"><use href="#i-alert"/></svg>
+      <span><b>ทุกข้อในเอกสารนี้แก้เฉพาะจอเล็ก</b> (ใช้ <code>@media (max-width: 599px)</code> หรือ container query) บนคอมและไอแพดหน้าตายังเหมือนเดิม เพราะตรงนั้นใช้ได้ดีอยู่แล้ว</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DATA ================= -->
+<section class="block" id="data">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">ตัวเลขที่วัดได้</span>
+      <h2>วัดจากหน้าจอจริงที่ความกว้าง 390px</h2>
+      <p>ใช้ headless Chromium จำลองมือถือ (touch, DPR 2) แล้วนับปุ่มและขนาดตัวอักษรที่มองเห็นในแต่ละหน้า ไม่มีหน้าไหนเลื่อนแนวนอนได้ ส่วนนี้ผ่าน</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>หน้า</th><th>ปุ่ม/ลิงก์ที่เล็กกว่า 44px</th><th>ข้อความเล็กกว่า 14px</th><th>ตัวเล็กสุดที่เจอ</th><th>อาการที่เห็น</th></tr></thead>
+        <tbody>
+          <tr><td>หางาน (หน้าแรก)</td><td class="n">94 / 107<div class="bar"><i style="width:88%"></i></div></td><td class="n">62%<div class="bar"><i style="width:62%"></i></div></td><td class="n">12.3px</td><td>แบนเนอร์ 370px การ์ดงานสูงราว 550px</td></tr>
+          <tr><td>ตารางเรียนและงาน</td><td class="n">24 / 45<div class="bar"><i style="width:53%"></i></div></td><td class="n">77%<div class="bar"><i style="width:77%"></i></div></td><td class="n"><b style="color:var(--bad)">10.2px</b></td><td>ตาราง 7 คอลัมน์ ปุ่ม ⇄ × ขนาด 24px</td></tr>
+          <tr><td>ใบสมัคร</td><td class="n">23 / 31<div class="bar"><i style="width:74%"></i></div></td><td class="n">53%<div class="bar"><i style="width:53%"></i></div></td><td class="n">12px</td><td>1 ใบสมัครสูงราว 560px มี 3 ปุ่มเรียงกัน</td></tr>
+          <tr><td>หาติวเตอร์</td><td class="n">27 / 51<div class="bar"><i style="width:53%"></i></div></td><td class="n">44%<div class="bar"><i style="width:44%"></i></div></td><td class="n">11.8px</td><td>ส่วนหัว 500px และส่วนจัดการประกาศของตัวเองอยู่ก่อนรายการติวเตอร์</td></tr>
+          <tr><td>โปรไฟล์</td><td class="n">23 / 55<div class="bar"><i style="width:42%"></i></div></td><td class="n">—</td><td class="n">12px</td><td>ข้อมูลอ่านอย่างเดียวแต่ทำเป็นกล่องเหมือนช่องกรอก มี checkbox 18px</td></tr>
+          <tr><td>รายละเอียดงาน</td><td class="n">4 / 14<div class="bar s"><i style="width:29%"></i></div></td><td class="n">—</td><td class="n">12px</td><td>ปุ่ม "สมัครงาน" เลื่อนหายไปตอนอ่านรายละเอียด</td></tr>
+          <tr><td>หน้าแรก (ยังไม่ล็อกอิน)</td><td class="n">75 / 88<div class="bar"><i style="width:85%"></i></div></td><td class="n">—</td><td class="n">11.2px</td><td>ป้ายบนรูปและลิงก์ชื่องานสูง 25px</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin-top:10px">หมายเหตุ: CONSTRAINTS.md ตั้งเกณฑ์ปุ่มไว้ที่ 24px (WCAG 2.5.8) ซึ่งหน้าส่วนใหญ่ผ่าน แต่ถ้าอยากให้ใช้นิ้วกดสบาย ปุ่มหลักควรสูง 44–48px และปุ่มรองควรมีพื้นที่กดอย่างน้อย 44px ถึงจะดูเล็กกว่านั้นก็ได้</p>
+  </div>
+</section>
+
+<!-- ================= SCREEN BY SCREEN ================= -->
+<section class="block" id="screens">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">ตรวจทีละหน้า</span>
+      <h2>ปัญหา วิธีแก้ และแอปที่ทำเรื่องนี้ได้ดี</h2>
+      <p>ระดับ <span class="sev hi">สูง</span> = ทำให้ใช้ยากหรือกดพลาด <span class="sev mid">กลาง</span> = ทำให้อึดอัดหรือดูแปลก <span class="sev lo">ต่ำ</span> = เก็บรายละเอียด</p>
+    </div>
+
+    <article class="finding">
+      <div class="shots two"><img src="mobile-ux-audit/s-home-0.webp" alt="ส่วนหัวและเมนูล่าง" loading="lazy"><img src="mobile-ux-audit/s-chat-0.webp" alt="หน้าแชทที่เมนูล่างหายไป" loading="lazy"></div>
+      <div>
+        <h3>ส่วนหัวและเมนูล่าง (ใช้ทุกหน้า)</h3>
+        <ul class="issues">
+          <li class="issue"><div class="top"><span class="sev hi">สูง</span><b>เมนูล่างมี 6 แท็บ ไอคอนอยู่ในกล่องสี่เหลี่ยม และแท็บที่เลือกถูกระบายส้มทั้งช่อง</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ลดเหลือ 5 แท็บ: หางาน · ตาราง · งานของฉัน · แชท · ฉัน แท็บที่เลือกให้มีแค่พื้น pill สีอ่อนหลังไอคอน กับตัวหนังสือสีส้ม</div>
+            <div class="ref"><svg class="ic"><use href="#i-link"/></svg>Material 3 Navigation bar และ Apple HIG Tab bars แนะนำ 3–5 ปลายทาง ส่วน Indeed กับ LINE MAN ก็ใช้ 5 แท็บ</div></li>
+          <li class="issue"><div class="top"><span class="sev hi">สูง</span><b>ไม่มีแชทในเมนูล่าง พอเข้าหน้าแชทเมนูล่างก็หายไป แล้วมีปุ่ม ☰ โผล่มาแทน</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ทำให้แชทเป็นแท็บหลักที่มี badge นับข้อความใหม่ เพราะการตกลงกะงานเกิดในแชท พอเข้าห้องแชทค่อยซ่อนเมนูล่าง แล้วใช้ปุ่ม ‹ ย้อนกลับเหมือนแอปแชททั่วไป</div>
+            <div class="ref"><svg class="ic"><use href="#i-link"/></svg>LINE และ Messenger: รายชื่อห้องอยู่ในแท็บ ห้องแชทเปิดเป็นหน้าเต็มที่ไม่มีแท็บ</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>ปุ่ม "ออกจากระบบ" อยู่ที่ส่วนหัวทุกหน้า</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ย้ายไปไว้ล่างสุดของแท็บ "ฉัน" เป็นแถวตัวหนังสือสีแดง ทำให้ส่วนหัวโล่งขึ้นและไม่เผลอกดออกจากระบบ</div>
+            <div class="ref"><svg class="ic"><use href="#i-link"/></svg>แทบทุกแอปบน iOS/Android (Grab, Shopee, LINE) เก็บปุ่มนี้ไว้ในหน้าบัญชีหรือการตั้งค่า</div></li>
+          <li class="issue"><div class="top"><span class="sev lo">ต่ำ</span><b>มีโลโก้ HappiU บนทุกหน้า เลยไม่รู้ว่ากำลังอยู่หน้าไหน</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>บนมือถือให้ใช้ชื่อหน้าเป็นหัวเรื่องใหญ่ (large title) แทน และเก็บโลโก้ไว้ที่หน้า landing กับหน้าล็อกอิน</div></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="finding">
+      <div class="shots two"><img src="mobile-ux-audit/s-home-0.webp" alt="หน้าหางาน" loading="lazy"><img src="mobile-ux-audit/s-home-1.webp" alt="การ์ดงานบนหน้าหางาน" loading="lazy"></div>
+      <div>
+        <h3>หางาน และการ์ดงาน</h3>
+        <ul class="issues">
+          <li class="issue"><div class="top"><span class="sev hi">สูง</span><b>การ์ดงาน 1 ใบเต็มจอพอดี</b> (รูป 190px + ป้าย + โลโก้ + ชื่อ + เวลา + ที่ + เส้นคั่น + ลิงก์ + กล่อง match)</div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>บนมือถือให้ใช้การ์ดแบบแถว: รูป 76px ด้านซ้าย ด้านขวาเป็นชื่องาน ร้าน เวลา ที่ ส่วนล่างเป็นค่าจ้างกับป้าย "ตรง 100%" แล้วให้ทั้งการ์ดกดได้ จะได้ไม่ต้องมีลิงก์ "ดูรายละเอียด"</div>
+            <div class="ref"><svg class="ic"><use href="#i-link"/></svg>Indeed กับ JobsDB: การ์ดที่กวาดตาอ่านเร็ว เห็นตำแหน่ง บริษัท ที่ และค่าแรงในบล็อกเดียว (มีสรุปไว้ใน references/job-app-uxui-reference)</div></li>
+          <li class="issue"><div class="top"><span class="sev hi">สูง</span><b>แบนเนอร์ "สวัสดี + มาสคอต + 2 ปุ่ม" สูง 370px อยู่บนสุดของหน้าที่เปิดบ่อยที่สุด</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ลดเหลือแถวทักทายสั้นๆ กับชื่อหน้า ส่วนข้อความ "6 งานลงกะได้ไม่ชนเรียน" ทำเป็นแบนเนอร์สูงไม่เกิน 110px ไว้ใต้ช่องค้นหา (ดูหัวข้อแบนเนอร์)</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>ค้นหามีปุ่ม "ค้นหา" แยก ชิปตัวกรองขึ้น 2 แถว และมี "ตัวกรองเพิ่มเติม" ซ่อนอยู่อีกชั้น รวมกันสูงราว 300px</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ให้เหลือช่องค้นหาช่องเดียว (กด Enter ได้ ใช้ <code>enterkeyhint="search"</code>) กับปุ่มตัวกรองที่มีตัวเลขบอกจำนวนตัวกรองที่เปิดอยู่ ชิปเรียงเป็นแถวเดียวเลื่อนแนวนอนได้ ส่วนตัวกรองละเอียดเปิดใน bottom sheet</div>
+            <div class="ref"><svg class="ic"><use href="#i-link"/></svg>Airbnb, Grab และ LINE MAN ใช้ปุ่มตัวกรองเปิด bottom sheet ที่มีปุ่ม "ดู 12 รายการ" อยู่ด้านล่าง</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>ป้าย "พาร์ทไทม์" สีฟ้าอยู่บนทุกการ์ด</b> ในเมื่อทุกงานเป็นพาร์ตไทม์ ป้ายนี้เลยไม่ได้บอกข้อมูลอะไรเพิ่ม</div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>เก็บป้ายไว้ใช้กับข้อมูลที่ต่างกันจริงๆ เช่น "ใหม่", "งานเหมา" หรือ "ใกล้ปิดรับ"</div></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="finding">
+      <div class="shots two"><img src="mobile-ux-audit/s-detail-0.webp" alt="หน้ารายละเอียดงาน" loading="lazy"><img src="mobile-ux-audit/s-detail-1.webp" alt="รายละเอียดงานส่วนล่าง" loading="lazy"></div>
+      <div>
+        <h3>รายละเอียดงาน</h3>
+        <ul class="issues">
+          <li class="issue"><div class="top"><span class="sev hi">สูง</span><b>ปุ่ม "สมัครงาน" อยู่ในการ์ดกลางหน้า พอเลื่อนลงไปอ่านรายละเอียดก็ไม่เห็นปุ่มแล้ว</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ทำแถบล่างที่ติดจอไว้ตลอด: ด้านซ้ายเป็นค่าจ้าง ด้านขวาเป็นปุ่ม "สมัครงาน" สูง 52px และเว้นที่ให้ <code>env(safe-area-inset-bottom)</code> ในหน้านี้ให้ซ่อนเมนูล่าง เพราะเป็นหน้าที่ซ้อนเข้ามา</div>
+            <div class="ref"><svg class="ic"><use href="#i-link"/></svg>Airbnb (แถบจองติดล่าง), Shopee และ Lazada (แถบซื้อเลยติดล่าง), Indeed (ปุ่ม Apply ติดล่าง)</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>ลิงก์ "กลับไปหางาน" เป็นตัวหนังสือเล็กๆ อยู่มุมซ้าย</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>เปลี่ยนเป็นปุ่ม ‹ ทรงกลมขนาด 44px ลอยอยู่บนรูปงาน ข้างกันเป็นปุ่มบันทึกและแชร์</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>ตารางข้อมูลมีคำอธิบายยาวทางซ้ายและค่าทางขวา</b> บนจอแคบเลยตัดบรรทัดหลายจุด</div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ข้อมูลสำคัญ 4 ตัว (ค่าจ้าง เวลา ระยะทาง ที่ว่าง) ทำเป็นกริด 2×2 ข้อมูลที่เหลือเรียงแบบหัวข้อและย่อหน้า ส่วนเหตุผลว่าทำไมงานนี้เหมาะกับเราทำเป็นกล่องสีเสจกล่องเดียว</div>
+            <div class="ref"><svg class="ic"><use href="#i-link"/></svg>LinkedIn Jobs: แสดงสั้นๆ ว่าตรงกับโปรไฟล์ตรงไหน ก่อนจะถึงรายละเอียดยาว</div></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="finding">
+      <div class="shots two"><img src="mobile-ux-audit/s-schedule-0.webp" alt="หน้าตารางเรียนและงาน" loading="lazy"><img src="mobile-ux-audit/s-schedule-1.webp" alt="ฟอร์มเพิ่มวิชา" loading="lazy"></div>
+      <div>
+        <h3>ตารางเรียนและงาน</h3>
+        <ul class="issues">
+          <li class="issue"><div class="top"><span class="sev hi">สูง</span><b>ตาราง 7 วันแสดงพร้อมกันทั้งหมด ตัวหนังสือเหลือ 10–11px และปุ่ม ⇄ × ขนาด 24px</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>บนมือถือให้ใช้แถบเลือกวัน จ–อา แล้วแสดงรายการของวันที่เลือกเป็น timeline (วิชาเป็นสีเสจ งานเป็นสีส้ม) และแสดงช่วงเวลาว่างพร้อมปุ่ม "ดู 3 งาน" ซึ่งเป็นจุดขายหลักของ HappiU ส่วนตาราง 7 วันแบบเดิมเก็บไว้ใช้บนไอแพดและคอม</div>
+            <div class="ref"><svg class="ic"><use href="#i-link"/></svg>Google Calendar (มุมมองกำหนดการ) และ Apple Calendar บนมือถือ ใช้แถบสัปดาห์คู่กับรายการของวันนั้น</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>ฟอร์ม AI และฟอร์มเพิ่มวิชา 6 ช่องวางเต็มหน้า ก่อนจะถึงตาราง</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ใช้ปุ่ม FAB "+ เพิ่มวิชา" ที่เปิด bottom sheet และย่อการนำเข้าด้วย AI ให้เหลือแถวเดียว "ถ่ายรูปตารางให้ AI อ่าน ›"</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>การลากวาง (drag &amp; drop) ด้วยนิ้วบนช่องเล็กๆ ทำได้ยาก</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>บนมือถือให้แตะวิชาเพื่อเปิด sheet แก้วันและเวลาแทนการลาก ซึ่งยังตรงกับข้อกำหนด WCAG 2.5.7 ที่บังคับให้มีทางเลือกนอกจากการลาก</div></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="finding">
+      <div class="shots two"><img src="mobile-ux-audit/s-applications-0.webp" alt="หน้าใบสมัคร" loading="lazy"><img src="mobile-ux-audit/s-work-0.webp" alt="หน้าเวลาทำงานและรายได้" loading="lazy"></div>
+      <div>
+        <h3>ใบสมัคร · เวลาทำงานและรายได้</h3>
+        <ul class="issues">
+          <li class="issue"><div class="top"><span class="sev hi">สูง</span><b>ใบสมัคร 1 ใบมีสถานะ กล่องหมายเหตุ stepper 3 ขั้น ลิงก์ซ่อนรายละเอียด และ 3 ปุ่มเรียงกัน</b> สูงราว 560px และปุ่ม "ปฏิเสธข้อเสนอ" อยู่ติดกับปุ่มหลัก</div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ทำการ์ดให้เล็กลง: แถวบนมีโลโก้ ชื่องาน และป้ายสถานะ ตามด้วยแถบความคืบหน้า 4 ขีด ประโยคบอกขั้นถัดไป และปุ่มหลัก 1 ปุ่มคู่กับปุ่มแชทแบบไอคอน ส่วนปุ่มปฏิเสธย้ายไปไว้ในหน้าข้อเสนอ</div>
+            <div class="ref"><svg class="ic"><use href="#i-link"/></svg>Indeed กับ JobsDB: หน้า My jobs หรือใบสมัคร แสดงสถานะเป็นบรรทัดเดียว แล้วค่อยกดเข้าไปดูรายละเอียด</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>หน้ารายได้มีการ์ดสี 3 ใบเรียงลงมา (คาดการณ์/อนุมัติ/จ่ายแล้ว) แต่ละใบมีตัวเลขเดียว รวมสูง 290px</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>รวมเป็นการ์ดสรุปใบเดียวที่แบ่ง 3 คอลัมน์ แล้วรวม "ใบสมัคร / กะงาน / รายได้" ไว้ในแท็บเดียวชื่อ "งานของฉัน" แยกด้วย segmented control</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>หัวหน้า "เวลาทำงานและรายได้" มีมาสคอตอยู่ด้านขวา คำอธิบายเลยถูกบีบเหลือ 5 บรรทัด</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>บนมือถือให้เหลือแค่ชื่อหน้า ส่วนมาสคอตย้ายไปใช้ใน empty state (เช่น "ยังไม่มีกะงาน") ซึ่งมีพื้นที่เหลือ</div></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="finding">
+      <div class="shots two"><img src="mobile-ux-audit/s-tutors-0.webp" alt="หน้าหาติวเตอร์" loading="lazy"><img src="mobile-ux-audit/s-tutors-1.webp" alt="ประกาศติวของฉัน" loading="lazy"></div>
+      <div>
+        <h3>หาติวเตอร์</h3>
+        <ul class="issues">
+          <li class="issue"><div class="top"><span class="sev hi">สูง</span><b>ส่วนจัดการ "ประกาศรับสอนที่คุณลงไว้ (4)" ที่มีปุ่มแก้ไขและลบสีแดง มาก่อนรายการติวเตอร์ที่ผู้ใช้ตั้งใจเข้ามาหา</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ย้ายไปไว้ที่ ฉัน → ประกาศติวของฉัน ส่วนปุ่มลบเก็บไว้ในเมนู ⋯ และต้องมีขั้นยืนยันก่อนลบ หน้าหาติวเตอร์ให้เป็นหน้าค้นหาอย่างเดียว</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>ส่วนหัวสูงราว 500px</b> (ป้าย + หัวเรื่อง + คำอธิบาย + ชิปสถิติ 3 อัน + ปุ่ม + มาสคอต)</div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ทำให้ติวเตอร์เป็น segment ที่สองในแท็บหางาน (งาน | ติวเตอร์) ใช้ช่องค้นหาและชิปวิชาชุดเดียวกัน และปุ่มลงประกาศรับสอนให้อยู่ในแท็บ ฉัน</div></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="finding">
+      <div class="shots two"><img src="mobile-ux-audit/s-profile-0.webp" alt="หน้าโปรไฟล์" loading="lazy"><img src="mobile-ux-audit/login-0.webp" alt="หน้าเข้าสู่ระบบ" loading="lazy"></div>
+      <div>
+        <h3>โปรไฟล์ · เข้าสู่ระบบ</h3>
+        <ul class="issues">
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>ข้อมูลนิสิตแต่ละช่องเป็นกล่องสูง 70px ที่หน้าตาเหมือนช่องกรอก</b> ผู้ใช้เลยไม่แน่ใจว่าแก้ได้หรือไม่</div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ใช้รายการแบบกลุ่ม (grouped list): แต่ละแถวสูง 56px มีไอคอนสี ชื่อ ค่า และ › แล้วกดเข้าไปแก้ในหน้าแยก ด้านบนมีแถบ "โปรไฟล์ครบ 80%" ที่บอกว่าถ้ากรอกครบจะได้งานแนะนำที่ตรงขึ้น</div>
+            <div class="ref"><svg class="ic"><use href="#i-link"/></svg>หน้า Settings ของ iOS และหน้าบัญชีของ Grab และ LINE</div></li>
+          <li class="issue"><div class="top"><span class="sev mid">กลาง</span><b>ปุ่ม "เข้าสู่ระบบ" กว้าง 96px สูง 40px ส่วนป้ายเขียนว่า "อีเมล" แต่ตัวอย่างที่ใส่เป็นรหัสนิสิต</b></div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>บนมือถือให้ปุ่มหลักกว้างเต็มแถวและสูง 52px เปลี่ยนป้ายเป็น "อีเมลหรือรหัสนิสิต" และใส่ <code>autocomplete="username"</code> <code>autocapitalize="none"</code></div></li>
+          <li class="issue"><div class="top"><span class="sev lo">ต่ำ</span><b>มีโลโก้ HappiU ทั้งในการ์ดล็อกอินและใน footer</b> ทำให้หน้าดูยาวโดยไม่จำเป็น</div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>บนมือถือให้ซ่อน footer ในหน้าที่มีเมนูล่าง (เป็นหน้าในแอปอยู่แล้ว)</div></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="finding">
+      <div class="shots two"><img src="mobile-ux-audit/landing-0.webp" alt="หน้าแรกก่อนล็อกอิน" loading="lazy"><img src="mobile-ux-audit/landing-2.webp" alt="หน้าแรกส่วนล่าง" loading="lazy"></div>
+      <div>
+        <h3>หน้าแรก (ยังไม่ล็อกอิน) <span class="sev lo" style="font-size:13px">ใช้ได้ดีอยู่แล้ว</span></h3>
+        <ul class="issues">
+          <li class="issue"><div class="top"><span class="sev lo">ต่ำ</span><b>หน้านี้ทำออกมาดีที่สุดในแอป</b> แบนเนอร์มีขนาดพอดี การ์ดงานเลื่อนแนวนอนได้และเห็นใบถัดไปโผล่มาครึ่งหนึ่ง และหมวดงานเป็นกริด 2 คอลัมน์ ควรใช้หน้านี้เป็นต้นแบบให้หน้าอื่น</div>
+            <div class="fix"><svg class="ic"><use href="#i-check"/></svg>ที่ควรปรับมีแค่ป้ายบนรูปที่เล็ก 11px ให้เป็น 13px และปุ่ม "ดูงาน" สูง 36px ให้ทำทั้งการ์ดกดได้แทน</div></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= IA ================= -->
+<section class="block" id="nav">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">โครงเมนูใหม่ (นิสิต)</span>
+      <h2>จาก 6 แท็บที่ไม่มีแชท เหลือ 5 แท็บที่ครบ</h2>
+      <p>ไม่ได้ตัดฟีเจอร์ใดออก แค่ย้ายไปไว้ในที่ที่ผู้ใช้น่าจะหาเจอ</p>
+    </div>
+    <div class="ia">
+      <div class="ia-col">
+        <h3><svg class="ic"><use href="#i-x"/></svg>ตอนนี้</h3>
+        <div class="tabs-demo"><span>งาน</span><span>ติวเตอร์</span><span>ตาราง</span><span>ใบสมัคร</span><span>รายได้</span><span>โปรไฟล์</span></div>
+        <div class="ia-map">
+          <div><b>แชท</b><span>ไม่มีในเมนู เข้าได้จากปุ่มในใบสมัครเท่านั้น พอเข้าไปแล้วเมนูล่างหายและมีปุ่ม ☰ มาแทน</span></div>
+          <div><b>เรื่องที่แจ้ง</b><span>มีเฉพาะบนจอคอม (nav-desktop-only) บนมือถือหาไม่เจอ</span></div>
+          <div><b>ออกจากระบบ</b><span>อยู่ที่ส่วนหัวทุกหน้า</span></div>
+        </div>
+      </div>
+      <div class="ia-col">
+        <h3><svg class="ic" style="color:var(--good)"><use href="#i-check"/></svg>ดีไซน์ใหม่</h3>
+        <div class="tabs-demo"><span class="new">หางาน</span><span class="new">ตาราง</span><span class="new">งานของฉัน</span><span class="new">แชท</span><span class="new">ฉัน</span></div>
+        <div class="ia-map">
+          <div><b>หางาน</b><span>segment: งาน | ติวเตอร์ ใช้ช่องค้นหาและตัวกรองชุดเดียวกัน</span></div>
+          <div><b>ตาราง</b><span>แถบเลือกวันพร้อมรายการของวัน ช่วงว่างพาไปหางาน และปุ่ม + เพิ่มวิชา</span></div>
+          <div><b>งานของฉัน</b><span>segment: ใบสมัคร | กะงาน | รายได้ (รวมหน้าใบสมัครกับหน้ารายได้เดิม)</span></div>
+          <div><b>แชท</b><span>รายชื่อห้องพร้อม badge เปิดห้องเป็นหน้าเต็มพร้อมปุ่ม ‹</span></div>
+          <div><b>ฉัน</b><span>โปรไฟล์ ทักษะ ประกาศติวของฉัน เรื่องที่แจ้ง ตั้งค่า และออกจากระบบ</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REDESIGN ================= -->
+<section class="block" id="redesign">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">ดีไซน์ใหม่ · สีธีมเดิม</span>
+      <h2>6 หน้าหลักบนมือถือ</h2>
+      <p>ใช้โทเคนสีเดิมจาก <code>css/00-tokens.css</code> (แสด #F26A12 / #C94F06 เทาอุ่น และเสจ #3A6347) ใช้ฟอนต์ IBM Plex Sans Thai และมาสคอตช้างดินปั้นตัวเดิม เนื้อหาใช้ 16px ข้อมูลรองใช้ 14px และปุ่มสูง 44–52px เลื่อนดูในแต่ละจอได้</p>
+    </div>
+
+    <div class="phones">
+
+      <!-- 1. Job detail -->
+      <div class="ph-col">
+        <div class="phone"><div class="screen">
+          <div class="scroll" style="padding-bottom:110px">
+            <div class="d-photo">
+              <img src="../img/extracted/css-311f66a04af5.webp" alt="">
+              <div class="sb light" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><span class="bat"><span class="sig"><b style="height:5px"></b><b style="height:7px"></b><b style="height:9px"></b><b style="height:11px"></b></span><i></i></span></div>
+              <div class="fl"><span class="circ"><svg class="ic"><use href="#i-left"/></svg></span><span><span class="circ"><svg class="ic"><use href="#i-share"/></svg></span><span class="circ"><svg class="ic"><use href="#i-bookmark"/></svg></span></span></div>
+            </div>
+            <div class="d-body">
+              <div class="tags"><span class="tag g">หน้ามหาวิทยาลัย</span><span class="tag g">ร้านอาหารและกาแฟ</span></div>
+              <h2>พนักงานร้านกาแฟ</h2>
+              <div class="emprow"><span class="logo"><svg class="ic"><use href="#i-brief"/></svg></span><div><b>ร้านกาแฟหน้ามอ</b><small><svg class="ic"><use href="#i-verified"/></svg>ผ่านการรับรองโดย มน.</small></div></div>
+              <div class="facts">
+                <div class="fact"><div class="k"><svg class="ic"><use href="#i-wallet"/></svg>ค่าจ้าง</div><div class="v">60 ฿/ชม.</div></div>
+                <div class="fact"><div class="k"><svg class="ic"><use href="#i-clock"/></svg>เวลา</div><div class="v">จ. 17:00–20:00</div></div>
+                <div class="fact"><div class="k"><svg class="ic"><use href="#i-pin"/></svg>ระยะทาง</div><div class="v">1.2 กม. จาก มน.</div></div>
+                <div class="fact"><div class="k"><svg class="ic"><use href="#i-user"/></svg>รับอีก</div><div class="v">3 ที่</div></div>
+              </div>
+              <div class="why">
+                <div class="hd"><b>ทำไมงานนี้เหมาะกับคุณ</b><span class="match">100%</span></div>
+                <ul>
+                  <li><svg class="ic"><use href="#i-check"/></svg>ไม่ชนตารางเรียนวันจันทร์</li>
+                  <li><svg class="ic"><use href="#i-check"/></svg>มีทักษะบริการลูกค้าตรงกับงาน</li>
+                  <li><svg class="ic"><use href="#i-check"/></svg>อยู่ในหมวดที่คุณสนใจ</li>
+                </ul>
+              </div>
+              <div class="d-text">
+                <h3>หน้าที่</h3>
+                <p>ช่วยรับออเดอร์ เสิร์ฟเครื่องดื่ม และดูแลพื้นที่หน้าร้านช่วงเย็นหลังเลิกเรียน</p>
+                <h3>เตรียมอะไรบ้าง</h3>
+                <p>ใช้ข้อมูลจากโปรไฟล์ได้เลย ไม่ต้องอัปโหลดเอกสารเพิ่ม · ปิดรับ 30 พ.ย. 2569</p>
+              </div>
+            </div>
+          </div>
+          <div class="stickycta"><span class="pay">60 ฿<small>≈ 180 ฿/วัน</small></span><span class="btn">สมัครงาน</span></div>
+          <span class="homebar"></span>
+        </div></div>
+        <div class="ph-cap"><h3>รายละเอียดงาน</h3><p>รูปงานเต็มความกว้างพร้อมปุ่มลอย ข้อมูลหลักเป็นกริด 2×2 เหตุผลที่เหมาะเป็นกล่องสีเสจ และปุ่มสมัครติดอยู่ล่างจอตลอด</p></div>
+      </div>
+
+      <!-- 2. Filter sheet -->
+      <div class="ph-col">
+        <div class="phone"><div class="screen">
+          <div class="scroll">
+            <div class="sb"><span>9:41</span><span class="bat"><i></i></span></div>
+            <div class="m-appbar"><div style="flex:1"><div class="hi">สวัสดี ใบตอง</div><h2>หางาน</h2></div></div>
+            <div class="m-pad"><div class="search"><div class="field"><svg class="ic"><use href="#i-search"/></svg>ชื่องาน ทักษะ ร้าน</div><div class="filter"><svg class="ic"><use href="#i-sliders"/></svg></div></div></div>
+            <div class="jlist" style="margin-top:14px"><div class="jc"><img src="../img/extracted/css-aa2797d10305.webp" alt=""><div><h4>พนักงานแคชเชียร์</h4><div class="emp">มินิมาร์ตประตู 5</div></div><span></span></div></div>
+          </div>
+          <div class="dim"></div>
+          <div class="sheet">
+            <span class="grab"></span>
+            <div class="hd"><h3>ตัวกรอง</h3><span class="x"><svg class="ic"><use href="#i-x"/></svg></span></div>
+            <div class="fgroup"><div class="toggle-row"><span><b>เฉพาะงานที่ไม่ชนตารางเรียน</b>เทียบกับตารางของคุณให้อัตโนมัติ</span><span class="sw"></span></div></div>
+            <div class="fgroup"><b>สถานที่</b><div class="wrapchips"><span class="chip on">ทั้งหมด</span><span class="chip">ในมอ</span><span class="chip">หน้ามอ</span><span class="chip">ออนไลน์</span></div></div>
+            <div class="fgroup"><b>ช่วงเวลา</b><div class="seg"><span>เช้า</span><span>บ่าย</span><span class="on">เย็น</span><span>ส–อา</span></div></div>
+            <div class="fgroup" style="border:0"><b>ค่าจ้างขั้นต่ำ · 60 ฿/ชม.</b><div class="range"><i></i><b></b></div><div class="range-lbl"><span>40 ฿</span><span>200 ฿</span></div></div>
+            <div class="sheet-foot"><span class="btn ghost">ล้าง</span><span class="btn">ดู 12 งาน</span></div>
+          </div>
+          <span class="homebar"></span>
+        </div></div>
+        <div class="ph-cap"><h3>ตัวกรอง (bottom sheet)</h3><p>แทนชิป 2 แถวและส่วน "ตัวกรองเพิ่มเติม" ปุ่มล่างบอกจำนวนงานที่จะเจอก่อนกด และตัวกรองไม่ชนตารางเรียนอยู่บนสุด</p></div>
+      </div>
+
+      <!-- 3. Schedule -->
+      <div class="ph-col">
+        <div class="phone"><div class="screen">
+          <div class="scroll" style="padding-bottom:170px">
+            <div class="sb"><span>9:41</span><span class="bat"><i></i></span></div>
+            <div class="m-appbar"><div style="flex:1"><div class="hi">ธันวาคม 2569 · สัปดาห์ที่ 2</div><h2>ตาราง</h2></div><div class="iconbtn"><svg class="ic"><use href="#i-cal"/></svg></div></div>
+            <div class="m-pad"><div class="seg"><span class="on">ทั้งหมด</span><span>เรียน</span><span>งาน</span></div></div>
+            <div class="week">
+              <span class="day on c w">จ<b>14</b><i></i></span><span class="day c">อ<b>15</b><i></i></span><span class="day c w">พ<b>16</b><i></i></span><span class="day c">พฤ<b>17</b><i></i></span><span class="day">ศ<b>18</b><i></i></span><span class="day w">ส<b>19</b><i></i></span><span class="day">อา<b>20</b><i></i></span>
+            </div>
+            <div class="ai-row"><img src="../img/icons-3d/ai-sparkle.png" alt=""><div><b>ถ่ายรูปตารางเรียนให้ AI อ่าน</b>ไม่ต้องพิมพ์ทีละวิชา</div><svg class="ic"><use href="#i-right"/></svg></div>
+            <div class="agenda" style="margin-top:6px">
+              <div class="slot"><span class="t">09:00<br>11:00</span><div class="ev class"><b>MKT201 การตลาดดิจิทัล</b><span>QS 2204 · ตอน 1</span></div></div>
+              <div class="slot"><span class="t">11:00<br>17:00</span><div class="ev gap"><div><b>ว่าง 6 ชม.</b><span>มี 3 งานที่ลงกะได้</span></div><span class="go">ดูงาน</span></div></div>
+              <div class="slot"><span class="t">17:00<br>20:00</span><div class="ev work"><b>พนักงานร้านกาแฟ</b><span>ร้านกาแฟหน้ามอ · เช็กอินได้ 16:45</span></div></div>
+            </div>
+          </div>
+          <span class="fab" style="width:56px;padding:0;justify-content:center;border-radius:50%" aria-label="เพิ่มวิชา"><svg class="ic" style="width:24px;height:24px"><use href="#i-plus"/></svg></span>
+          <nav class="tabbar" aria-hidden="true">
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-brief"/></svg></span>หางาน</span>
+            <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>ตาราง</span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-doc"/></svg></span>งานของฉัน</span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-chat"/></svg></span>แชท<span class="badge">2</span></span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>ฉัน</span>
+          </nav>
+          <span class="homebar"></span>
+        </div></div>
+        <div class="ph-cap"><h3>ตาราง</h3><p>แถบสัปดาห์มีจุดเสจ = เรียน และจุดส้ม = งาน รายการของวันที่เลือกแสดงช่วงว่างพร้อมปุ่ม "ดูงาน" ซึ่งเป็นจุดขายของแอปที่ตอนนี้ยังไม่มีให้เห็น</p></div>
+      </div>
+
+      <!-- 4. My jobs -->
+      <div class="ph-col">
+        <div class="phone"><div class="screen">
+          <div class="scroll">
+            <div class="sb"><span>9:41</span><span class="bat"><i></i></span></div>
+            <div class="m-appbar"><div style="flex:1"><h2>งานของฉัน</h2></div></div>
+            <div class="m-pad"><div class="seg"><span class="on">ใบสมัคร <small>3</small></span><span>กะงาน</span><span>รายได้</span></div></div>
+            <div class="sum"><div><small>คาดการณ์</small><b>195 ฿</b></div><div class="wait"><small>รอรับรอง</small><b>0 ฿</b></div><div class="ok"><small>จ่ายแล้ว</small><b>375 ฿</b></div></div>
+            <div class="alert"><svg class="ic"><use href="#i-bell"/></svg><span><b>มี 1 ข้อเสนอ</b> รอคุณตอบภายในพรุ่งนี้</span></div>
+            <div class="jlist" style="margin-top:12px">
+              <div class="app">
+                <div class="r1"><img src="../img/extracted/css-e4c4f35de759.webp" alt=""><div><b>ผู้ช่วยทำซับคลิปสั้น</b><small>สตูดิโอแคมปัส · 95 ฿/ชม.</small></div><span class="status offer">ได้ข้อเสนอ</span></div>
+                <div class="steps"><i class="d"></i><i class="d"></i><i class="c"></i><i></i></div>
+                <div class="steplbl">ขั้นถัดไป: <b>ดูเวลาทำงานที่เสนอแล้วตอบรับ</b></div>
+                <div class="acts"><span class="btn sm">ดูข้อเสนอ</span><span class="iconbtn"><svg class="ic"><use href="#i-chat"/></svg></span></div>
+              </div>
+              <div class="app">
+                <div class="r1"><img src="../img/extracted/css-55afc357043f.webp" alt=""><div><b>ผู้ช่วยงานห้องสมุด</b><small>หน่วยงานห้องสมุด · 70 ฿/ชม.</small></div><span class="status int">นัดสัมภาษณ์</span></div>
+                <div class="steps"><i class="d"></i><i class="c"></i><i></i><i></i></div>
+                <div class="steplbl">ขั้นถัดไป: <b>ตกลงวันสัมภาษณ์ในแชท</b></div>
+              </div>
+              <div class="app">
+                <div class="r1"><img src="../img/extracted/css-2e24c63fd7ad.webp" alt=""><div><b>ผู้ช่วยเข้าเล่มรายงาน</b><small>ร้านถ่ายเอกสารประตู 5</small></div><span class="status wait">ลาออกแล้ว</span></div>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar" aria-hidden="true">
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-brief"/></svg></span>หางาน</span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>ตาราง</span>
+            <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-doc"/></svg></span>งานของฉัน</span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-chat"/></svg></span>แชท<span class="badge">2</span></span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>ฉัน</span>
+          </nav>
+          <span class="homebar"></span>
+        </div></div>
+        <div class="ph-cap"><h3>งานของฉัน</h3><p>รวมหน้าใบสมัครกับหน้ารายได้ไว้ด้วยกัน สรุปเงินอยู่ในแถวเดียว ใบสมัครแต่ละใบบอกขั้นถัดไปเป็นประโยคเดียว และมีปุ่มหลักแค่ปุ่มเดียว</p></div>
+      </div>
+
+      <!-- 5. Me -->
+      <div class="ph-col">
+        <div class="phone"><div class="screen">
+          <div class="scroll">
+            <div class="sb"><span>9:41</span><span class="bat"><i></i></span></div>
+            <div class="m-appbar"><div style="flex:1"><h2>ฉัน</h2></div><div class="iconbtn"><svg class="ic"><use href="#i-gear"/></svg></div></div>
+            <div class="prof"><span class="avatar big">บ</span><div><h2>ใบตอง</h2><small>ใบตอง วัฒนกิจ · การตลาด ปี 2</small><span class="code">NU-DEMO-001</span></div></div>
+            <div class="meter"><div class="hd"><span>โปรไฟล์ครบ</span><b>80%</b></div><div class="track"><i></i></div><p>เพิ่มอีก 2 ทักษะ งานแนะนำจะตรงกับคุณมากขึ้น</p></div>
+            <div class="glabel">โปรไฟล์</div>
+            <div class="group">
+              <div class="row"><span class="ri o"><svg class="ic"><use href="#i-user"/></svg></span><span>ข้อมูลนิสิต</span><svg class="ic"><use href="#i-right"/></svg></div>
+              <div class="row"><span class="ri s"><svg class="ic"><use href="#i-star"/></svg></span><span>ทักษะและความสนใจ</span><em>2</em><svg class="ic"><use href="#i-right"/></svg></div>
+              <div class="row"><span class="ri b"><svg class="ic"><use href="#i-book"/></svg></span><span>พอร์ต Work &amp; Grow</span><svg class="ic"><use href="#i-right"/></svg></div>
+            </div>
+            <div class="glabel">กิจกรรม</div>
+            <div class="group">
+              <div class="row"><span class="ri s"><svg class="ic"><use href="#i-book"/></svg></span><span>ประกาศติวของฉัน</span><em>4</em><svg class="ic"><use href="#i-right"/></svg></div>
+              <div class="row"><span class="ri g"><svg class="ic"><use href="#i-flag"/></svg></span><span>เรื่องที่แจ้ง</span><svg class="ic"><use href="#i-right"/></svg></div>
+            </div>
+            <div class="glabel"></div>
+            <div class="group"><div class="row danger"><span class="ri"><svg class="ic"><use href="#i-out"/></svg></span><span>ออกจากระบบ</span></div></div>
+          </div>
+          <nav class="tabbar" aria-hidden="true">
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-brief"/></svg></span>หางาน</span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>ตาราง</span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-doc"/></svg></span>งานของฉัน</span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-chat"/></svg></span>แชท<span class="badge">2</span></span>
+            <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>ฉัน</span>
+          </nav>
+          <span class="homebar"></span>
+        </div></div>
+        <div class="ph-cap"><h3>ฉัน</h3><p>รายการแบบกลุ่มสไตล์ iOS Settings รวม "เรื่องที่แจ้ง" ที่บนมือถือเคยหาไม่เจอ และย้ายปุ่มออกจากระบบมาไว้ล่างสุด</p></div>
+      </div>
+
+      <!-- 6. Chat list -->
+      <div class="ph-col">
+        <div class="phone"><div class="screen">
+          <div class="scroll">
+            <div class="sb"><span>9:41</span><span class="bat"><i></i></span></div>
+            <div class="m-appbar"><div style="flex:1"><h2>แชท</h2></div></div>
+            <div class="m-pad"><div class="search" style="margin-top:0"><div class="field"><svg class="ic"><use href="#i-search"/></svg>ค้นหาชื่อร้าน</div></div></div>
+            <div style="margin-top:8px">
+              <div class="row" style="min-height:76px;padding:0 16px;background:var(--o50)"><img src="../img/extracted/css-e4c4f35de759.webp" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><span style="min-width:0"><b style="display:block;font-size:16px">สตูดิโอแคมปัส</b><span style="display:block;font-size:14px;color:var(--g700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ส่งข้อเสนอเวลางานทำซับแล้วนะครับ</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none"><em style="font-size:13px;color:var(--o800);font-style:normal;font-weight:600">10:24</em><span class="badge" style="position:static;min-width:22px;height:22px;border-radius:11px;background:var(--o600);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center">1</span></span></div>
+              <div class="row" style="min-height:76px;padding:0 16px"><img src="../img/extracted/css-55afc357043f.webp" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><span style="min-width:0"><b style="display:block;font-size:16px">หน่วยงานห้องสมุด</b><span style="display:block;font-size:14px;color:var(--g700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">เยี่ยมเลยครับ เตรียมบัตรนิสิตมาด้วย</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none"><em style="font-size:13px;color:var(--o800);font-style:normal;font-weight:600">เมื่อวาน</em><span class="badge" style="position:static;min-width:22px;height:22px;border-radius:11px;background:var(--o600);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center">1</span></span></div>
+              <div class="row" style="min-height:76px;padding:0 16px"><img src="../img/extracted/css-aa2797d10305.webp" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><span style="min-width:0"><b style="display:block;font-size:16px;font-weight:500">มินิมาร์ตประตู 5</b><span style="display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">คุณ: ได้รับยอดเงินเรียบร้อยแล้วค่ะ</span></span><em style="font-size:13px;color:var(--muted);font-style:normal">จ.</em></div>
+              <div class="row" style="min-height:76px;padding:0 16px"><img src="../img/extracted/css-2e24c63fd7ad.webp" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover"><span style="min-width:0"><b style="display:block;font-size:16px;font-weight:500">ร้านถ่ายเอกสารประตู 5</b><span style="display:block;font-size:14px;color:var(--muted)">ยังไม่มีข้อความ</span></span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 32px 0;gap:6px">
+              <img src="../img/mascot/elephant-wave.webp" alt="" style="width:96px;height:96px;object-fit:contain">
+              <p style="font-size:15px;color:var(--muted)">ร้านจะทักมาที่นี่หลังคุณสมัครงาน</p>
+            </div>
+          </div>
+          <nav class="tabbar" aria-hidden="true">
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-brief"/></svg></span>หางาน</span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>ตาราง</span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-doc"/></svg></span>งานของฉัน</span>
+            <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-chat"/></svg></span>แชท<span class="badge">2</span></span>
+            <span class="tab"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>ฉัน</span>
+          </nav>
+          <span class="homebar"></span>
+        </div></div>
+        <div class="ph-cap"><h3>แชท</h3><p>รายชื่อห้องแสดงเต็มความกว้าง ไม่มีการ์ดครอบ แถวที่ยังไม่อ่านมีพื้นส้มอ่อนและ badge ส่วนมาสคอตใช้ในจุดที่ยังมีที่ว่าง</p></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= BANNERS ================= -->
+<section class="block" id="banner">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">แบนเนอร์บนหน้าหางาน</span>
+      <h2>แทนแบนเนอร์ 370px ด้วยแบนเนอร์สูงไม่เกิน 110px</h2>
+      <p>ทำไว้ 3 แบบ ใช้ขนาดเดียวกัน (กว้างเต็มจอลบขอบ 16px สูง 104–112px) ทุกแบบมี CTA เดียว และตัวหนังสือบนพื้นต้องมี contrast อย่างน้อย 4.5:1 ใช้หมุนเวียนตามสถานการณ์ได้</p>
+    </div>
+    <div class="banners">
+      <div class="bcard">
+        <div class="stage"><div class="bn a"><div class="txt"><h4>6 งานลงกะได้<br>ไม่ชนตารางเรียน</h4><span class="cta">ดูเลย <svg class="ic" style="width:16px;height:16px"><use href="#i-right"/></svg></span></div><img src="../img/mascot/elephant-search.webp" alt=""></div></div>
+        <h3>A · มาสคอตดินปั้น (แนะนำ)</h3>
+        <p>ใช้พื้นแสดไล่สีอ่อนและช้างตัวเดิมในท่าค้นหา ให้ความรู้สึกเดียวกับหน้า landing ที่ทำไว้ดีแล้ว</p>
+        <ul><li>ตัวหนังสือ #1C1A18 บน #FFEEDF ได้ contrast ราว 16:1</li><li>ใช้เป็นแบนเนอร์หลักของหน้าหางาน</li></ul>
+      </div>
+      <div class="bcard">
+        <div class="stage"><div class="bn b"><span class="big">6</span><div class="txt"><h4>งานว่างตรงตารางคุณสัปดาห์นี้</h4><span class="cta">ดูงานทั้งหมด</span></div><img src="../img/icons-3d/step-calendar.png" alt=""></div></div>
+        <h3>B · ตัวเลขใหญ่</h3>
+        <p>ตัวเลขเป็นพระเอก ใช้พื้น #C94F06 (สีปุ่มหลัก) จะเหมาะกับช่วงที่มีข่าวหรือจำนวนงานที่อยากเน้น</p>
+        <ul><li>ตัวหนังสือขาวบน #C94F06 ได้ราว 4.6:1 ผ่าน AA</li><li>ไม่ควรใช้บ่อย เพราะจะไปแข่งกับปุ่มส้ม</li></ul>
+      </div>
+      <div class="bcard">
+        <div class="stage"><div class="bn c"><div class="txt"><h4>ติดวิชาไหน<br>มีรุ่นพี่ช่วยติว</h4><span class="cta">หาติวเตอร์ <svg class="ic" style="width:16px;height:16px"><use href="#i-right"/></svg></span></div><img src="../img/extracted/js-35d67bd1e300.webp" alt="" style="width:120px;height:100px;object-fit:cover;object-position:60% 50%;margin:0 -12px 0 auto;align-self:center"></div></div>
+        <h3>C · เสจ ติวเตอร์</h3>
+        <p>ใช้สีเสจซึ่งเป็นสีรองของแบรนด์ คู่กับภาพดินปั้นติวเตอร์ที่มีอยู่แล้ว เอาไว้พาคนไปที่ segment ติวเตอร์ช่วงใกล้สอบ</p>
+        <ul><li>ตัวหนังสือ #2D4E38 บน #EAF2EC ได้ราว 9:1</li><li>ช่วยให้สีในแอปไม่เป็นส้มทั้งหมด</li></ul>
+      </div>
+    </div>
+    <div class="rule-list">
+      <div class="rule"><b>สูงไม่เกิน 112px</b>หลังแบนเนอร์ต้องยังเห็นการ์ดงานใบแรกในจอแรก</div>
+      <div class="rule"><b>หัวเรื่อง 2 บรรทัดไม่เกิน 17px</b>ภาษาไทยต้องเว้นบรรทัดสูงกว่าปกติ ใช้ line-height 1.35</div>
+      <div class="rule"><b>CTA เดียว</b>ทำให้ทั้งแบนเนอร์กดได้ ลูกศรมีไว้บอกว่ากดได้เท่านั้น</div>
+      <div class="rule"><b>ปิดได้ หรือแสดงเฉพาะครั้งแรก</b>ผู้ใช้ที่เข้าทุกวันไม่จำเป็นต้องเห็นซ้ำทุกครั้ง</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NATIVE ================= -->
+<section class="block" id="native">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">ชั้นแพลตฟอร์ม (mobile-native)</span>
+      <h2>ส่วนที่ทำให้รู้สึกเป็นแอปทำไว้เกือบครบแล้ว</h2>
+      <p>ไล่เช็กกับ <code>index.html</code> และ <code>css/07-mobile-native.css</code> ส่วนใหญ่ผ่านแล้ว อาการอึดอัดจึงมาจากเลย์เอาต์ ไม่ได้มาจากชั้นนี้</p>
+    </div>
+    <div class="checks">
+      <div class="check ok"><svg class="ic"><use href="#i-check"/></svg><span>viewport-fit=cover และ interactive-widget<small>ไม่ได้ปิดการซูม ผ่านเกณฑ์ a11y</small></span></div>
+      <div class="check ok"><svg class="ic"><use href="#i-check"/></svg><span>-webkit-tap-highlight-color: transparent<small>กดแล้วไม่มีสีเทากระพริบ และมี :active scale 0.97 แทน</small></span></div>
+      <div class="check ok"><svg class="ic"><use href="#i-check"/></svg><span>ช่องกรอก 16px บน pointer: coarse<small>iOS จะไม่ซูมตอนแตะช่องกรอก</small></span></div>
+      <div class="check ok"><svg class="ic"><use href="#i-check"/></svg><span>touch-action: manipulation และ user-select: none บนปุ่ม<small>ไม่มีดีเลย์ 300ms กดค้างแล้วไม่เลือกข้อความ</small></span></div>
+      <div class="check ok"><svg class="ic"><use href="#i-check"/></svg><span>safe-area บนส่วนหัวและเมนูล่าง<small>env(safe-area-inset-*) ครบทั้งบนและล่าง</small></span></div>
+      <div class="check ok"><svg class="ic"><use href="#i-check"/></svg><span>overscroll-behavior บน html และในแชท<small>ไม่มีปัญหาดึงแล้วรีเฟรชทั้งหน้า</small></span></div>
+      <div class="check ok"><svg class="ic"><use href="#i-check"/></svg><span>:hover อยู่ใน @media (hover: hover)<small>แตะแล้วไม่มีสถานะ hover ค้าง</small></span></div>
+      <div class="check no"><svg class="ic"><use href="#i-alert"/></svg><span>ยังไม่มีแถบ CTA ติดล่าง<small>หน้ารายละเอียดงานและข้อเสนอ ต้องใช้ padding-bottom: calc(12px + env(safe-area-inset-bottom))</small></span></div>
+      <div class="check no"><svg class="ic"><use href="#i-alert"/></svg><span>ยังไม่ได้ตั้ง enterkeyhint<small>ช่องค้นหาใช้ "search" ช่องแชทใช้ "send"</small></span></div>
+      <div class="check no"><svg class="ic"><use href="#i-alert"/></svg><span>ยังไม่ได้ลองบนเครื่องจริง<small>ทั้งหมดนี้เช็กจากโค้ดและ emulator ส่วนอาการ hover ค้าง คีย์บอร์ดบังช่อง หรือ safe area ต้องลองบน iPhone/Android จริงผ่าน LAN IP</small></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLAN ================= -->
+<section class="block" id="plan">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">ลำดับการแก้</span>
+      <h2>เริ่มจาก CSS ที่เห็นผลทันที แล้วค่อยปรับโครง</h2>
+      <p>ทุกข้อมีผลเฉพาะจอเล็กกว่า 600px บนคอมและไอแพดหน้าตาไม่เปลี่ยน</p>
+    </div>
+    <div class="plan">
+      <div class="pcol p0">
+        <div class="ph"><b>รอบ 1 · CSS อย่างเดียว</b><span>ราว 1 วัน</span></div>
+        <ol>
+          <li>ลบขอบ เงา และ padding ของการ์ด section บนมือถือ ให้เหลือการ์ดแค่ชั้นเดียว</li>
+          <li>เว้นขอบหน้า 16px และไล่เปลี่ยนตัวหนังสือ 11–13px เป็น <code>--text-sm</code> (14px) โดยยกเว้นป้ายกับ badge</li>
+          <li>ซ่อนคำอธิบาย มาสคอต และไอคอนในหัวหน้าบนมือถือ ให้เหลือชื่อหน้าขนาด 26px</li>
+          <li>ซ่อน <code>#sign-out</code> และ footer บนมือถือ</li>
+          <li>ปุ่มหลักกว้างเต็มแถว สูง 48–52px และปุ่มรองมีพื้นที่กดอย่างน้อย 44px</li>
+          <li>เมนูล่าง: แท็บที่เลือกมีแค่ pill หลังไอคอน และเอาพื้นส้มที่ระบายทั้งช่องออก</li>
+        </ol>
+      </div>
+      <div class="pcol p1">
+        <div class="ph"><b>รอบ 2 · ปรับโครงหน้า</b><span>2–3 วัน</span></div>
+        <ol>
+          <li>เพิ่มการ์ดงานแบบแถวใน <code>jobCard()</code> โดยใช้คลาส <code>.job-card--row</code> บนมือถือ</li>
+          <li>แถบ "สมัครงาน" ติดล่างในหน้ารายละเอียด และซ่อนเมนูล่างในหน้านั้น</li>
+          <li>ทำ bottom sheet ตัวกรองด้วย <code>&lt;dialog&gt;</code> เดิมในหน้า</li>
+          <li>ปรับ <code>menus.student</code> ใน <code>js/data/fixtures.js</code> ให้เหลือ 5 แท็บ เพิ่มแชท และย้ายติวเตอร์ไปเป็น segment</li>
+          <li>ย่อการ์ดใบสมัครให้มีปุ่มหลักปุ่มเดียว และย้ายปุ่มปฏิเสธไปไว้ในหน้าข้อเสนอ</li>
+        </ol>
+      </div>
+      <div class="pcol p2">
+        <div class="ph"><b>รอบ 3 · หน้าที่ต้องคิดใหม่</b><span>3–4 วัน</span></div>
+        <ol>
+          <li>หน้าตารางบนมือถือ: แถบเลือกวัน รายการของวัน ช่วงว่างพร้อมปุ่มดูงาน FAB และ sheet แก้วิชา</li>
+          <li>แท็บ "งานของฉัน" รวมใบสมัคร กะงาน และรายได้ พร้อมการ์ดสรุปเงิน</li>
+          <li>แท็บ "ฉัน" แบบรายการกลุ่ม แถบโปรไฟล์ครบ % และประกาศติวของฉัน</li>
+          <li>แบนเนอร์หางานแบบ A/B/C</li>
+          <li>ลองบนเครื่องจริง ทั้ง iPhone รุ่นเก่า และ Android ราคาประหยัด</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REFS ================= -->
+<section class="block" id="refs">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">อ้างอิง</span>
+      <h2>แอปและแนวทางที่ใช้เทียบ</h2>
+      <p>ใช้เป็นแนวทางเรื่องลำดับข้อมูลและรูปแบบการใช้งานเท่านั้น หน้าตาในเอกสารนี้วาดใหม่ทั้งหมดด้วยสีของ HappiU</p>
+    </div>
+    <div class="refs">
+      <div class="refc"><b>Indeed · JobsDB</b><p>การ์ดงานที่กวาดตาอ่านเร็ว ปุ่ม Apply ติดล่าง และหน้า My jobs ที่บอกสถานะในบรรทัดเดียว</p><div class="use">→ การ์ดงานแบบแถว และหน้างานของฉัน</div></div>
+      <div class="refc"><b>JobThai</b><p>ใช้สีส้มกับ action หลัก และค้นหางานจากทำเลที่ใกล้ตัว</p><div class="use">→ ชิป ในมอ / หน้ามอ และระยะทางจาก มน.</div></div>
+      <div class="refc"><b>LinkedIn Jobs</b><p>แสดงสั้นๆ ว่าตรงกับโปรไฟล์ตรงไหน และบอกความน่าเชื่อถือของบริษัท</p><div class="use">→ กล่อง "ทำไมงานนี้เหมาะกับคุณ" และป้ายรับรองโดย มน.</div></div>
+      <div class="refc"><b>Airbnb · Grab · LINE MAN</b><p>ตัวกรองแบบ bottom sheet ที่มีปุ่มบอกจำนวนผลลัพธ์ และแถบจองติดล่าง</p><div class="use">→ sheet ตัวกรอง และ CTA ติดล่าง</div></div>
+      <div class="refc"><b>Google Calendar · Apple Calendar</b><p>บนมือถือใช้แถบสัปดาห์คู่กับรายการของวัน ไม่แสดงกริด 7 วัน</p><div class="use">→ หน้าตารางบนมือถือ</div></div>
+      <div class="refc"><b>iOS Settings · LINE · Messenger</b><p>รายการแบบกลุ่ม และรายชื่อห้องแชทแบบเต็มความกว้าง</p><div class="use">→ แท็บ ฉัน และแท็บแชท</div></div>
+      <div class="refc"><b>Material 3 · Apple HIG</b><p>Navigation bar / Tab bar ควรมี 3–5 ปลายทาง พื้นที่กดขั้นต่ำ 48dp / 44pt และ bottom sheet</p><div class="use">→ เมนูล่าง 5 แท็บ และขนาดปุ่ม</div></div>
+      <div class="refc"><b>รวมแอปหางาน 4 เจ้า (ในโปรเจกต์)</b><p>สรุปเดิมใน <a href="../references/job-app-uxui-reference/index.html">references/job-app-uxui-reference</a></p><div class="use">→ ใช้ประกอบกับเอกสารนี้</div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="doc"><div class="wrap">HappiU · ตรวจ UX/UI บนมือถือ · ภาพหน้าจอ "ตอนนี้" ถ่ายจากเว็บแอปในเครื่อง (บัญชีทดลอง ใบตอง) ที่ 390×844 · ดีไซน์ใหม่เป็นต้นแบบ HTML ยังไม่ได้แก้โค้ดของแอปจริง</div></footer>
+</body>
+</html>

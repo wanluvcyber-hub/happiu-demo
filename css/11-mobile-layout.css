@@ -1,0 +1,199 @@
+/* =====================================================================
+   HappiU — Phone layout (loaded last, < 600px only)
+   Desktop and iPad keep their layouts. On phones the desktop structure was
+   being squeezed into one column: cards nested 3 deep, 250–500px page
+   banners, 11–13px Thai text and 550px job cards. This file re-orders the
+   same markup for a phone. Audit: prototypes/mobile-ux-audit.html
+   ===================================================================== */
+
+@media (max-width: 599px) {
+
+  /* ---------- 1. Chrome: header, footer, bottom nav ---------- */
+  /* Sign-out moves out of the header (still reachable on desktop / profile);
+     the footer is noise inside an app with a tab bar. */
+  .mast .sign-out { display: none !important; }
+  body:not([data-page="landing"]) > .footer { display: none; }
+
+  /* Tab labels were 10.2px — the smallest text in the app */
+  body[data-role] #nav .nav-link .nav-phone { font-size: 0.75rem; line-height: 1.3; }
+  #nav .nav-link { gap: 4px; }
+  /* Active tab: tinted pill behind the icon only, not a filled box */
+  body[data-role] #nav .nav-link[aria-current="page"] {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+    color: var(--color-primary-hover) !important;
+    font-weight: 700;
+  }
+  body[data-role] #nav .nav-link[aria-current="page"] .nav-icon {
+    background: var(--role-tint) !important;
+    color: var(--role-ink) !important;
+    box-shadow: none !important;
+  }
+  #nav .nav-icon { width: 52px; height: 30px; border-radius: 15px; background: transparent; box-shadow: none; }
+
+  /* ---------- 2. Gutters: one card level, 16px page edge ---------- */
+  .wrap.app { width: auto; padding-inline: 16px; }
+  /* Wrapper sections that only group cards lose their own card chrome */
+  section.recommendations,
+  section.panel.my-tutors-spotlight,
+  section.panel.work-job-card {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+  section.recommendations { margin-bottom: 28px; }
+  section.recommendations > .section-head { margin-bottom: 12px; }
+
+  /* ---------- 3. Page headers: large title, no banner ---------- */
+  body[data-role] .pagehead:not(.home-hero-rich):not(.tutor-hero-rich) {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 4px 0 0 !important;
+    margin-bottom: 14px !important;
+    min-height: 0 !important;
+  }
+  .pagehead::before, .pagehead::after { display: none !important; }
+  .pagehead .pagehead-badge,
+  .pagehead .pagehead-mascot,
+  .pagehead .pagehead-art { display: none !important; }
+  .pagehead .pagehead-main { gap: 0 !important; }
+  .pagehead h1 { font-size: 1.625rem !important; line-height: 1.3 !important; color: var(--color-text) !important; }
+  .pagehead p { font-size: 0.9375rem !important; color: var(--color-text-muted) !important; margin-top: 2px; }
+  /* Page purpose lines are for first visits on desktop; keep the subtitle only
+     where it carries data (job detail = employer name). */
+  body:not([data-page="detail"]) .pagehead:not(.home-hero-rich):not(.tutor-hero-rich) p { display: none; }
+
+  /* Student home: greeting + title + one useful line (was a 370px banner) */
+  body[data-role="student"] .pagehead.home-hero-rich {
+    display: block !important;
+    min-height: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 4px 0 0 !important;
+    margin-bottom: 18px !important;
+    color: var(--color-text) !important;
+  }
+  .home-hero-rich .home-hero-visual { display: none !important; }
+  .home-hero-rich .home-hero-eyebrow {
+    background: none !important; border: 0 !important; padding: 0 !important;
+    color: var(--color-text-muted) !important; font-size: 0.9375rem !important; font-weight: 500 !important;
+  }
+  body[data-role="student"] .pagehead.home-hero-rich h1 { font-size: 1.625rem !important; color: var(--color-text) !important; margin: 2px 0 10px !important; }
+  body[data-role="student"] .pagehead.home-hero-rich p {
+    display: block;
+    margin: 0 !important; padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--color-accent-soft); color: var(--color-accent-soft-ink) !important;
+    font-size: 0.9375rem !important; line-height: 1.5 !important;
+  }
+  body[data-role="student"] .pagehead.home-hero-rich p strong { color: inherit !important; }
+  .home-hero-rich .home-hero-actions { display: none !important; } /* ตาราง is a tab; "ดูงานทั้งหมด" is one scroll away */
+
+  /* Tutors: title + search, no 500px hero */
+  body[data-role] .pagehead.tutor-hero-rich {
+    display: block !important;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    padding: 4px 0 0 !important; margin-bottom: 16px !important; min-height: 0 !important;
+    color: var(--color-text) !important;
+  }
+  .tutor-hero-rich .tutor-hero-visual,
+  .tutor-hero-rich .tutor-hero-stats,
+  .tutor-hero-rich .tutor-hero-eyebrow,
+  .tutor-hero-rich p { display: none !important; }
+  .tutor-hero-rich h1 { font-size: 1.625rem !important; color: var(--color-text) !important; margin: 0 0 10px !important; }
+  .tutor-hero-rich :is(.primary, button) { min-height: 44px; }
+
+  /* Browse first, manage later: on a phone the thing you came for goes on top */
+  body[data-page="tutors"] main,
+  body[data-page="schedule"] main { display: flex; flex-direction: column; }
+  body[data-page="tutors"] main > .my-tutors-spotlight { order: 5; margin-top: 24px; }
+  body[data-page="schedule"] main > .tt2d-tools-grid { order: 5; margin-top: 20px; }
+  body[data-page="schedule"] main > .actions { order: 4; }
+
+  /* Income: three stacked tiles → one row */
+  .stats.income-stats { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0 !important; padding: 0 !important; overflow: hidden; }
+  .stats.income-stats > div { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 12px 10px !important; min-height: 0 !important; }
+  .stats.income-stats > div + div { border-left: 1px solid var(--color-border) !important; }
+
+  /* ---------- 4. Job card: 550px → about 200px ---------- */
+  /* Same markup as desktop. The photo moves to the detail page, the "พาร์ทไทม์"
+     pill (on every card) goes, facts sit on one line, and the whole card is the
+     tap target instead of a separate "ดูรายละเอียด" link. */
+  .job-card {
+    position: relative;
+    padding: 14px !important;
+    gap: 8px !important;
+    border-radius: 18px !important;
+    contain-intrinsic-size: auto 210px;
+  }
+  .job-card .job-card-photo { display: none !important; }
+  .job-card .job-type-pills { order: 3; margin: 0 !important; padding: 0 !important; }
+  .job-card .job-type-pills .tag.info { display: none; }
+  .job-card .job-card-top { padding: 0 !important; gap: 12px !important; align-items: flex-start !important; }
+  .job-card .job-emblem { width: 52px !important; height: 52px !important; border-radius: 14px !important; flex: none; }
+  .job-card .job-card-top h3 { font-size: 1.0625rem !important; line-height: 1.4 !important; margin: 0 !important; }
+  .job-card .job-card-top .helper { font-size: 0.875rem !important; margin: 2px 0 0 !important; }
+  .job-card .job-card-facts {
+    order: 2;
+    display: flex !important; flex-wrap: wrap; align-items: center;
+    gap: 4px 14px !important; padding: 0 !important; margin: 0 !important;
+  }
+  .job-card .job-card-facts .pay { order: -1; width: 100%; font-size: 1.0625rem !important; margin: 0 !important; }
+  .job-card .job-card-facts .job-meta { margin: 0 !important; }
+  /* Match box → one chip line (the % and the first reason) */
+  .job-card .recommendation-summary {
+    order: 1;
+    padding: 8px 12px !important; margin: 0 !important;
+    border-radius: 12px !important; box-shadow: none !important;
+  }
+  .job-card .recommendation-summary :is(ul, .match-meter) { display: none !important; }
+  .job-card .recommendation-summary .match-heading { margin: 0 !important; align-items: center !important; }
+  .job-card .recommendation-summary .match-heading > span { font-size: 0.875rem !important; }
+  .job-card .job-card-footer {
+    order: 4;
+    border: 0 !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important;
+  }
+  .job-card .job-card-footer:not(:has(.tag)) { display: none !important; }
+  .job-card .job-card-footer .text-button { display: none !important; }
+  /* Whole card is the link: stretch the title button's hit area over the card */
+  .job-card .job-title { position: static !important; }
+  .job-card .job-title::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+  .job-card :is(a, .job-location-button, .job-card-footer .tag) { position: relative; z-index: 2; }
+
+  /* ---------- 5. Job detail: apply bar stays on screen ---------- */
+  body[data-page="detail"] .back .text-button { min-height: 44px; font-size: 0.9375rem; }
+  body[data-page="detail"] .jdb-cta {
+    position: fixed;
+    left: 0; right: 0;
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px)); /* sits on top of the tab bar */
+    z-index: 35;
+    margin: 0 !important;
+    padding: 10px 16px;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -6px 18px rgb(46 34 22 / 0.08);
+  }
+  body[data-page="detail"] .jdb-cta :is(.primary, button, a) { min-height: 50px; width: 100%; font-size: 1.0625rem; border-radius: 14px; }
+  body[data-page="detail"] main { padding-bottom: 84px; }
+  body[data-page="detail"] .notice-pop { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+
+  /* ---------- 6. Minimum readable size for Thai (14px body/meta, 13px chips) ---------- */
+  main :is(.helper, p.helper, .job-meta, .job-location-button, .chat-room-preview,
+           .app-timeline-toggle, .work-session-item p, .profile-info-cell span,
+           .contact-label, .m1-factor-meta, .m1-factor-meta strong, .jdb-est) { font-size: 0.875rem !important; }
+  main :is(.tag, .tag > span, .hstep-label, .timeline-marker, .jdb-eyebrow, .jdb-chip span,
+           .profile-skill-pill, .nu-id-code, .profile-faculty-tag, .tutor-own-chip,
+           .chat-room-status, .work-photo-thumb span) { font-size: 0.8125rem !important; }
+  main .filters .chip, main .period-choice { font-size: 0.875rem !important; min-height: 40px; }
+
+  /* ---------- 7. Touch targets ---------- */
+  .mast :is(.account, .nav-collapse-btn) { min-height: 44px; }
+  main :is(.actions, .my-tutor-row-actions, .tutor-card-own-actions) :is(button, a) { min-height: 44px; }
+  /* Login + other single primary submits: full-width thumb target */
+  body.at-login main form :is(button[type="submit"], .primary) { width: 100%; min-height: 50px; justify-content: center; }
+}
