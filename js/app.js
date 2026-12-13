@@ -954,33 +954,29 @@ function studentHome() {
     ? ranked.filter(({match}) => match && match.nonConflictingShifts.length > 0).length
     : 0;
   const hasSchedule = Boolean(student && Array.isArray(student.schedule) && student.schedule.length > 0);
+  const studentName = html(student?.nick || student?.name || "");
   const heroLine = hasSchedule
-    ? 'เปิดรับ <strong>' + openJobs.length + '</strong> งาน ตอนนี้มี <strong>' + freeJobCount + '</strong> งานที่ลงกะได้โดยไม่ชนตารางเรียน'
-    : 'เปิดรับ <strong>' + openJobs.length + '</strong> งาน เพิ่มตารางเรียนไว้เพื่อดูเฉพาะกะที่ไม่ชนเวลาเรียน';
+    ? 'สวัสดี' + studentName + ' ตอนนี้เปิดรับ <strong>' + openJobs.length + '</strong> งาน มี <strong>' + freeJobCount + '</strong> งานที่ลงกะได้โดยไม่ชนตารางเรียน'
+    : 'สวัสดี' + studentName + ' ตอนนี้เปิดรับ <strong>' + openJobs.length + '</strong> งาน เพิ่มตารางเรียนไว้เพื่อกรองเฉพาะกะที่ลงได้';
 
   const isFreeFiltered = filters.duration === "free" && !hasSlotFilter;
-  const freeChipHtml = hasSchedule
-    ? '<button type="button" class="home-hero-free-chip' + (isFreeFiltered ? ' is-active' : '') +
-      '" data-action="hero-free-jobs" aria-pressed="' + isFreeFiltered + '">' +
-      '<span class="home-hero-free-ic" aria-hidden="true">' + icon("check") + '</span>' +
-      '<span><strong>' + freeJobCount + '</strong> งานไม่ชนตารางเรียน</span>' +
-      '<em aria-hidden="true">' + (isFreeFiltered ? 'กำลังกรอง' : 'กดกรอง →') + '</em></button>'
-    : "";
+  const heroActions = hasSchedule
+    ? '<button type="button" class="home-hero-link is-primary' + (isFreeFiltered ? ' is-active' : '') +
+        '" data-action="hero-free-jobs" aria-pressed="' + isFreeFiltered + '">' +
+        (isFreeFiltered ? 'แสดงงานทั้งหมด (' + openJobs.length + ')' : 'ดู ' + freeJobCount + ' งานที่ไม่ชนเรียน') + '</button>' +
+      '<button type="button" class="home-hero-link" data-route="schedule">' + icon("calendar") + 'ตารางเรียนของฉัน</button>'
+    : '<button type="button" class="home-hero-link is-primary" data-route="schedule">' + icon("calendar") + 'เพิ่มตารางเรียน</button>' +
+      '<a class="home-hero-link" href="#all-jobs">ดูงานทั้งหมด (' + openJobs.length + ')</a>';
 
   const homeHero = student ? (
     '<header class="pagehead pagehead-illustrated home-hero-rich" data-page="home">' +
       '<div class="home-hero-copy">' +
-        '<span class="home-hero-eyebrow">สวัสดี ' + html(student.nick || student.name) + '</span>' +
         '<h1>หางานพาร์ตไทม์</h1>' +
         '<p>' + heroLine + '</p>' +
-        '<div class="home-hero-actions">' +
-          freeChipHtml +
-          '<button type="button" class="home-hero-link is-primary" data-route="schedule">' + icon("calendar") + (hasSchedule ? 'ดูตารางเรียน' : 'เพิ่มตารางเรียน') + '</button>' +
-          '<a class="home-hero-link" href="#all-jobs">ดูงานทั้งหมด (' + openJobs.length + ')</a>' +
-        '</div>' +
+        '<div class="home-hero-actions">' + heroActions + '</div>' +
       '</div>' +
       '<div class="home-hero-visual" aria-hidden="true">' +
-        '<img class="home-hero-art" src="' + campusClayArt + '" alt="" width="250" height="196" fetchpriority="high" decoding="async">' +
+        '<img class="home-hero-art" src="' + campusClayArt + '" alt="" width="240" height="190" fetchpriority="high" decoding="async">' +
       '</div>' +
     '</header>'
   ) : "";
