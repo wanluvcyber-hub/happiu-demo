@@ -28,7 +28,11 @@ const icons = {
   calendar:'<rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-12 4h2m4 0h2m-8 3h2"/>',
   briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12a20 20 0 0 0 18 0m-9 1v3"/>',
   wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M21 11h-6a2 2 0 1 0 0 4h6m-5-2h.01"/>',
-  pin:'<path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>'
+  pin:'<path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
+  chat:'<path d="M20 11.5a7.8 7.8 0 0 1-8 7.6H5l1.3-3.6A7 7 0 0 1 4 11.5a8 8 0 0 1 16 0Z"/>',
+  sliders:'<path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  chevron:'<path d="m9 6 6 6-6 6"/>',
+  logout:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/>'
 };
 const menus = {
   student:[["home","หางาน","briefcase"],["tutors","หาติวเตอร์","person"],["schedule","ตารางเรียนและงาน","calendar"],["applications","ใบสมัคร","list"],["work","เวลาทำงานและรายได้","wallet"],["profile","โปรไฟล์","person"],["reports","เรื่องที่แจ้ง","flag"]],

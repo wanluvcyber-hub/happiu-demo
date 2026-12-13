@@ -197,3 +197,224 @@
   /* Login + other single primary submits: full-width thumb target */
   body.at-login main form :is(button[type="submit"], .primary) { width: 100%; min-height: 50px; justify-content: center; }
 }
+
+/* =====================================================================
+   Round 2–3: phone navigation and the screens that change shape
+   ===================================================================== */
+
+/* ---------- Tab bar: 5 student destinations (bar itself starts at 640px in 01-base) ---------- */
+.nav-phone-only { display: none !important; }
+.nav-badge { display: none; }
+.phone-seg, .schedule-agenda, .me-menu,
+.filter-open, .filter-sheet-head, .filter-sheet-foot, .filter-sheet-backdrop { display: none; }
+.filter-sheet { display: contents; }
+
+@media (max-width: 640px) {
+  body:not(.at-chat) #nav .nav-link.nav-phone-only,
+  body.at-chat.chat-list-view #nav .nav-link.nav-phone-only { display: grid !important; }
+  #nav .nav-icon { position: relative; }
+  #nav .nav-badge {
+    display: block; position: absolute; top: -3px; left: calc(50% + 6px);
+    min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+    border-radius: 9px; border: 2px solid var(--color-surface);
+    background: var(--orange-600); color: #fff;
+    font-size: 11px; font-weight: 700; line-height: 14px; text-align: center;
+  }
+  /* tutors → หางาน, work → งานของฉัน, reports → ฉัน */
+  body[data-role] #nav .nav-link.is-phone-current { background: transparent !important; color: var(--color-primary-hover) !important; font-weight: 700; }
+  body[data-role] #nav .nav-link.is-phone-current .nav-icon { background: var(--role-tint) !important; color: var(--role-ink) !important; }
+
+  /* Chat: the room list is a tab (bar visible); an open room is full screen with ‹ back */
+  body.at-chat #nav-toggle { display: none !important; }
+  body.at-chat #nav { transition: none !important; } /* list ⇄ room swaps the bar instantly */
+  body[data-role] #nav .nav-link .nav-phone { white-space: nowrap; letter-spacing: -0.01em; }
+  body.at-chat.chat-list-view { padding-bottom: calc(67px + env(safe-area-inset-bottom)) !important; }
+  body.at-chat.chat-list-view #nav {
+    display: flex !important; flex-direction: row !important;
+    position: fixed !important; inset: auto 0 0 0 !important;
+    width: auto !important; height: calc(66px + env(safe-area-inset-bottom)) !important; max-height: none !important;
+    overflow: visible !important; opacity: 1 !important; transform: none !important;
+    border-radius: 0 !important; border: 0 !important; border-top: 1px solid var(--color-border) !important;
+    padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)) !important;
+    background: var(--color-surface) !important; box-shadow: 0 -4px 18px #23113312 !important; z-index: 40;
+  }
+  body.at-chat.chat-list-view #nav .nav-title,
+  body.at-chat.chat-list-view #nav .nav-desktop,
+  body.at-chat.chat-list-view #nav .nav-link.nav-desktop-only { display: none !important; }
+  body.at-chat.chat-list-view #nav .nav-phone { display: block !important; }
+  body.at-chat.chat-list-view #nav .nav-link {
+    flex: 1 1 0 !important; width: auto !important; min-height: 0 !important;
+    display: grid !important; justify-items: center; align-content: center; gap: 4px !important;
+    padding: 2px 1px !important; text-align: center;
+  }
+  body.at-chat.chat-list-view .chat-shell { height: calc(100dvh - 82px - 66px - env(safe-area-inset-bottom)) !important; }
+
+  /* ---------- Segment switchers (งาน | ติวเตอร์, ใบสมัคร | กะงานและรายได้) ---------- */
+  .phone-seg {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+    padding: 4px; margin: 0 0 16px; border-radius: 14px; background: var(--color-surface-hover);
+  }
+  .phone-seg button {
+    min-height: 40px; border: 0 !important; border-radius: 10px !important;
+    background: transparent !important; box-shadow: none !important;
+    font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--color-text-muted) !important;
+  }
+  .phone-seg button[aria-current="page"] {
+    background: var(--color-surface) !important; color: var(--color-text) !important;
+    box-shadow: 0 1px 3px rgb(46 34 22 / 0.12) !important;
+  }
+}
+
+@media (max-width: 599px) {
+  :is(.me-row, .agenda-day, .filter-open, .filter-sheet-x, .agenda-fab) { box-shadow: none !important; }
+
+  /* ---------- Job search: one search row + filter sheet ---------- */
+  #all-jobs form.search { display: flex !important; gap: 8px; align-items: stretch; }
+  #all-jobs form.search > label { flex: 1; }
+  #all-jobs form.search > button[type="submit"] { display: none; } /* Enter / "ค้นหา" key submits (enterkeyhint) */
+  .filter-open {
+    display: grid; place-items: center; position: relative; flex: none;
+    width: 48px; min-height: 44px; padding: 0 !important;
+    border: 0 !important; border-radius: 14px !important;
+    background: var(--color-text) !important; color: #fff !important;
+  }
+  .filter-open .icon { width: 20px; height: 20px; }
+  .filter-count {
+    position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box;
+    border-radius: 10px; border: 2px solid var(--color-bg); background: var(--orange-600); color: #fff;
+    font-size: 12px; line-height: 16px; text-align: center;
+  }
+  #all-jobs .filters {
+    flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none;
+    margin-inline: -16px; padding: 4px 16px; scroll-padding-inline: 16px; overscroll-behavior-x: contain;
+  }
+  #all-jobs .filters::-webkit-scrollbar { display: none; }
+  #all-jobs .filters .chip { flex: none; }
+
+  .filter-sheet {
+    display: flex; flex-direction: column; gap: 16px;
+    position: fixed; inset: auto 0 0 0; z-index: 62;
+    max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--color-surface); border-radius: 24px 24px 0 0;
+    box-shadow: 0 -12px 40px rgb(28 26 24 / 0.18);
+    transform: translateY(105%); visibility: hidden;
+    transition: transform 260ms var(--ease-drawer), visibility 0s linear 260ms;
+  }
+  .filter-sheet::before { content: ""; flex: none; width: 40px; height: 5px; margin: 2px auto 0; border-radius: 3px; background: var(--gray-300); }
+  body.filter-sheet-open .filter-sheet { transform: none; visibility: visible; transition: transform 320ms var(--ease-drawer), visibility 0s; }
+  .filter-sheet-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 61; padding: 0; border: 0 !important; border-radius: 0 !important;
+    background: rgb(28 26 24 / 0.45) !important; opacity: 0; pointer-events: none;
+    transition: opacity 220ms var(--ease-out);
+  }
+  body.filter-sheet-open .filter-sheet-backdrop { opacity: 1; pointer-events: auto; }
+  body.filter-sheet-open { overflow: hidden; }
+  .filter-sheet-head { display: flex; justify-content: space-between; align-items: center; }
+  .filter-sheet-head h2 { font-size: 1.25rem; margin: 0; }
+  .filter-sheet-x {
+    width: 44px; height: 44px; padding: 0 !important; border: 0 !important; border-radius: 50% !important;
+    background: var(--color-surface-hover) !important; font-size: 1.5rem; line-height: 1; display: grid; place-items: center;
+  }
+  .filter-sheet .period-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 !important; }
+  .filter-sheet .extra-filters { border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; box-shadow: none !important; }
+  .filter-sheet .extra-filters > summary { display: none; }
+  .filter-sheet .filter-selects { display: grid; gap: 12px; }
+  .filter-sheet-foot {
+    display: grid; grid-template-columns: 96px 1fr; gap: 10px;
+    position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom, 0px));
+    margin: 0 -16px calc(-16px - env(safe-area-inset-bottom, 0px));
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--color-surface); border-top: 1px solid var(--color-border);
+  }
+  .filter-sheet-foot button { min-height: 50px; }
+
+  /* ---------- Applications: one clear next step per card ---------- */
+  .application-card .actions { display: flex !important; flex-wrap: wrap; gap: 8px; }
+  .application-card .actions > .primary { flex: 1 1 100%; min-height: 48px; }
+  .application-card .actions > .secondary { flex: 1 1 0; }
+  .application-card .actions > :is([data-action="withdraw-app"], [data-action="decline-offer"], [data-action="resign-job"]) {
+    order: 9; flex: 1 1 100% !important; min-height: 40px;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    color: var(--color-text-muted) !important; font-weight: 500;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .application-card .hiring-note { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ---------- Schedule: day agenda replaces the 7-column grid ---------- */
+  .schedule-agenda { display: block; margin-bottom: 8px; }
+  body[data-page="schedule"] main > :is(.schedule-tabs, .schedule-legend, .tt2d-hint-bar, .tt2d-scroll) { display: none !important; }
+  .agenda-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .agenda-day {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    min-height: 56px; padding: 9px 0 !important; border: 0 !important; border-radius: 14px !important;
+    background: transparent !important; color: var(--color-text) !important;
+    font: inherit; font-size: 0.9375rem; font-weight: 600;
+  }
+  .agenda-day[aria-pressed="true"] { background: var(--color-text) !important; color: #fff !important; }
+  .agenda-day i { display: flex; gap: 3px; height: 6px; }
+  .agenda-day b { width: 6px; height: 6px; border-radius: 50%; }
+  .agenda-day .dot-study { background: var(--sage-500); }
+  .agenda-day .dot-job { background: var(--orange-500); }
+  .agenda-heading { font-size: 1.125rem; margin: 18px 0 10px; }
+  .agenda-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .agenda-item { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .agenda-time { font-size: 0.875rem; line-height: 1.35; color: var(--color-text-muted); font-variant-numeric: tabular-nums; padding-top: 12px; overflow-wrap: anywhere; }
+  .agenda-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border-radius: 16px; border-left: 4px solid transparent; min-width: 0;
+  }
+  .agenda-card > div { min-width: 0; }
+  .agenda-card strong { display: block; font-size: 1rem; line-height: 1.4; }
+  .agenda-card span { display: block; font-size: 0.875rem; line-height: 1.45; color: var(--color-text-muted); }
+  .agenda-kind { flex: none; font-size: 0.8125rem !important; font-weight: 700; }
+  .agenda-item.is-study .agenda-card { background: var(--sage-100); border-left-color: var(--sage-500); }
+  .agenda-item.is-study .agenda-kind { color: var(--sage-700) !important; }
+  .agenda-item.is-job .agenda-card { background: var(--orange-100); border-left-color: var(--orange-500); }
+  .agenda-item.is-job .agenda-kind { color: var(--orange-800) !important; }
+  .agenda-item.is-free .agenda-card { background: var(--color-surface); border: 1.5px dashed var(--orange-300); }
+  .agenda-item.is-free strong { color: var(--orange-800); font-size: 0.9375rem; }
+  .agenda-card .primary { flex: none; min-height: 40px; padding-inline: 14px; }
+  .agenda-fab {
+    position: fixed; right: 16px; bottom: calc(66px + 16px + env(safe-area-inset-bottom, 0px)); z-index: 30;
+    width: 56px; height: 56px; padding: 0 !important; border: 0 !important; border-radius: 18px !important;
+    display: grid; place-items: center; background: var(--color-text) !important; color: #fff !important;
+    box-shadow: 0 10px 24px rgb(28 26 24 / 0.3) !important;
+  }
+  .agenda-fab .icon { width: 24px; height: 24px; }
+
+  /* ---------- ฉัน: grouped menu above the profile panels ---------- */
+  .me-menu { display: block; margin: 16px 0 20px; }
+  body[data-page="profile"] .profile-links { display: none !important; }
+  .me-meter { padding: 14px; border-radius: 16px; background: var(--orange-50); border: 1px solid var(--orange-200); }
+  .me-meter-head { display: flex; justify-content: space-between; font-size: 0.9375rem; }
+  .me-meter-head strong { color: var(--orange-800); }
+  .me-meter-track { height: 8px; margin-top: 8px; border-radius: 4px; background: var(--color-surface); overflow: hidden; }
+  .me-meter-track i { display: block; height: 100%; border-radius: 4px; background: var(--orange-500); }
+  .me-meter p { margin: 6px 0 0; font-size: 0.875rem; color: var(--color-text-muted); }
+  .me-group-label { font-size: 0.875rem !important; font-weight: 600; color: var(--color-text-muted); margin: 18px 4px 8px !important; }
+  .me-group { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; overflow: hidden; }
+  .me-group + .me-group { margin-top: 16px; }
+  .me-row {
+    display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 56px;
+    padding: 0 14px !important; border: 0 !important; border-radius: 0 !important;
+    background: transparent !important; color: var(--color-text) !important;
+    font: inherit; font-size: 1rem; font-weight: 500; text-align: left;
+  }
+  .me-row + .me-row { border-top: 1px solid var(--color-surface-hover) !important; }
+  .me-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; }
+  .me-ic .icon { width: 19px; height: 19px; }
+  .me-ic.tone-o { background: var(--orange-100); color: var(--orange-700); }
+  .me-ic.tone-s { background: var(--sage-100); color: var(--sage-700); }
+  .me-ic.tone-b { background: var(--color-info-bg); color: var(--color-info); }
+  .me-ic.tone-g { background: var(--gray-100); color: var(--gray-700); }
+  .me-label { flex: 1; }
+  .me-row em { font-style: normal; font-size: 0.9375rem; color: var(--color-text-muted); }
+  .me-row > .icon:last-child { width: 18px; height: 18px; color: var(--gray-400); }
+  .me-row.is-danger { color: var(--color-danger) !important; font-weight: 600; }
+  .me-row.is-danger .me-ic { background: var(--color-danger-bg); color: var(--color-danger); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-sheet, .filter-sheet-backdrop { transition: none !important; }
+}

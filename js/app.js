@@ -9,6 +9,7 @@ let demoLogin = false; // server flag ENABLE_DEMO_LOGIN
 let navCollapsed = false;
 let chatNavOpen = false;
 let mobileChatView = "thread";
+let filterSheetOpen = false; // phone bottom sheet on the job search page
 let page = state.signedIn ? "home" : "landing";
 let selected = {};
 let filters = emptyFilters();
@@ -365,6 +366,7 @@ function syncHashFromRoute({ replace = false } = {}) {
 function go(next, params = {}, options = {}) {
   const { syncHash = true, replaceHash = false } = options;
   chatNavOpen = false;
+  if (filterSheetOpen) { filterSheetOpen = false; document.body.classList.remove("filter-sheet-open"); }
   if (next === "chat") {
     mobileChatView = params.mobileView === "list" || params.mobileView === "thread"
       ? params.mobileView
@@ -453,10 +455,34 @@ function jobArtKind(job) {
 }
 
 const phoneLabels = {
-  student:{home:"งาน", tutors:"ติวเตอร์", schedule:"ตาราง", work:"รายได้"},
+  student:{home:"หางาน", tutors:"ติวเตอร์", schedule:"ตาราง", applications:"งานของฉัน", work:"รายได้", chat:"แชท", profile:"ฉัน"},
   employer:{home:"ประกาศ", applications:"ผู้สมัคร", chat:"แชท", work:"ชั่วโมง", reports:"ชี้แจง", profile:"ผู้จ้าง"},
   admin:{home:"ภาพรวม", jobs:"ประกาศ", profile:"ผู้จ้าง", reports:"ร้องเรียน"}
 };
+// Student phone tab bar = 5 destinations (หางาน · ตาราง · งานของฉัน · แชท · ฉัน).
+// The desktop sidebar keeps the full list; tutors / work / reports live under a
+// phone parent tab and are reached from in-page segments or the ฉัน page.
+const studentDesktopOnly = new Set(["tutors","work","reports"]);
+const studentPhoneParent = {tutors:"home", work:"applications", reports:"profile"};
+function studentNavItems() {
+  const items = menus.student.slice();
+  const at = items.findIndex(([to]) => to === "profile");
+  items.splice(at < 0 ? items.length : at, 0, ["chat","ข้อความแชท","chat"]);
+  return items;
+}
+// Rooms whose newest message came from the other side (no read receipts exist yet)
+function chatAwaitingReply() {
+  if (!state.signedIn) return 0;
+  const latest = new Map();
+  for (const app of state.applications.filter(canChat)) {
+    const last = app.messages?.at(-1);
+    if (!last) continue;
+    const key = app.student + "::" + (app.employer || jobBy(app.job)?.employer || "");
+    const prev = latest.get(key);
+    if (!prev || (Date.parse(last.at) || 0) >= (Date.parse(prev.at) || 0)) latest.set(key, last);
+  }
+  return [...latest.values()].filter(last => last.from !== role).length;
+}
 function mainNav() {
   const atLogin = page === "login";
   const atLanding = page === "landing";
@@ -473,14 +499,23 @@ function mainNav() {
   const nav = document.querySelector("#nav");
   const hideNav = atLogin || atLanding || atSkillSetup || (!state.signedIn && Object.hasOwn(tutorPages,page));
   nav.hidden = hideNav;
-  nav.innerHTML = nav.hidden ? "" : '<span class="nav-title">' + names[role] + '</span>' + menus[role].map(([to,label,glyph]) =>
-    '<button type="button" class="nav-link' + (role === "student" && to === "reports" ? " nav-desktop-only" : "") +
-    '" data-route="' + to + '" aria-label="' + html(label) + '" title="' + html(label) + '"' +
-    (activePage === to ? ' aria-current="page"' : '') + '>' + '<span class="nav-icon">' + icon(glyph) + '</span>' +
+  const isStudent = role === "student";
+  const phoneActive = isStudent ? (studentPhoneParent[activePage] || activePage) : activePage;
+  const waiting = isStudent && !nav.hidden ? chatAwaitingReply() : 0;
+  nav.innerHTML = nav.hidden ? "" : '<span class="nav-title">' + names[role] + '</span>' + (isStudent ? studentNavItems() : menus[role]).map(([to,label,glyph]) => {
+    const cls = (isStudent && studentDesktopOnly.has(to) ? " nav-desktop-only" : "") +
+      (isStudent && to === "chat" ? " nav-phone-only" : "") +
+      (phoneActive === to && activePage !== to ? " is-phone-current" : "");
+    const badgeHtml = to === "chat" && waiting ? '<span class="nav-badge" aria-hidden="true">' + waiting + '</span>' : "";
+    const a11yLabel = label + (to === "chat" && waiting ? " (รอคุณตอบ " + waiting + " ห้อง)" : "");
+    return '<button type="button" class="nav-link' + cls +
+    '" data-route="' + to + '" aria-label="' + html(a11yLabel) + '" title="' + html(label) + '"' +
+    (activePage === to ? ' aria-current="page"' : '') + '>' + '<span class="nav-icon">' + icon(glyph) + badgeHtml + '</span>' +
     '<span class="nav-desktop nav-label">' + html(label) +
     '</span><span class="nav-phone" aria-hidden="true">' +
-    html(phoneLabels[role]?.[to] || label) + '</span></button>'
-  ).join("");
+    html(phoneLabels[role]?.[to] || label) + '</span></button>';
+  }).join("");
+  document.body.classList.toggle("chat-list-view", atChat && mobileChatView === "list");
   const navToggle = document.querySelector("#nav-toggle");
   if (navToggle) {
     navToggle.hidden = hideNav && !atChat;
@@ -847,6 +882,7 @@ function studentHome() {
     (!filters.period && !filters.duration || job.shifts.some(shift =>
       matchesPeriod(shift, filters.period) && (!filters.duration ||
         (student ? match.nonConflictingShifts.some(free => free.id === shift.id) : available(job,shift) > 0)))));
+  const extraFilterCount = (filters.period ? 1 : 0) + (filters.category ? 1 : 0) + (filters.duration ? 1 : 0);
   const categoryList = [...new Set([...HappiUM1.JOB_CATEGORIES,...openJobs.map(job => job.category).filter(Boolean)])];
   const tabs = [["all","ทั้งหมด"],...Object.entries(groups)].map(([id,label]) =>
     '<button class="chip" type="button" data-action="filter-kind" data-id="' + id + '" aria-pressed="' +
@@ -880,16 +916,27 @@ function studentHome() {
     '<section id="all-jobs" aria-labelledby="all-jobs-heading" tabindex="-1">' +
     '<div class="section-head">' + (student ? '<h2 id="all-jobs-heading">งานทั้งหมด</h2>' : '<h1 id="all-jobs-heading">หางาน</h1>') + '<span>' + filtered.length + ' งาน</span></div>' +
     '<form class="search" data-form="search"><label>' + icon("search") +
-    '<input type="search" aria-label="ค้นหางาน" name="q" placeholder="ค้นหาชื่องานหรือทักษะ" value="' +
-    html(filters.q) + '"></label><button class="primary" type="submit">ค้นหา' + '</button></form>' +
-    '<div class="filters" aria-label="ประเภทงาน">' + tabs + '</div><div class="period-filters" role="group" aria-label="ช่วงเวลาทำงาน">' +
+    '<input type="search" aria-label="ค้นหางาน" name="q" placeholder="ค้นหาชื่องานหรือทักษะ" enterkeyhint="search" value="' +
+    html(filters.q) + '"></label><button class="primary" type="submit">ค้นหา' + '</button>' +
+    // Phone: the extra filters open as a bottom sheet instead of stacking under the chips
+    '<button type="button" class="filter-open" data-action="open-filter-sheet" aria-controls="filter-sheet" aria-expanded="' + filterSheetOpen + '" aria-label="ตัวกรอง' +
+    (extraFilterCount ? ' (เปิดอยู่ ' + extraFilterCount + ')' : '') + '">' + icon("sliders") +
+    (extraFilterCount ? '<b class="filter-count" aria-hidden="true">' + extraFilterCount + '</b>' : '') + '</button></form>' +
+    '<div class="filters" aria-label="ประเภทงาน">' + tabs + '</div>' +
+    '<button type="button" class="filter-sheet-backdrop" data-action="close-filter-sheet" aria-label="ปิดตัวกรอง" tabindex="-1"></button>' +
+    '<div class="filter-sheet" id="filter-sheet" role="group" aria-label="ตัวกรอง">' +
+    '<div class="filter-sheet-head"><h2>ตัวกรอง</h2><button type="button" class="quiet filter-sheet-x" data-action="close-filter-sheet" aria-label="ปิดตัวกรอง"><span aria-hidden="true">×</span></button></div>' +
+    '<div class="period-filters" role="group" aria-label="ช่วงเวลาทำงาน">' +
     [["evening","เริ่ม 16:00 น. ขึ้นไป"],["weekend","เสาร์–อาทิตย์"]].map(([id,label]) =>
       '<button type="button" class="period-choice" data-action="filter-period" data-id="' + id + '" aria-pressed="' + (filters.period === id) + '">' + label + '</button>').join("") +
     '</div><details class="extra-filters"' +
-    (filters.category || filters.duration ? ' open' : '') + '><summary>ตัวกรองเพิ่มเติม</summary><div class="filter-selects">' +
+    (filters.category || filters.duration || filterSheetOpen ? ' open' : '') + '><summary>ตัวกรองเพิ่มเติม</summary><div class="filter-selects">' +
     selectField("หมวดงาน","category",[["","ทุกหมวด"],...categoryList.map(category => [category,category])],filters.category) +
     selectField("เวลาทำงาน","duration",[["","ทุกช่วงเวลา"],["free",student ? "เวลาทำงานที่ตรงเวลาว่าง" : "เวลาทำงานที่ยังมีที่ว่าง"]],filters.duration) +
-    '</div></details>' + (filtered.length
+    '</div></details>' +
+    '<div class="filter-sheet-foot"><button type="button" class="secondary" data-action="clear-filters">ล้าง</button>' +
+    '<button type="button" class="primary" data-action="close-filter-sheet">ดู ' + filtered.length + ' งาน</button></div>' +
+    '</div>' + (filtered.length
       ? '<div class="job-grid">' + filtered.map(({job,match}) => jobCard(job,match,false,filters.period)).join("") + '</div>'
       : empty("ไม่พบงานตามตัวกรอง","ลองเปลี่ยนประเภทงานหรือคำค้น",button("ล้างตัวกรอง","clear-filters","secondary"))) +
     (student ? "" : '<p class="guest-sign-in helper">' + navButton("เข้าสู่ระบบ","login","text-button") +
@@ -1365,6 +1412,58 @@ function scheduleSlot(item, rows) {
     (item.details ? '<span class="slot-details">' + html(item.details) + '</span>' : '') +
     (item.code ? '<span class="slot-details">' + html(item.code) + '</span>' : '') + '</div></li>';
 }
+// Phone agenda: one day at a time, with free windows that link to jobs that fit.
+// The 7-column drag grid stays for tablet/desktop (and below the agenda on phones).
+const weekDayShort = {"จันทร์":"จ.","อังคาร":"อ.","พุธ":"พ.","พฤหัสบดี":"พฤ.","ศุกร์":"ศ.","เสาร์":"ส.","อาทิตย์":"อา."};
+const thaiToday = () => weekDays[(new Date().getDay() + 6) % 7];
+function studentAgenda(student, work) {
+  const day = weekDays.includes(selected.agendaDay) ? selected.agendaDay : thaiToday();
+  const lessons = Array.isArray(student?.schedule) ? student.schedule : [];
+  const strip = weekDays.map(d => {
+    const study = lessons.some(l => l.day === d), job = work.some(w => w.shift.day === d);
+    return '<button type="button" class="agenda-day" data-action="agenda-day" data-id="' + d + '" aria-pressed="' + (d === day) +
+      '" aria-label="' + d + (study ? " มีเรียน" : "") + (job ? " มีงาน" : "") + '"><span aria-hidden="true">' + weekDayShort[d] + '</span>' +
+      '<i aria-hidden="true">' + (study ? '<b class="dot-study"></b>' : '') + (job ? '<b class="dot-job"></b>' : '') + '</i></button>';
+  }).join("");
+  const items = [
+    ...lessons.filter(l => l.day === day).map(l => ({from:minutes(l.start), to:minutes(l.end), type:"study",
+      title:[l.code, l.course].filter(Boolean).join(" "), meta:[l.room, l.section ? "ตอน " + l.section : ""].filter(Boolean).join(" · ")})),
+    ...work.filter(w => w.shift.day === day).map(w => ({from:minutes(w.shift.start), to:minutes(w.shift.end), type:"job",
+      title:w.job.title, meta:state.employers[w.job.employer]?.name || ""}))
+  ].sort((a,b) => a.from - b.from);
+  const DAY_START = 8*60, DAY_END = 21*60, MIN_GAP = 120;
+  const slots = [];
+  let cursor = DAY_START;
+  for (const item of items) {
+    if (item.from - cursor >= MIN_GAP) slots.push({from:cursor, to:item.from, type:"free"});
+    slots.push(item);
+    cursor = Math.max(cursor, item.to);
+  }
+  if (DAY_END - cursor >= MIN_GAP) slots.push({from:cursor, to:DAY_END, type:"free"});
+  const openJobs = state.jobs.filter(job => active(job) && state.employers[job.employer]?.status === "verified" && !existing(job));
+  const fits = (from, to) => openJobs.filter(job => job.shifts.some(sh => sh.day === day &&
+    minutes(sh.start) >= from && minutes(sh.end) <= to && available(job, sh) > 0)).length;
+  const range = (a, b) => timetableClock(a) + "–" + timetableClock(b);
+  const list = slots.map(slot => {
+    if (slot.type === "free") {
+      const count = fits(slot.from, slot.to);
+      const hrs = ((slot.to - slot.from) / 60).toLocaleString("th-TH", {maximumFractionDigits:1});
+      return '<li class="agenda-item is-free"><span class="agenda-time">' + range(slot.from, slot.to) + '</span>' +
+        '<div class="agenda-card"><div><strong>ว่าง ' + hrs + ' ชม.</strong><span>' +
+        (count ? 'มี ' + count + ' งานที่ลงกะได้' : 'ยังไม่มีงานในช่วงนี้') + '</span></div>' +
+        (count ? '<button type="button" class="primary" data-action="agenda-find">ดูงาน</button>' : '') + '</div></li>';
+    }
+    return '<li class="agenda-item is-' + slot.type + '"><span class="agenda-time">' + range(slot.from, slot.to) + '</span>' +
+      '<div class="agenda-card"><div><strong>' + html(slot.title) + '</strong>' + (slot.meta ? '<span>' + html(slot.meta) + '</span>' : '') + '</div>' +
+      '<span class="agenda-kind">' + (slot.type === "study" ? "เรียน" : "งาน") + '</span></div></li>';
+  }).join("");
+  return '<section class="schedule-agenda" aria-label="ตารางวัน' + day + '">' +
+    '<div class="agenda-strip" role="group" aria-label="เลือกวัน">' + strip + '</div>' +
+    '<h2 class="agenda-heading">วัน' + day + (day === thaiToday() ? ' · วันนี้' : '') + '</h2>' +
+    '<ol class="agenda-list">' + list + '</ol>' +
+    '<button type="button" class="agenda-fab" data-action="agenda-add" aria-label="เพิ่มวิชาเรียน">' + icon("plus") + '</button>' +
+    '</section>';
+}
 function studentSchedule() {
   const mode = selected.mode || "all";
   const student = currentStudent();
@@ -1374,6 +1473,7 @@ function studentSchedule() {
   return header("ตารางเรียนและงาน") +
     '<div class="schedule-tabs" role="group" aria-label="แสดงตาราง">' + tabs + '</div>' +
     '<div class="schedule-legend"><span><i class="study"></i> วิชาเรียน (ลากย้ายได้)</span><span><i class="job"></i> เวลาทำงานที่รับเข้าทำแล้ว</span></div>' +
+    studentAgenda(student, work) +
     HappiUTimetable2D.render2DTimetable(student, work, { mode }) +
     (work.length ? actions(navButton("ไปหน้าลงเวลาทำงานและรายได้","work","primary")) : callout("เวลาทำงานจะขึ้นบนตารางอัตโนมัติเมื่อผู้จ้างรับเข้าทำงานหรือคุณยืนยันข้อเสนอแล้ว","info"));
 }
@@ -1474,6 +1574,28 @@ function profileForm() {
     ["อีเมล", p.contact],
     ["เวลาที่สะดวกทำงาน", p.availability || "ยังไม่ระบุ"]
   ].map(([k, v]) => '<div class="profile-info-cell"><span>' + html(k) + '</span><strong>' + html(v || "—") + '</strong></div>').join("");
+  // Phone "ฉัน" menu: grouped rows + completion meter (desktop keeps the panels below)
+  const completion = [p.nick, p.intro, skillList.length, (p.interests || []).length, p.availability, p.experience, p.photo];
+  const pct = Math.round(completion.filter(Boolean).length / completion.length * 100);
+  const myTutorCount = state.tutors.filter(t => t.owner === state.studentId).length;
+  const reportCount = studentReportsList().length;
+  const meRow = (label, tone, glyph, attr, count = "") =>
+    '<button type="button" class="me-row" ' + attr + '><span class="me-ic tone-' + tone + '">' + icon(glyph) + '</span>' +
+    '<span class="me-label">' + html(label) + '</span>' + (count !== "" ? '<em>' + count + '</em>' : '') + icon("chevron") + '</button>';
+  const meMenu = '<section class="me-menu" aria-label="เมนูของฉัน">' +
+    (pct < 100 ? '<div class="me-meter"><div class="me-meter-head"><span>โปรไฟล์ครบ</span><strong>' + pct + '%</strong></div>' +
+      '<div class="me-meter-track" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+      '<p>กรอกให้ครบ งานแนะนำจะตรงกับคุณมากขึ้น</p></div>' : '') +
+    '<h2 class="me-group-label">โปรไฟล์</h2><div class="me-group">' +
+      meRow("แก้ไขโปรไฟล์และรูป", "o", "person", 'data-action="open-profile-edit"') +
+      meRow("พอร์ตโฟลิโอ Work & Grow", "b", "briefcase", 'data-action="open-portfolio"') +
+    '</div><h2 class="me-group-label">กิจกรรม</h2><div class="me-group">' +
+      meRow("ประกาศติวของฉัน", "s", "books", 'data-route="tutors"', myTutorCount) +
+      meRow("ตารางเรียนและงาน", "s", "calendar", 'data-route="schedule"') +
+      meRow("เรื่องที่แจ้ง", "g", "flag", 'data-route="reports"', reportCount || "") +
+    '</div><div class="me-group">' +
+      '<button type="button" class="me-row is-danger" data-action="sign-out"><span class="me-ic">' + icon("logout") + '</span><span class="me-label">ออกจากระบบ</span></button>' +
+    '</div></section>';
   return '<section class="student-profile-identity nu-id-hero">' +
       '<div class="nu-id-body">' +
         '<div class="nu-id-avatar">' + studentAvatar(p,"รูปโปรไฟล์ของ " + p.name) + '</div>' +
@@ -1487,6 +1609,7 @@ function profileForm() {
         '</div>' +
       '</div>' +
     '</section>' +
+    meMenu +
     '<section class="panel profile-info-panel">' +
       '<div class="profile-panel-head"><h2>ข้อมูลนิสิต</h2><span class="profile-faculty-tag">' + html(p.faculty) + '</span></div>' +
       '<div class="profile-info-grid">' + infoItems + '</div>' +
@@ -2213,6 +2336,18 @@ function filterChatRooms(pane, rawTerm) {
   const emptyEl = pane.querySelector("[data-chat-empty]");
   if (emptyEl) emptyEl.hidden = found;
 }
+// Phone-only segment switchers that stand in for the tabs the phone bar drops
+const phoneSegmentGroups = [
+  {pages:["home","tutors"], label:"หางานหรือติวเตอร์", items:[["home","งานพาร์ตไทม์"],["tutors","ติวเตอร์"]]},
+  {pages:["applications","work"], label:"งานของฉัน", items:[["applications","ใบสมัคร"],["work","กะงานและรายได้"]]}
+];
+function phoneSegment() {
+  if (!state.signedIn || role !== "student") return "";
+  const group = phoneSegmentGroups.find(g => g.pages.includes(page));
+  if (!group) return "";
+  return '<nav class="phone-seg" aria-label="' + html(group.label) + '">' + group.items.map(([to,label]) =>
+    '<button type="button" data-route="' + to + '"' + (page === to ? ' aria-current="page"' : '') + '>' + html(label) + '</button>').join("") + '</nav>';
+}
 function render(focus) {
   const prevChatSearch = (!focus && page === "chat")
     ? (main.querySelector("[data-chat-search]")?.value || "")
@@ -2222,6 +2357,11 @@ function render(focus) {
   releaseChatAttachmentPreview();
   mainNav();
   main.innerHTML = (page === "login" ? login : tutorPages[page] || pages[role][page] || pages[role].home)();
+  const segHtml = phoneSegment();
+  if (segHtml) {
+    const head = main.querySelector(":scope > .pagehead");
+    head ? head.insertAdjacentHTML("afterend", segHtml) : main.insertAdjacentHTML("afterbegin", segHtml);
+  }
   const pageHeading = main.querySelector("h1")?.textContent?.trim();
   document.title = pageHeading ? `${pageHeading} | HappiU` : "HappiU | งานพาร์ตไทม์สำหรับนิสิต มน.";
   stopLandingCarousel = attachLandingCarousel(main.querySelector("#landing-jobs-track"));
@@ -2854,6 +2994,26 @@ function syncShiftEditorRows(listEl) {
     }
   });
 }
+function openProfileSection(index) {
+  const section = main.querySelectorAll("details.profile-section")[index];
+  if (!section) return;
+  section.open = true;
+  section.scrollIntoView({ block: "start" });
+  section.querySelector("summary")?.focus({ preventScroll: true });
+}
+function setFilterSheet(open) {
+  filterSheetOpen = open;
+  document.body.classList.toggle("filter-sheet-open", open);
+  const sheet = main.querySelector("#filter-sheet");
+  main.querySelector(".filter-open")?.setAttribute("aria-expanded", String(open));
+  if (open) {
+    const extra = sheet?.querySelector(".extra-filters");
+    if (extra) extra.open = true;
+    sheet?.querySelector(".period-choice, select")?.focus({ preventScroll: true });
+  } else {
+    main.querySelector(".filter-open")?.focus({ preventScroll: true });
+  }
+}
 const operations = {
   "toggle-nav"() {
     if (page === "chat") {
@@ -3109,6 +3269,27 @@ const operations = {
     render(false);
     main.querySelector('[data-action="filter-period"][data-id="'+id+'"]')?.focus();
   },
+  "agenda-day"(id) {
+    if (!weekDays.includes(id)) return;
+    selected.agendaDay = id;
+    render(false);
+    main.querySelector('.agenda-day[data-id="' + id + '"]')?.focus({ preventScroll: true });
+  },
+  "agenda-find"() {
+    filters = emptyFilters();
+    filters.duration = "free";
+    go("home");
+    requestAnimationFrame(() => main.querySelector("#all-jobs")?.scrollIntoView({ block: "start" }));
+  },
+  "agenda-add"() {
+    const panel = main.querySelector(".tt2d-manual-panel");
+    panel?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    panel?.querySelector("select, input")?.focus({ preventScroll: true });
+  },
+  "open-profile-edit"() { openProfileSection(0); },
+  "open-portfolio"() { openProfileSection(1); },
+  "open-filter-sheet"() { setFilterSheet(true); },
+  "close-filter-sheet"() { setFilterSheet(false); },
   "filter-kind":id=>{filters.kind=id; render(false); main.querySelector('[aria-pressed=true]')?.focus();},
   "clear-filters":()=>{filters=emptyFilters(); render(false); main.querySelector('input[type=search]')?.focus();},
   async "sign-out"() {
@@ -3370,6 +3551,10 @@ document.addEventListener("input", event => {
   }, 100);
 });
 document.addEventListener("keydown",event=>{
+  if (event.key === "Escape" && filterSheetOpen) {
+    setFilterSheet(false);
+    return;
+  }
   if (event.key === "Escape") {
     if (page === "chat" && chatNavOpen) {
       chatNavOpen = false;
