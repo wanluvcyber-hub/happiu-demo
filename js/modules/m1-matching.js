@@ -170,7 +170,7 @@
     const h = resolveHelpers(helpers);
     const esc = h.html;
     const legend = opts.legend || "เวลาที่สะดวกทำงาน";
-    const helperText = opts.helper || "เลือกได้หลายวันหรือหลายช่วงเวลา (ใช้ตัวเลือกวันและเวลาเท่านั้น)";
+    const helperText = opts.helper || "เลือกได้หลายวันและหลายช่วงเวลา";
     const requiredAttr = opts.required ? ' data-required="true"' : "";
     const normalized = validateAndNormalizeAvailability(value, { allowEmpty: true });
     let rowsHtml = "";
@@ -548,8 +548,8 @@
     const reasons = [
       skillMatches.length && hasSkills ? "ตรง " + exact.length + " จาก " + skillMatches.length + " ทักษะ" +
         (related.length ? " · ใกล้เคียง " + related.length + " ทักษะ" : "") : "",
-      availability ? "มีกะตรงเวลาที่สะดวกและไม่ชนเรียน" : "",
-      interests === 20 ? "ตรงประเภทงานที่สนใจ" : interests ? "ใกล้เคียงประเภทงานที่สนใจ" : ""
+      availability ? "กะตรงเวลาว่างและไม่ชนเรียน" : "",
+      interests === 20 ? "ตรงหมวดงานที่สนใจ" : interests ? "ใกล้เคียงงานที่สนใจ" : ""
     ].filter(Boolean);
     const hypotheticalScore = availability + skills + interests;
     return {eligible: !reasonIfIneligible, unverifiedOrInactive, conflictOnly, fullOnly, profileComplete,
@@ -619,6 +619,31 @@
       "</div>";
   }
 
+  function matchVerdict(score) {
+    const value = Number(score) || 0;
+    return value >= 85 ? "เหมาะกับคุณมาก" : value >= 65 ? "เข้ากับคุณดี" : "พอเหมาะ";
+  }
+
+  function renderMatchRing(score, opts) {
+    const o = opts && typeof opts === "object" ? opts : {};
+    const pct = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+    const size = Number(o.size) > 0 ? Math.round(Number(o.size)) : 56;
+    const tier = o.tier === "high" || o.tier === "mid" || o.tier === "low"
+      ? o.tier
+      : pct >= 85 ? "high" : pct >= 60 ? "mid" : "low";
+    const radius = 26;
+    const circumference = 2 * Math.PI * radius;
+    const dashOffset = (circumference * (1 - pct / 100)).toFixed(2);
+    return '<div class="match-ring" data-tier="' + tier + '" style="--ring-size:' + size + 'px" role="img" aria-label="ความเข้ากัน ' + pct + '%">' +
+      '<svg class="match-ring-svg" viewBox="0 0 64 64" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+      '<circle class="match-ring-track" cx="32" cy="32" r="' + radius + '" fill="none" stroke-width="6"></circle>' +
+      '<circle class="match-ring-arc" cx="32" cy="32" r="' + radius + '" fill="none" stroke-width="6" stroke-linecap="round" ' +
+      'stroke-dasharray="' + circumference.toFixed(2) + '" stroke-dashoffset="' + dashOffset + '" transform="rotate(-90 32 32)"></circle>' +
+      '</svg>' +
+      '<strong class="match-ring-value">' + pct + '<small>%</small></strong>' +
+      '</div>';
+  }
+
   function renderMatchBreakdown(match, helpers) {
     if (!match) return "";
     const h = resolveHelpers(helpers);
@@ -626,24 +651,31 @@
     const b = match.breakdown;
 
     const factors = [
-      ["เวลาว่าง", 30, b.availability || 0],
-      ["ทักษะ", 50, b.skills || 0],
-      ["ประเภทงานที่สนใจ", 20, b.interests || 0]
+      ["เวลาว่าง", 30, b.availability || 0, "availability"],
+      ["ทักษะ", 50, b.skills || 0, "skills"],
+      ["ความสนใจ", 20, b.interests || 0, "interests"]
     ];
+
+    const score = Math.max(0, Math.min(100, Math.round(Number(match.totalScore) || 0)));
+    const tier = score >= 85 ? "high" : score >= 60 ? "mid" : "low";
+    const reasonChips = Array.isArray(match.reasons) && match.reasons.length
+      ? '<ul class="m1-reason-chips">' + match.reasons.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"
+      : "";
 
     const headerBanner = match.eligible && !match.profileComplete ? renderMatchBadge(match, helpers)
       : match.eligible
-      ? '<div class="m1-breakdown-head"><span class="tag good m1-match-badge"><span>ตรงกับคุณ ' +
-          esc(match.totalScore) + "%</span></span>" +
-          (Array.isArray(match.reasons) && match.reasons.length
-            ? '<p class="m1-match-reasons">' + match.reasons.map(function (r) { return esc(r); }).join(" · ") + "</p>"
-            : "") +
-          "</div>"
+      ? '<div class="m1-breakdown-head m1-breakdown-hero">' +
+          renderMatchRing(score, { size: 76, tier: tier }) +
+          '<div class="m1-breakdown-summary">' +
+            '<span class="m1-breakdown-caption">ความเข้ากันกับคุณ</span>' +
+            '<strong class="m1-breakdown-verdict">' + esc(matchVerdict(score)) + '</strong>' +
+            reasonChips +
+          '</div></div>'
       : '<p class="callout ' + (match.fullOnly ? "wait" : "bad") + '">' +
           esc(match.conflictOnly
-            ? "กะชนเรียน: กะที่เปิดรับทับซ้อนกับตารางเรียนของคุณ จึงยังไม่จัดเป็นงานที่แนะนำ"
+            ? "เวลางานชนกับตารางเรียนของคุณ"
             : match.fullOnly
-              ? "กะเต็ม: ขณะนี้ยังไม่มีที่ว่างในกะที่เปิดรับ"
+              ? "กะงานเต็มแล้ว"
               : (match.reasonIfIneligible || "ประกาศยังไม่เปิดรับ")) +
           "</p>";
 
@@ -651,17 +683,19 @@
       const label = item[0];
       const max = item[1];
       const val = Math.max(0, Math.min(max, Number(item[2]) || 0));
+      const factorKey = item[3];
       const pct = max > 0 ? Math.round((val / max) * 100) : 0;
       return '<li class="m1-factor-row">' +
-        '<div class="m1-factor-meta"><span>' + esc(label) + " (" + esc(max) + "%)</span>" +
+        '<div class="m1-factor-meta"><span>' + esc(label) + " " + esc(max) + "%</span>" +
         "<strong>" + esc(val) + "/" + esc(max) + "</strong></div>" +
         '<div class="m1-factor-bar" role="progressbar" aria-label="' + esc(label) + '" aria-valuenow="' + esc(val) +
         '" aria-valuemin="0" aria-valuemax="' + esc(max) + '">' +
-        '<span class="m1-factor-fill" style="width:' + pct + '%"></span></div>' +
+        '<span class="m1-factor-fill" data-factor="' + esc(factorKey) + '" style="width:' + pct + '%"></span></div>' +
         "</li>";
     }).join("");
 
-    return '<section class="m1-breakdown" aria-label="สัดส่วนคะแนนความเหมาะสม">' +
+    const tierAttr = match.eligible && match.profileComplete ? ' data-tier="' + tier + '"' : "";
+    return '<section class="m1-breakdown"' + tierAttr + ' aria-label="สัดส่วนคะแนนความเหมาะสม">' +
       headerBanner +
       (match.eligible && match.profileComplete ? '<ul class="m1-factor-list">' + rows + "</ul>" : "") +
       renderSkillMatches(match.skillMatches, esc) +
@@ -699,7 +733,7 @@
     return '<div class="m1-applicant-match">' +
       scoreBadge +
       reasonsHtml +
-      '<p class="m1-applicant-availability"><strong>เวลาว่างที่นิสิตระบุ:</strong> ' + esc(availText) + "</p>" +
+      '<p class="m1-applicant-availability"><strong>เวลาว่าง:</strong> ' + esc(availText) + "</p>" +
       "</div>";
   }
 
@@ -754,6 +788,8 @@
     selectedAvailability: selectedAvailability,
     computeJobMatch: computeJobMatch,
     rankJobsForStudent: rankJobsForStudent,
+    matchVerdict: matchVerdict,
+    renderMatchRing: renderMatchRing,
     renderMatchBadge: renderMatchBadge,
     renderMatchBreakdown: renderMatchBreakdown,
     renderEmployerApplicantMatch: renderEmployerApplicantMatch,

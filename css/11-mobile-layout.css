@@ -145,13 +145,31 @@
   }
   .job-card .job-card-facts .pay { order: -1; width: 100%; font-size: 1.0625rem !important; margin: 0 !important; }
   .job-card .job-card-facts .job-meta { margin: 0 !important; }
-  /* Match box → one chip line (the % and the first reason) */
+  /* Match box → compact 48px ring + verdict + up to 2 reason pills */
+  .job-card.is-recommended { contain-intrinsic-size: auto 256px; }
   .job-card .recommendation-summary {
     order: 1;
-    padding: 8px 12px !important; margin: 0 !important;
-    border-radius: 12px !important; box-shadow: none !important;
+    padding: 10px 12px !important; margin: 0 !important;
+    border-radius: 14px !important; box-shadow: none !important;
   }
-  .job-card .recommendation-summary :is(ul, .match-meter) { display: none !important; }
+  .job-card .recommendation-summary .match-meter { display: none !important; }
+  .job-card .recommendation-summary .match-spotlight { align-items: center; gap: 10px; }
+  .job-card .recommendation-summary .match-ring { --ring-size: 48px; width: 48px; height: 48px; }
+  .job-card .recommendation-summary .match-spotlight-body { gap: 5px; }
+  .job-card .recommendation-summary .match-caption { display: none; }
+  .job-card .recommendation-summary ul.match-reasons {
+    display: flex !important; flex-direction: row; flex-wrap: wrap; gap: 4px 6px;
+  }
+  .job-card .recommendation-summary ul.match-reasons li {
+    font-size: 0.78rem !important; line-height: 1.35;
+    padding: 2px 8px 2px 20px !important;
+    border-radius: 999px; background: var(--color-surface); border: 1px solid var(--color-border);
+  }
+  .job-card .recommendation-summary ul.match-reasons li::before {
+    top: 50%; transform: translateY(-50%); inset-inline-start: 4px;
+    width: 13px; height: 13px; font-size: 0.62rem;
+  }
+  .job-card .recommendation-summary ul.match-reasons li:nth-child(n+3) { display: none !important; }
   .job-card .recommendation-summary .match-heading { margin: 0 !important; align-items: center !important; }
   .job-card .recommendation-summary .match-heading > span { font-size: 0.875rem !important; }
   .job-card .job-card-footer {
