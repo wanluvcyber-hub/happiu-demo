@@ -87,8 +87,11 @@ const button = (label, action, kind="primary", id="", disabled=false) => '<butto
 const navButton = (label, to, kind="secondary") => '<button type="button" class="' + kind + '" data-route="' + to + '">' + html(label) + '</button>';
 function headerMascotSrc() {
   if (page === "tutors") return tutorClayArt;
-  if (page === "work") return headerMascots.work;
-  if (page === "reports" || page === "report" || role === "admin") return headerMascots.shield;
+  return "";
+}
+function headerMascotPose() {
+  if (page === "work") return "wave";
+  if (page === "reports" || page === "report" || role === "admin") return "search";
   return "";
 }
 const pageHeaderMeta = {
@@ -106,13 +109,17 @@ const pageHeaderMeta = {
 };
 const header = (title, desc="") => {
   const m = headerMascotSrc();
+  const pose = m ? "" : headerMascotPose();
+  const artHtml = m
+    ? '<img class="pagehead-art" src="' + m + '" alt="" aria-hidden="true">'
+    : (pose ? mascot(pose, 96, { className: "pagehead-mascot" }) : "");
   const meta = pageHeaderMeta[role + ":" + page] || {};
   const finalDesc = desc || meta.desc || "";
   const glyph = (meta.icon && icons[meta.icon]) ? '<span class="pagehead-badge" aria-hidden="true">' + icon(meta.icon) + '</span>' : '';
-  return '<header class="pagehead' + (m ? ' pagehead-illustrated' : '') + '" data-page="' + html(page) + '">' +
+  return '<header class="pagehead' + (artHtml ? ' pagehead-illustrated' : '') + '" data-page="' + html(page) + '">' +
     '<div class="pagehead-main">' + glyph + '<div><h1>' + html(title) + '</h1>' +
     (finalDesc ? '<p>' + html(finalDesc) + '</p>' : '') + '</div></div>' +
-    (m ? '<img class="pagehead-art" src="' + m + '" alt="" aria-hidden="true">' : '') + '</header>';
+    artHtml + '</header>';
 };
 const panel = body => '<section class="panel">' + body + '</section>';
 const actions = body => '<div class="actions">' + body + '</div>';
