@@ -284,7 +284,6 @@ body[data-role="admin"] #nav .nav-link[aria-current="page"] .nav-icon {
 }
 
 /* 2. Calm, Unified Filter Chips (Airbnb / Apple Style — Zero Rainbow Pills) */
-.landing-pin-filters .chip[data-action][data-id],
 .filters .chip[data-action][data-id],
 .tutor-cat-chip[data-id] {
   background: var(--color-surface) !important;
@@ -293,12 +292,12 @@ body[data-role="admin"] #nav .nav-link[aria-current="page"] .nav-icon {
   box-shadow: none !important;
   font-weight: 500;
 }
-@media (hover:hover) and (pointer:fine){.landing-pin-filters .chip[data-action][data-id]:hover,.filters .chip[data-action][data-id]:hover,.tutor-cat-chip[data-id]:hover{
+@media (hover:hover) and (pointer:fine){.filters .chip[data-action][data-id]:hover,
+.tutor-cat-chip[data-id]:hover{
   background: var(--color-surface-sunken) !important;
   border-color: var(--color-border-strong) !important;
   color: var(--color-text) !important;
 }}
-.landing-pin-filters .chip[data-action][data-id][aria-pressed="true"],
 .filters .chip[data-action][data-id][aria-pressed="true"],
 .tutor-cat-chip[data-id][aria-pressed="true"] {
   background: var(--color-text) !important;
@@ -341,17 +340,6 @@ body[data-role="admin"] #nav .nav-link[aria-current="page"] .nav-icon {
 }}
 
 /* 4. Calm Landing Job Cards (Unified Neutral White, Zero Rainbow Tops) */
-.landing-jobs-grid .landing-job[data-kind],
-.landing-list .landing-job[data-kind] {
-  border: 1px solid var(--color-border) !important;
-  border-top: 1px solid var(--color-border) !important;
-  border-radius: 18px !important;
-  background: var(--color-surface) !important;
-  box-shadow: 0 2px 10px rgba(24, 24, 27, 0.035) !important;
-}
-.landing-job-body .landing-job-pay {
-  color: var(--color-text);
-}
 
 /* 5. Executive-Calm Employer & Admin Stat Cards (Clean White + Subtle Accent Hairline) */
 .workspace-stats > div:nth-child(n) {
@@ -393,7 +381,6 @@ dialog {
   box-shadow: 0 2px 8px rgba(24, 24, 27, 0.16);
 }
 
-
 .mast {
   background: rgba(255, 253, 251, 0.88);
   backdrop-filter: blur(10px) saturate(140%);
@@ -414,8 +401,7 @@ dialog {
   background: linear-gradient(135deg, var(--color-primary-hover) 0%, var(--orange-900) 100%);
   box-shadow: 0 6px 16px rgba(124, 45, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }}
-body[data-role] .pagehead:not(.tutor-hero-rich),
-.landing-hero {
+body[data-role] .pagehead:not(.tutor-hero-rich) {
   background:
     radial-gradient(460px 260px at 8% 12%, rgba(255, 132, 46, 0.25), transparent 64%),
     radial-gradient(420px 260px at 54% 94%, color-mix(in srgb, var(--color-info) 21%, transparent), transparent 64%),
@@ -435,7 +421,6 @@ body[data-role] .pagehead:not(.tutor-hero-rich),
 .job-card.is-recommended,
 .job-card[data-kind],
 .tutor-card,
-.landing-job[data-kind],
 .panel,
 .workspace-stats > div:nth-child(n) {
   background: var(--color-surface) !important;

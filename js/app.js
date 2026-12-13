@@ -114,7 +114,8 @@ const header = (title, desc="") => {
 };
 const panel = body => '<section class="panel">' + body + '</section>';
 const actions = body => '<div class="actions">' + body + '</div>';
-const empty = (title, detail, next="") => '<div class="empty"><h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
+const mascot = (pose, size, opts) => window.HappiUMascot ? HappiUMascot.html(pose, Object.assign({ size }, opts)) : "";
+const empty = (title, detail, next="", pose="confused") => '<div class="empty">' + mascot(pose, 112) + '<h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
 const callout = (message, kind="") => '<p class="callout ' + kind + '">' + html(message) + '</p>';
 const dataList = rows => '<dl>' + rows.map(([k,v]) => '<dt>' + html(k) + '</dt><dd>' + html(v) + '</dd>').join("") + '</dl>';
 const field = (label,name,value="",type="text",extra="") => '<label class="field">' + html(label) + '<input type="' + type + '" name="' + name + '" value="' + html(value) + '" ' + extra + '></label>';
@@ -219,9 +220,19 @@ function updateSkillPicker(picker, removal, choice) {
 
 const headingRow = (title, status="") => '<div class="labelrow"><h3>' + html(title) + '</h3>' + status + '</div>';
 
-function announce(message) {
+// Pick a mascot pose for a status message: problems -> stop, done -> celebrate.
+function announcePose(message) {
+  const m = String(message || "");
+  if (/ไม่สำเร็จ|ไม่ได้|ไม่พบ|ผิดพลาด|ล้มเหลว|ชนตาราง|ชนเวลา|กรุณา|ต้อง/.test(m)) return "stop";
+  if (/แล้ว|สำเร็จ|เรียบร้อย/.test(m)) return "celebrate";
+  return "";
+}
+function announce(message, pose = announcePose(message)) {
   const notice = document.querySelector("#announcement");
   notice.textContent = message;
+  if (message && pose && window.HappiUMascot) {
+    notice.insertAdjacentHTML("afterbegin", HappiUMascot.html(pose, { size: 40, still: true }));
+  }
   clearTimeout(announcing);
   announcing = setTimeout(() => { notice.textContent = ""; }, 4200);
 }
@@ -483,9 +494,34 @@ function jobCard(job, match = null, recommended = false, period = "") {
     '<div class="job-card-footer">' + (existing(job) ? tag("สมัครแล้ว","good") : availability) +
     button("ดูรายละเอียด","detail","text-button",job.id) + '</div></article>';
 }
+function attachLandingDock() {
+  const dock = main.querySelector(".landing-dock");
+  const heroActions = main.querySelector(".landing-hero .landing-actions");
+  const footer = document.querySelector("footer.footer");
+  if (!dock || !heroActions || typeof IntersectionObserver !== "function") return () => {};
+  let heroVisible = true;
+  let footerVisible = false;
+  function update() {
+    const show = !heroVisible && !footerVisible;
+    dock.classList.toggle("is-visible", show);
+    dock.toggleAttribute("inert", !show);
+    dock.setAttribute("aria-hidden", String(!show));
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === heroActions) heroVisible = entry.isIntersecting;
+      else footerVisible = entry.isIntersecting;
+    }
+    update();
+  });
+  observer.observe(heroActions);
+  if (footer) observer.observe(footer);
+  return () => observer.disconnect();
+}
 function attachLandingCarousel(track) {
   const controls = main.querySelector(".landing-carousel-controls");
-  if (!track || !controls) return () => {};
+  const stopLazyPhotos = attachLazyPhotos(track);
+  if (!track || !controls) return stopLazyPhotos;
   const toggle = controls.querySelector("[data-carousel-toggle]");
   const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
   let playing = false;
@@ -545,20 +581,65 @@ function attachLandingCarousel(track) {
 
   return () => {
     window.clearInterval(timer);
+    stopLazyPhotos();
     if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
     motionPreference?.removeEventListener("change", syncMotion);
     window.removeEventListener("resize", onResize);
   };
 }
 
-const happiuSearchArt = "/img/extracted/js-52cbfd1d2170.webp";
 
 function emptyJobSearch(title,detail,next) {
-  return '<div class="empty empty-search"><img src="' + happiuSearchArt +
-    '" width="94" height="94" alt=""><h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
+  return '<div class="empty empty-search">' + mascot("search", 112) + '<h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
 }
 
 const landingPinArt = {"print":"/img/extracted/js-d6844dd11239.webp","sport":"/img/extracted/js-a4cc9e9764c2.webp","remote":"/img/extracted/js-d19b6d7be828.webp"};
+// Wide clay art ships a 768px variant for phones (see img/extracted/*-768w.webp).
+const artSrcset = src => src.replace(/\.webp$/, "-768w.webp") + " 768w, " + src + " 1376w";
+function attachLazyPhotos(track) {
+  const lazy = track ? track.querySelectorAll("[data-lazy-photo]") : [];
+  if (!lazy.length) return () => {};
+  const reveal = el => { el.dataset.photo = el.dataset.lazyPhoto; el.removeAttribute("data-lazy-photo"); };
+  if (typeof IntersectionObserver !== "function") { lazy.forEach(reveal); return () => {}; }
+  const io = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) { reveal(entry.target); io.unobserve(entry.target); }
+  }, { root: track, rootMargin: "0px 100% 0px 100%" });
+  lazy.forEach(el => io.observe(el));
+  return () => io.disconnect();
+}
+const landingKindInfo = {
+  campus:{art:landingPinArt.sport, line:"งานในคณะ ห้องสมุด สนามกีฬา และงานอีเวนต์ของมหาวิทยาลัย"},
+  near:{art:landingPinArt.print, line:"ร้านถ่ายเอกสาร คาเฟ่ และร้านค้ารอบ มน. เดินทางสะดวก"},
+  online:{art:landingPinArt.remote, line:"ตัดต่อคลิป ทำซับ ออกแบบ ทำได้จากหอพัก"}
+};
+const landingSteps = [
+  ["search","ใส่ตารางเรียน","HappiU แสดงเฉพาะกะงานที่ไม่ชนคาบเรียนของคุณ"],
+  ["think","เลือกงานที่ใช่","ดูค่าตอบแทน เวลา สถานที่ และความเข้ากันกับทักษะของคุณ"],
+  ["celebrate","สมัครแล้วเริ่มงาน","ถ่ายรูปเช็กอินตอนเข้างาน ระบบบันทึกเวลาทำงานให้"]
+];
+
+function landingSections(availableJobs) {
+  const counts = Object.fromEntries(Object.keys(groups).map(kind => [kind, availableJobs.filter(job => job.kind === kind).length]));
+  const kinds = Object.keys(groups).filter(kind => counts[kind] > 0).map(kind =>
+    '<button type="button" class="landing-kind-tile" data-kind="' + kind + '" data-action="landing-browse-kind" data-id="' + kind + '">' +
+    '<span class="landing-kind-text"><span class="landing-kind-name">' + html(groups[kind]) + '</span>' +
+    '<span class="landing-kind-count"><strong>' + counts[kind].toLocaleString("th-TH") + '</strong> งานเปิดรับ</span>' +
+    '<span class="landing-kind-line">' + html(landingKindInfo[kind].line) + '</span></span>' +
+    '<img class="landing-kind-art" src="' + landingKindInfo[kind].art + '" alt="" width="192" height="192" loading="lazy" decoding="async">' +
+    '</button>').join("");
+  const steps = landingSteps.map(([pose,title,detail]) =>
+    '<li class="landing-step">' + mascot(pose, 96) + '<div><h3>' + html(title) + '</h3><p>' + html(detail) + '</p></div></li>').join("");
+  const tutorCount = Object.keys(state.tutors || {}).length;
+  return (kinds ? '<section class="landing-kinds" aria-labelledby="landing-kinds-title">' +
+      '<h2 id="landing-kinds-title">เลือกงานตามที่ที่สะดวก</h2><div class="landing-kind-grid">' + kinds + '</div></section>' : '') +
+    '<section class="landing-how" aria-labelledby="landing-how-title"><h2 id="landing-how-title">หางานโดยไม่ต้องโดดเรียน</h2>' +
+      '<ol class="landing-steps">' + steps + '</ol></section>' +
+    '<section class="landing-tutor" aria-labelledby="landing-tutor-title"><div class="landing-tutor-copy">' +
+      '<h2 id="landing-tutor-title">ติดวิชาไหน มีรุ่นพี่ช่วยติว</h2>' +
+      '<p>' + (tutorCount ? 'ติวเตอร์ ' + tutorCount.toLocaleString("th-TH") + ' คนใน HappiU ' : '') + 'เลือกวิชา ดูราคา แล้วนัดเวลาที่ว่างตรงกัน</p>' +
+      navButton("หาติวเตอร์","tutors","primary") + '</div>' +
+      '<img class="landing-tutor-art" src="' + tutorClayArt + '" srcset="' + artSrcset(tutorClayArt) + '" sizes="(max-width: 640px) 100vw, (max-width: 1180px) 60vw, 700px" alt="" width="1376" height="512" loading="lazy" decoding="async"></section>';
+}
 
 const featuredJobPhotos = {
   "demo-event-photo":"photo",
@@ -622,9 +703,10 @@ function landing() {
   const featured = Array.from({length:Math.max(...queues.map(queue => queue.length))}, (_, i) =>
     queues.map(queue => queue[i]).filter(Boolean)).flat();
   const currentKind = selected.landingKind || "all";
-  const cards = featured.filter(job => currentKind === "all" || job.kind === currentKind).map(job => {
+  const cards = featured.filter(job => currentKind === "all" || job.kind === currentKind).map((job, index) => {
     const employer = state.employers[job.employer];
-    const cover = jobPhoto(job);
+    // Only the first two cards fetch their photo up front; the rest load as the row is swiped.
+    const cover = index < 2 ? jobPhoto(job) : jobPhoto(job).replace(' data-photo=', ' data-lazy-photo=');
     const shift = job.shifts[0];
     const pay = HappiUM2.formatJobPay(job, { currency });
     return '<article class="landing-job" data-kind="' + job.kind + '" data-card-job="' + html(job.id) + '"><div class="landing-job-cover">' +
@@ -646,7 +728,7 @@ function landing() {
     '<h1>งานพาร์ตไทม์<span>ที่เข้ากับเวลาเรียน</span></h1>' +
     '<p class="landing-description">ค้นหางานใน มน. รอบมหาวิทยาลัย และงานออนไลน์</p>' +
     '<div class="actions landing-actions">' + navButton("ดูงานที่เปิดรับ","home","primary") + navButton("หาติวเตอร์","tutors","text-button") +
-    '</div></div><div class="landing-art" aria-hidden="true"><img class="landing-elephant" src="' + campusClayArt + '" alt="" width="380" height="345" fetchpriority="high" decoding="async"></div></section>' +
+    '</div></div><div class="landing-art" aria-hidden="true"><img class="landing-elephant" src="' + campusClayArt + '" srcset="' + artSrcset(campusClayArt) + '" sizes="(max-width: 899px) 100vw, 640px" alt="" width="1376" height="512" fetchpriority="high"></div></section>' +
     (featured.length ? '<section class="landing-jobs" aria-labelledby="landing-jobs-title"><div class="section-head">' +
       '<div><h2 id="landing-jobs-title">งานน่าสนใจ</h2><p class="helper">ตัวอย่างประกาศงานใน HappiU</p></div><div class="landing-job-tools">' +
       '<div class="landing-carousel-controls" role="group" aria-label="ควบคุมการเลื่อนงาน" hidden>' +
@@ -655,7 +737,9 @@ function landing() {
       '<button class="secondary" type="button" data-carousel-step="1" aria-label="งานถัดไป" aria-controls="landing-jobs-track">' + icon("arrow") + '</button></div>' +
       '</div></div><div class="landing-pin-filters" role="group" aria-label="ประเภทงาน">' + categoryFilters + '</div>' +
       '<div id="landing-jobs-track" class="landing-jobs-grid" tabindex="0" role="group" aria-labelledby="landing-jobs-title">' +
-      (cards || '<p class="helper">ยังไม่มีงานในประเภทนี้</p>') + '</div></section>' : '');
+      (cards || '<p class="helper">ยังไม่มีงานในประเภทนี้</p>') + '</div></section>' : '') +
+    landingSections(availableJobs) +
+    '<div class="landing-dock" aria-hidden="true" inert>' + navButton("ดูงานที่เปิดรับ","home","primary") + '</div>';
 }
 
 function recommendationSummary(job, match, shift) {
@@ -1906,6 +1990,7 @@ const pages = {
   admin:{home:adminJobs, profile:adminEmployers, reports:adminReports, privacy:privacyPage}
 };
 let stopLandingCarousel = () => {};
+let stopLandingDock = () => {};
 let mascotObserver = null;
 function observeAnimatedMascots() {
   if (mascotObserver) {
@@ -1921,6 +2006,9 @@ function observeAnimatedMascots() {
     }
   }, { rootMargin: "40px" });
   targets.forEach(el => mascotObserver.observe(el));
+}
+function observePoseMascots() {
+  if (window.HappiUMascot) HappiUMascot.observe(main);
 }
 function filterChatRooms(pane, rawTerm) {
   if (!pane) return;
@@ -1938,13 +2026,16 @@ function render(focus) {
     ? (main.querySelector("[data-chat-search]")?.value || "")
     : "";
   stopLandingCarousel();
+  stopLandingDock();
   releaseChatAttachmentPreview();
   mainNav();
   main.innerHTML = (page === "login" ? login : tutorPages[page] || pages[role][page] || pages[role].home)();
   const pageHeading = main.querySelector("h1")?.textContent?.trim();
   document.title = pageHeading ? `${pageHeading} | HappiU` : "HappiU | งานพาร์ตไทม์สำหรับนิสิต มน.";
   stopLandingCarousel = attachLandingCarousel(main.querySelector("#landing-jobs-track"));
+  stopLandingDock = attachLandingDock();
   observeAnimatedMascots();
+  observePoseMascots();
   if (page === "schedule" && state.signedIn && role === "student") {
     const ttRoot = main.querySelector("[data-tt2d-root]");
     if (ttRoot && window.HappiUTimetable2D) {
@@ -2764,6 +2855,11 @@ const operations = {
   },
   "landing-browse"() {
     filters = emptyFilters();
+    go("home");
+  },
+  "landing-browse-kind"(kind) {
+    if (!Object.hasOwn(groups,kind)) return;
+    filters = {...emptyFilters(), kind};
     go("home");
   },
   "landing-kind"(kind) {

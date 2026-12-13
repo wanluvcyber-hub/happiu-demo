@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HappiU mascot pose gallery</title>
+<!-- เปิดผ่านเซิร์ฟเวอร์ของแอป: http://localhost:<port>/tools/mascot3d/prototype/index.html
+     (ใช้พาธ /img/mascot/... แบบ absolute จึงเปิดด้วย file:// ไม่ได้) -->
+<link rel="stylesheet" href="/css/00-tokens.css">
+<link rel="stylesheet" href="/css/08-mascot.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding-block-end: var(--space-12); }
+  main { max-inline-size: 1080px; margin-inline: auto; padding-inline: var(--space-4); }
+  h1 { font-size: clamp(22px, 5vw, 32px); line-height: 1.2; margin: var(--space-6) 0 var(--space-1); }
+  .lead { margin: 0 0 var(--space-4); color: var(--color-text-muted); }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-end: var(--space-4); }
+  .toolbar b { font-weight: 600; margin-inline-end: var(--space-1); }
+  button {
+    font: inherit; min-block-size: 44px; padding: 0 var(--space-4);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-full);
+    background: var(--color-surface); color: var(--color-text); cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  button:hover { background: var(--color-surface-hover); }
+  button:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-text-on-brand); }
+  .cycle { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-text-on-brand); font-weight: 600; }
+  .cycle:hover { background: var(--color-brand); filter: brightness(0.94); }
+
+  .stage {
+    display: grid; justify-items: center; gap: var(--space-2); text-align: center;
+    padding: var(--space-6) var(--space-4); margin-block-end: var(--space-6);
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl);
+  }
+  .stage .name { font-weight: 700; font-size: 18px; }
+  .stage .when { margin: 0; color: var(--color-text-muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
+  .card {
+    display: grid; justify-items: center; align-content: start; gap: var(--space-2); text-align: center;
+    padding: var(--space-4) var(--space-3); min-block-size: 200px;
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  }
+  .card h2 { margin: 0; font-size: 16px; }
+  .card p { margin: 0; font-size: 14px; color: var(--color-text-muted); }
+  .card .mascot { margin-block: var(--space-1); }
+</style>
+</head>
+<body>
+<main>
+  <h1>มาสคอตช้าง HappiU — ท่าทางทั้งหมด</h1>
+  <p class="lead">7 ท่าทางจาก <code>HappiUMascot</code> เปิดเล่นอัตโนมัติเมื่อเลื่อนเข้าจอ (ปิดเมื่อเปิดโหมดลดการเคลื่อนไหว)</p>
+
+  <div class="toolbar" role="group" aria-label="ขนาดมาสคอต">
+    <b>ขนาด:</b>
+    <button type="button" data-size="64" aria-pressed="false">64px</button>
+    <button type="button" data-size="120" aria-pressed="true">120px</button>
+    <button type="button" data-size="200" aria-pressed="false">200px</button>
+  </div>
+
+  <section class="stage" aria-label="สลับท่าทาง">
+    <div id="big"></div>
+    <div class="name" id="big-name"></div>
+    <p class="when" id="big-when" aria-live="polite"></p>
+    <button type="button" class="cycle" id="cycle">ท่าถัดไป</button>
+  </section>
+
+  <ul class="grid" id="grid"></ul>
+</main>
+
+<script src="/js/features/mascot.js"></script>
+<script>
+(function () {
+  "use strict";
+  var INFO = {
+    rest:      "ท่าพัก — ใช้ตอนหน้าจอว่างหรือรอทำงานต่อ",
+    wave:      "โบกมือ — ใช้ทักทายตอนเปิดแอปหรือเข้าสู่ระบบ",
+    search:    "ถือแว่นขยาย — ใช้ตอนกำลังค้นหาหรือโหลดรายการ",
+    celebrate: "กระโดดดีใจ มีประกาย — ใช้เมื่อทำสำเร็จ เช่น สมัครงานแล้ว",
+    confused:  "งงมีเครื่องหมาย ? — ใช้เมื่อไม่มีข้อมูลหรือค้นไม่พบ",
+    think:     "คิดมีจุดความคิด — ใช้ตอนระบบกำลังประมวลผล",
+    stop:      "ยกมือหยุดมีเครื่องหมาย ! — ใช้เตือนหรือตารางเรียนชนกะงาน"
+  };
+  var poses = HappiUMascot.poses;
+  var size = 120, idx = 0;
+
+  var grid = document.getElementById("grid");
+  grid.innerHTML = poses.map(function (p) {
+    return '<li class="card">' + HappiUMascot.html(p, { size: size }) +
+      '<h2>' + p + '</h2><p>' + INFO[p] + '</p></li>';
+  }).join("");
+
+  var big = document.getElementById("big");
+  big.innerHTML = HappiUMascot.html(poses[0], { size: 240, label: "ช้างมาสคอต ท่า " + poses[0] });
+  var bigEl = big.firstElementChild;
+  var bigName = document.getElementById("big-name");
+  var bigWhen = document.getElementById("big-when");
+  function showInfo() { bigName.textContent = poses[idx]; bigWhen.textContent = INFO[poses[idx]]; }
+  showInfo();
+
+  document.getElementById("cycle").addEventListener("click", function () {
+    idx = (idx + 1) % poses.length;
+    HappiUMascot.setPose(bigEl, poses[idx]);
+    bigEl.setAttribute("aria-label", "ช้างมาสคอต ท่า " + poses[idx]);
+    showInfo();
+  });
+
+  var sizeBtns = Array.prototype.slice.call(document.querySelectorAll("[data-size]"));
+  sizeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      size = +b.dataset.size;
+      sizeBtns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      grid.querySelectorAll(".mascot").forEach(function (m) { m.style.setProperty("--mascot-size", size + "px"); });
+    });
+  });
+
+  HappiUMascot.observe(document);
+})();
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@
 
 ## โครงสร้างโปรเจกต์
 
-โฟลเดอร์หลักสำหรับพัฒนาเว็บอยู่ที่รากโปรเจกต์ ส่วนงานนำเสนอและไฟล์ส่งออกจัดไว้ใน `deliverables/` และต้นแบบรุ่นก่อนอยู่ใน `legacy/`:
+repo นี้เก็บเฉพาะโค้ดของแอป ส่วนงานนำเสนอ วิดีโอ รูป AI เอกสาร Word และต้นแบบรุ่นก่อน ย้ายออกไปไว้นอก repo แล้ว (ในเครื่องผู้พัฒนาอยู่ที่ `~/Desktop/HappiU-materials/`):
 
 ```text
 past-time/
@@ -42,17 +42,13 @@ past-time/
 ├── CONSTRAINTS.md                    # ข้อกำหนดด้านความปลอดภัย ประสิทธิภาพ และ UX ของระบบ
 ├── README.md                         # เอกสารแนะนำโปรเจกต์ภาษาไทย (ไฟล์นี้)
 │
-├── deliverables/                     # ไฟล์นำเสนอและสื่อส่งออกที่จัดเตรียมไว้
-│   ├── product/                      # Product UI, ภาพตัวอย่าง และไฟล์ ZIP สำหรับ Canva
-│   ├── survey/                       # อินโฟกราฟิกและไฟล์สถิติแบบสอบถาม
-│   └── finance/                      # ภาพประกอบต้นทุนสำหรับงานนำเสนอ
-├── docs/                             # เอกสารระบบ (ERD.md, DATABASE.md), รายงาน และ feedback
-├── legacy/                           # โค้ดและต้นแบบรุ่นก่อน เก็บไว้อ้างอิง
-│   └── prototypes/                   # HTML ต้นแบบแบบไฟล์เดียวรุ่นเดิม
+├── docs/                             # เอกสารฐานข้อมูล (ERD.md, DATABASE.md)
 ├── img/                              # ภาพและไอคอนในแอป
+│   └── mascot/                       # ไฟล์มาสคอตช้างต่อท่า: .webp (ภาพนิ่ง), .webm (ลูป), -anim.webp (ลูปสำหรับ Safari)
 ├── fonts/                            # ฟอนต์ที่ใช้ในแอป
 ├── data/                             # ฐานข้อมูล SQLite ในเครื่อง (happiu.db)
 ├── uploads/                          # ไฟล์อัปโหลดจริง (โปรไฟล์, เช็กอิน, สลิป, แชท, ตารางเรียน)
+├── tools/mascot3d/                   # สคริปต์ Blender เรนเดอร์มาสคอต (build_mascot.py, render_poses.sh, render_all.sh, encode.sh) และ prototype/ แกลเลอรีท่าทาง
 │
 ├── css/
 │   ├── 01-base-and-assets.css        # ฟอนต์ Campus, โครงเลย์เอาต์พื้นฐาน และสไปรต์ภาพถ่ายงาน/ติวเตอร์
@@ -60,7 +56,10 @@ past-time/
 │   ├── 03-theme-ios-monor.css        # ธีมหลัก iPhone × มอนอ (Liquid Glass, Mesh Gradient, Calm Craft, Mobile Header)
 │   ├── 04-profile-and-hero.css       # การ์ดบัตรนิสิตดิจิทัล (หน้าโปรไฟล์) และแบนเนอร์ Hero หน้าหางาน
 │   ├── 05-chat-emojis.css            # สไตล์ตัวเลือกอีโมจิ สติ๊กเกอร์มอนอ และอนิเมชั่นแชท
-│   └── 06-v2-upgrades.css            # รูปแบบส่วนเพิ่มเติมรุ่นปัจจุบัน
+│   ├── 06-v2-upgrades.css            # รูปแบบส่วนเพิ่มเติมรุ่นปัจจุบัน
+│   ├── 07-mobile-native.css          # ปรับให้ใช้บนมือถือเหมือนแอปเนทีฟ
+│   ├── 08-mascot.css                 # สไตล์มาสคอตช้าง (ภาพนิ่ง/ลูป, ป้าย ?/!, ประกาย, จุดความคิด)
+│   └── 09-landing.css                # หน้า landing ทั้งหมด (mobile-first) — ที่เดียวที่มีกฎ .landing-*
 │
 ├── js/
 │   ├── modules/
@@ -72,6 +71,7 @@ past-time/
 │   │   └── api.js                    # REST API Client สำหรับเชื่อมต่อ Express Backend
 │   ├── features/
 │   │   ├── chat-emojis.js            # ชุดอีโมจิ 72 ตัว, สติ๊กเกอร์มอนอ 8 ลาย และเอฟเฟกต์พลุแชท
+│   │   ├── mascot.js                 # [HappiUMascot] ระบบท่าทางมาสคอตช้าง 7 ท่า (html / observe / setPose)
 │   │   ├── photo-checkin.js          # กล้องถ่ายรูปเช็กอิน–เช็กเอาต์พร้อมลายน้ำวัน–เวลา
 │   │   └── timetable-dnd.js          # ตารางเรียนแบบลากวาง (Drag & Drop) และ AI อ่านตารางเรียน
 │   ├── data/
@@ -94,11 +94,7 @@ past-time/
 ไฟล์ที่ควรเปิดตามงาน:
 
 - **พัฒนาเว็บปัจจุบัน:** `index.html`, `css/`, `js/`, `server/`
-- **เปิดต้นแบบรุ่นก่อนแบบออฟไลน์:** `legacy/prototypes/HappiU-Clickable-Prototype.html`
-- **ไฟล์นำเสนอผลิตภัณฑ์:** `deliverables/product/`
-- **สถิติแบบสอบถาม:** `deliverables/survey/`
-- **ภาพต้นทุน:** `deliverables/finance/`
-- **รายงานและเอกสารประกอบ:** `docs/`
+- **เอกสารฐานข้อมูล:** `docs/ERD.md`, `docs/DATABASE.md`
 
 ### อยากแก้ไขส่วนไหน ให้เปิดไฟล์ไหน?
 
@@ -106,10 +102,67 @@ past-time/
 |---|---|
 | ปรับสีธีมหลัก / พื้นหลัง / การ์ดงาน / แถบบนมือถือ | `css/03-theme-ios-monor.css` |
 | ปรับหน้าโปรไฟล์นิสิต หรือแบนเนอร์หน้าหางาน | `css/04-profile-and-hero.css` |
+| ปรับหน้าแรก (landing): hero, หมวดงาน, ขั้นตอนใช้งาน, แถบติวเตอร์, ปุ่มหางานติดล่างจอมือถือ | `css/09-landing.css` (mobile-first) และฟังก์ชัน `landing()` / `landingSections()` ใน `js/app.js` |
 | เพิ่มหรือแก้ไขชุดอีโมจิและสติ๊กเกอร์มอนอในแชท | `js/features/chat-emojis.js` และ `css/05-chat-emojis.css` |
+| เพิ่ม/เปลี่ยนท่าทางมาสคอตช้าง หรือจุดที่แสดงมาสคอต | `js/features/mascot.js`, `css/08-mascot.css` และ `tools/mascot3d/` (ดู [มาสคอตช้าง](#มาสคอตช้าง-ระบบท่าทาง)) |
 | แก้ไขข้อมูลงาน, ติวเตอร์ หรือบัญชีตัวอย่างเริ่มต้นใน DB | `server/seed.js` (และตัวช่วย/ไอคอนใน `js/data/fixtures.js`) |
 | แก้ไขสูตรคำนวณ `% ความเข้ากันกับคุณ` | `js/modules/m1-matching.js` |
 | แก้ไขหน้าจอ โครงสร้างฟอร์ม หรือการทำงานของปุ่มต่างๆ | `js/app.js` |
+
+---
+
+## มาสคอตช้าง (ระบบท่าทาง)
+
+มาสคอตช้างดินน้ำมัน 3D มี **7 ท่าทาง** เรนเดอร์เป็นลูปยาว 3 วินาทีจาก Blender (`tools/mascot3d/`) ทุกท่ามี 3 ไฟล์ใน `img/mascot/`: `elephant-<ท่า>.webp` (ภาพนิ่งแสดงก่อนเสมอ), `elephant-<ท่า>.webm` (ลูป VP9 โปร่งใส สำหรับ Chrome/Firefox/Edge) และ `elephant-<ท่า>-anim.webp` (ลูปสำหรับ Safari ที่ไม่รองรับความโปร่งใสของ WebM)
+
+| ท่า (`pose`) | ใช้เมื่อ |
+|---|---|
+| `rest` | ท่าพัก/ไม่มีเหตุการณ์ใดเป็นพิเศษ |
+| `wave` | ทักทาย เช่น เปิดแอปหรือเข้าสู่ระบบ |
+| `search` | กำลังค้นหาหรือโหลด (ถือแว่นขยาย) |
+| `celebrate` | สำเร็จ เช่น สมัครงานแล้ว (กระโดด + ประกาย) |
+| `confused` | ไม่มีข้อมูล/ค้นไม่พบ (ป้าย `?`) |
+| `think` | ระบบกำลังประมวลผล (จุดความคิด) |
+| `stop` | เตือน เช่น ตารางเรียนชนกะงาน (ป้าย `!`) |
+
+### วิธีใช้ (`window.HappiUMascot`)
+
+```js
+// 1) สร้างมาร์กอัป (ตกแต่งอย่างเดียว = aria-hidden; ใส่ label ถ้าต้องการให้ screen reader อ่าน)
+el.innerHTML = HappiUMascot.html("confused", { size: 112 });
+HappiUMascot.html("celebrate", { size: 40, still: true });          // still = ภาพนิ่ง ไม่โหลดลูป
+HappiUMascot.html("wave", { size: 160, label: "ช้างโบกมือ", className: "hero-mascot" });
+
+// 2) หลังเรนเดอร์ DOM: เริ่มลูปเมื่อเลื่อนเข้าจอ และหยุดเมื่อพ้นจอ
+HappiUMascot.observe(document.querySelector("main"));
+
+// 3) สลับท่าบนมาสคอตที่มีอยู่แล้วแบบ crossfade
+HappiUMascot.setPose(el.querySelector(".mascot"), "think");
+```
+
+ลูปจะไม่ถูกโหลดเลยเมื่อผู้ใช้เปิดโหมดลดการเคลื่อนไหว (`prefers-reduced-motion`) จะเห็นเฉพาะภาพนิ่ง
+
+### จุดที่ใช้งานอยู่แล้ว (`js/app.js`)
+
+- **หน้าสถานะว่าง:** `empty(title, detail, next, pose = "confused")` แสดงมาสคอตขนาด 112px (เปลี่ยนท่าได้ผ่านพารามิเตอร์ `pose`)
+- **ค้นหางานไม่พบ:** `emptyJobSearch(...)` ใช้ท่า `search`
+- **ข้อความแจ้งเตือน (toast):** `announce(message, pose)` เลือกท่าอัตโนมัติจากข้อความภาษาไทยผ่าน `announcePose` — ข้อความที่มีคำว่า "ไม่สำเร็จ / ชนเวลา / กรุณา" ฯลฯ ได้ `stop`, ส่วน "แล้ว / สำเร็จ / เรียบร้อย" ได้ `celebrate` (ส่ง `pose` เองเพื่อบังคับท่า)
+- ดูทุกท่าแบบเต็มได้ที่แกลเลอรี: เปิดเซิร์ฟเวอร์แล้วไปที่ `/tools/mascot3d/prototype/index.html`
+
+### เรนเดอร์มาสคอตใหม่ (ต้องมี Blender ผ่าน Flatpak)
+
+```bash
+# พรีวิวภาพนิ่งแบบเร็ว (ค่าเริ่มต้น 320px / 16 samples)
+tools/mascot3d/render_poses.sh [res] [samples] [poses...]
+
+# เรนเดอร์ลูปเต็มและเข้ารหัส .webm / -anim.webp / .webp ครบทุกท่า
+tools/mascot3d/render_all.sh 480 32            # หรือระบุท่า: ... 480 32 wave stop
+
+# เข้ารหัสใหม่เฉพาะท่าเดียวจากเฟรมที่เรนเดอร์ไว้แล้ว
+tools/mascot3d/encode.sh <pose> [size]
+```
+
+`render_all.sh` **ทำต่อจากที่ค้างไว้ได้** (ข้ามท่าที่เสร็จแล้ว) โดยใช้เวลาประมาณ **10 นาทีต่อท่า** ที่ 480px / 32 samples
 
 ---
 
