@@ -1,0 +1,562 @@
+/* =====================================================================
+   HappiU — Vibrant Campus Theme Layer (10-vibrant-campus.css)
+   Inspired by the warm orange/peach/green/violet Naresuan University
+   campus palette. WCAG 2.2 AA contrast, no blur filters, no
+   gradient-text, no heavy paint animations.
+   ===================================================================== */
+
+:root {
+  --campus-peach-50:   #FFF8F0;
+  --campus-peach-100:  #FFEDD9;
+  --campus-peach-200:  #FCD9B6;
+  --campus-amber-100:  #FEF3C7;
+  --campus-amber-600:  #B45309;
+  --campus-violet-50:  #F5F3FF;
+  --campus-violet-100: #EDE9FE;
+  --campus-violet-300: #C4B5FD;
+  --campus-violet-600: #6D28D9;
+  --campus-violet-800: #4C1D95;
+  --campus-green-50:   #ECFDF3;
+  --campus-green-100:  #DCFCE7;
+  --campus-green-300:  #86EFAC;
+  --campus-green-600:  #15803D;
+  --campus-green-800:  #14532D;
+  --campus-sky-50:     #EFF6FF;
+  --campus-sky-100:    #DBEAFE;
+  --campus-sky-300:    #93C5FD;
+  --campus-sky-600:    #1D4ED8;
+  --campus-rose-50:    #FFF1F2;
+  --campus-rose-600:   #BE123C;
+  --campus-warm-line:  #EEDCC9;
+}
+
+/* ---------- 1. Warm Daylight Canvas by Role ---------- */
+body {
+  background: linear-gradient(180deg, #FFF3E4 0%, #FFF9F3 38%, #FBF7F2 100%);
+  min-height: 100dvh;
+}
+body[data-role="employer"] {
+  background: linear-gradient(180deg, #EAF6EE 0%, #F5FBF7 38%, #F9FAF8 100%);
+}
+body[data-role="admin"] {
+  background: linear-gradient(180deg, #EBF3FD 0%, #F5F9FE 38%, #F9FAFB 100%);
+}
+
+/* Top bar with lively NU campus accent stripe */
+.mast {
+  border-bottom: 1px solid var(--campus-warm-line);
+}
+.mast::before {
+  height: 4px;
+  background: linear-gradient(90deg, #F97316 0%, #F59E0B 34%, #22C55E 68%, #3B82F6 100%);
+  opacity: 1;
+}
+body[data-role="employer"] .mast {
+  border-bottom-color: var(--sage-200);
+}
+body[data-role="admin"] .mast {
+  border-bottom-color: var(--campus-sky-100);
+}
+
+/* ---------- 2. Colorful Sidebar Navigation & Pastel Icon Tiles ---------- */
+body[data-role]:not(.at-chat) #nav {
+  background: #FFFFFF;
+  border: 1px solid var(--campus-warm-line);
+  border-radius: 20px;
+  padding: 12px 10px;
+  box-shadow: 0 6px 20px rgba(140, 74, 24, 0.06);
+}
+body[data-role="employer"]:not(.at-chat) #nav {
+  border-color: var(--sage-200);
+  box-shadow: 0 6px 20px rgba(38, 87, 62, 0.06);
+}
+body[data-role="admin"]:not(.at-chat) #nav {
+  border-color: var(--campus-sky-100);
+  box-shadow: 0 6px 20px rgba(31, 90, 140, 0.06);
+}
+
+body[data-role] #nav .nav-title {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  margin: 0 4px 6px;
+  border-radius: 999px;
+  background: var(--campus-peach-100);
+  color: var(--orange-800);
+  font-size: 0.74rem;
+  font-weight: 700;
+  width: fit-content;
+}
+body[data-role="employer"] #nav .nav-title {
+  background: var(--campus-green-100);
+  color: var(--campus-green-800);
+}
+body[data-role="admin"] #nav .nav-title {
+  background: var(--campus-sky-100);
+  color: var(--color-info);
+}
+
+/* Distinct pastel icon tiles per route */
+body[data-role] #nav .nav-link[data-route="home"] .nav-icon         { background: var(--campus-peach-100); color: var(--orange-700); }
+body[data-role] #nav .nav-link[data-route="jobs"] .nav-icon         { background: var(--campus-sky-100); color: var(--campus-sky-600); }
+body[data-role] #nav .nav-link[data-route="tutors"] .nav-icon       { background: var(--campus-green-100); color: var(--campus-green-600); }
+body[data-role] #nav .nav-link[data-route="schedule"] .nav-icon     { background: var(--campus-violet-100); color: var(--campus-violet-600); }
+body[data-role] #nav .nav-link[data-route="applications"] .nav-icon { background: var(--campus-sky-100); color: var(--campus-sky-600); }
+body[data-role] #nav .nav-link[data-route="chat"] .nav-icon         { background: var(--campus-amber-100); color: var(--campus-amber-600); }
+body[data-role] #nav .nav-link[data-route="work"] .nav-icon         { background: var(--campus-amber-100); color: var(--campus-amber-600); }
+body[data-role] #nav .nav-link[data-route="profile"] .nav-icon      { background: #FFE4D6; color: var(--orange-800); }
+body[data-role] #nav .nav-link[data-route="reports"] .nav-icon      { background: var(--campus-rose-50); color: var(--campus-rose-600); }
+
+body[data-role="student"] #nav .nav-link[aria-current="page"] {
+  background: linear-gradient(135deg, #FFF1DF 0%, #FFE1BF 100%);
+  color: var(--orange-900);
+  border: 1px solid var(--orange-300);
+}
+body[data-role="student"] #nav .nav-link[aria-current="page"] .nav-icon {
+  background: linear-gradient(135deg, #F97316 0%, #C94F06 100%);
+  color: #FFFFFF;
+}
+body[data-role="employer"] #nav .nav-link[aria-current="page"] {
+  background: linear-gradient(135deg, #E8F7EE 0%, #D1EEDB 100%);
+  color: var(--campus-green-800);
+  border: 1px solid var(--campus-green-300);
+}
+body[data-role="employer"] #nav .nav-link[aria-current="page"] .nav-icon {
+  background: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
+  color: #FFFFFF;
+}
+body[data-role="admin"] #nav .nav-link[aria-current="page"] {
+  background: linear-gradient(135deg, #EAF2FE 0%, #D5E6FC 100%);
+  color: #163F66;
+  border: 1px solid var(--campus-sky-300);
+}
+body[data-role="admin"] #nav .nav-link[aria-current="page"] .nav-icon {
+  background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%);
+  color: #FFFFFF;
+}
+
+@media (max-width: 640px) {
+  body[data-role]:not(.at-chat) #nav {
+    border-radius: 16px;
+    padding: 6px;
+  }
+}
+
+/* ---------- 3. Vivid Warm Orange Student Home Hero (Slide-inspired) ---------- */
+body[data-role="student"] .pagehead.home-hero-rich {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #DF5A0C 0%, #C94B06 58%, #B43F06 100%) !important;
+  border: 1px solid #B03D06 !important;
+  box-shadow: 0 12px 28px rgba(180, 63, 6, 0.2) !important;
+  color: #FFFFFF;
+}
+body[data-role="student"] .pagehead.home-hero-rich::before {
+  content: "";
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 150, 0.28) 0%, transparent 70%);
+  right: -50px;
+  top: -110px;
+  pointer-events: none;
+  z-index: 0;
+}
+body[data-role="student"] .pagehead.home-hero-rich::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 190, 110, 0.22) 0%, transparent 70%);
+  left: -70px;
+  bottom: -120px;
+  pointer-events: none;
+  z-index: 0;
+}
+body[data-role="student"] .pagehead.home-hero-rich .home-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  font-size: 0.84rem;
+}
+body[data-role="student"] .pagehead.home-hero-rich h1 {
+  color: #FFFFFF !important;
+}
+body[data-role="student"] .pagehead.home-hero-rich p {
+  color: rgba(255, 255, 255, 0.94);
+}
+body[data-role="student"] .pagehead.home-hero-rich p strong {
+  color: #FFFFFF;
+}
+body[data-role="student"] .pagehead.home-hero-rich .home-hero-link {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #9A3412;
+  box-shadow: 0 4px 12px rgba(124, 45, 18, 0.18);
+}
+body[data-role="student"] .pagehead.home-hero-rich .home-hero-link.is-ghost {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #FFFFFF;
+  box-shadow: none;
+}
+@media (hover:hover) and (pointer:fine) {
+  body[data-role="student"] .pagehead.home-hero-rich .home-hero-link:hover {
+    background: #FFF7ED;
+    border-color: #FFF7ED;
+    transform: translateY(-1px);
+  }
+  body[data-role="student"] .pagehead.home-hero-rich .home-hero-link.is-ghost:hover {
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: #FFFFFF;
+  }
+}
+body[data-role="student"] .pagehead.home-hero-rich .home-hero-visual::before {
+  background: radial-gradient(circle at 40% 36%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 237, 213, 0.72) 72%);
+  box-shadow: 0 12px 28px rgba(124, 45, 18, 0.2);
+}
+
+/* ---------- 4. Clean Color-Coded Page Headers with Decorative Corner Arc ---------- */
+body[data-role] .pagehead:not(.home-hero-rich):not(.tutor-hero-rich) {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 22px rgba(46, 34, 22, 0.05) !important;
+}
+body[data-role] .pagehead:not(.home-hero-rich):not(.tutor-hero-rich)::after {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  right: -70px;
+  top: -90px;
+  background: radial-gradient(circle, rgba(255, 179, 71, 0.22) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+body[data-role] .pagehead:not(.home-hero-rich):not(.tutor-hero-rich) h1 {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: var(--color-text) !important;
+}
+
+/* Schedule = Soft Violet (matching slide's purple study theme) */
+body[data-role="student"] .pagehead[data-page="schedule"] {
+  background: linear-gradient(135deg, #EFEAFF 0%, #F9F7FF 62%, #FFFFFF 100%) !important;
+  border: 1px solid var(--campus-violet-300) !important;
+}
+body[data-role="student"] .pagehead[data-page="schedule"]::after {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.16) 0%, transparent 70%);
+}
+body[data-role="student"] .pagehead[data-page="schedule"] .pagehead-badge {
+  background: var(--campus-violet-100);
+  color: var(--campus-violet-600);
+}
+
+/* Work & Income = Sunny Warm Amber-Peach */
+body[data-role="student"] .pagehead[data-page="work"] {
+  background: linear-gradient(135deg, #FFF1D6 0%, #FFF9EC 62%, #FFFFFF 100%) !important;
+  border: 1px solid var(--campus-peach-200) !important;
+}
+body[data-role="student"] .pagehead[data-page="work"] .pagehead-badge {
+  background: var(--campus-amber-100);
+  color: var(--campus-amber-600);
+}
+
+/* Applications = Crisp Sky Blue */
+body[data-role] .pagehead[data-page="applications"] {
+  background: linear-gradient(135deg, #E7F1FE 0%, #F5F9FF 62%, #FFFFFF 100%) !important;
+  border: 1px solid var(--campus-sky-300) !important;
+}
+body[data-role] .pagehead[data-page="applications"]::after {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.16) 0%, transparent 70%);
+}
+body[data-role] .pagehead[data-page="applications"] .pagehead-badge {
+  background: var(--campus-sky-100);
+  color: var(--campus-sky-600);
+}
+
+/* Profile = Warm Peach */
+body[data-role="student"] .pagehead[data-page="profile"] {
+  background: linear-gradient(135deg, #FFEDD9 0%, #FFF8F0 62%, #FFFFFF 100%) !important;
+  border: 1px solid var(--campus-peach-200) !important;
+}
+
+/* Reports = Soft Coral-Rose */
+body[data-role] .pagehead[data-page="reports"],
+body[data-role] .pagehead[data-page="report"] {
+  background: linear-gradient(135deg, #FFEAE9 0%, #FFF7F6 62%, #FFFFFF 100%) !important;
+  border: 1px solid #F7C7C4 !important;
+}
+body[data-role] .pagehead[data-page="reports"]::after,
+body[data-role] .pagehead[data-page="report"]::after {
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.12) 0%, transparent 70%);
+}
+
+/* Employer Role Headers = Lush Sage-Emerald */
+body[data-role="employer"] .pagehead:not(.tutor-hero-rich) {
+  background: linear-gradient(135deg, #E2F5E9 0%, #F3FBF6 62%, #FFFFFF 100%) !important;
+  border: 1px solid var(--campus-green-300) !important;
+}
+body[data-role="employer"] .pagehead:not(.tutor-hero-rich)::after {
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.18) 0%, transparent 70%);
+}
+body[data-role="employer"] .pagehead .pagehead-badge {
+  background: var(--campus-green-100);
+  color: var(--campus-green-600);
+}
+
+/* Admin Role Headers = Campus Blue */
+body[data-role="admin"] .pagehead:not(.tutor-hero-rich) {
+  background: linear-gradient(135deg, #E5F0FE 0%, #F4F8FF 62%, #FFFFFF 100%) !important;
+  border: 1px solid var(--campus-sky-300) !important;
+}
+body[data-role="admin"] .pagehead:not(.tutor-hero-rich)::after {
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, transparent 70%);
+}
+body[data-role="admin"] .pagehead .pagehead-badge {
+  background: var(--campus-sky-100);
+  color: var(--campus-sky-600);
+}
+
+/* ---------- 5. Section Heads & Warm Card Surfaces ---------- */
+.section-head h2 {
+  position: relative;
+  padding-inline-start: 12px;
+}
+.section-head h2::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.18em;
+  bottom: 0.18em;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #F97316, #EA580C);
+}
+body[data-role="employer"] .section-head h2::before {
+  background: linear-gradient(180deg, #22C55E, #15803D);
+}
+body[data-role="admin"] .section-head h2::before {
+  background: linear-gradient(180deg, #3B82F6, #1D4ED8);
+}
+
+.panel,
+.work-row {
+  border-color: var(--campus-warm-line);
+}
+body[data-role="employer"] .panel,
+body[data-role="employer"] .work-row {
+  border-color: var(--sage-200);
+}
+body[data-role="admin"] .panel,
+body[data-role="admin"] .work-row {
+  border-color: #D7E5F6;
+}
+
+/* Recommendations container gets a subtle warm peach tray */
+.recommendations {
+  background: linear-gradient(180deg, #FFF5E8 0%, #FFFBF6 100%) !important;
+  border: 1px solid var(--campus-peach-200) !important;
+  border-radius: 24px;
+  padding: 18px 20px 22px !important;
+  margin-bottom: 22px;
+}
+
+/* ---------- 6. Category Color Strips on Job Cards (ในมอ=เขียว, หน้ามอ=ส้ม, ออนไลน์=ฟ้า) ---------- */
+.job-card[data-kind] {
+  border-top: 4px solid var(--orange-500);
+  border-color: var(--campus-warm-line);
+  border-top-color: var(--orange-500);
+}
+.job-card[data-kind="campus"] {
+  border-top-color: #22C55E;
+}
+.job-card[data-kind="near"] {
+  border-top-color: #F97316;
+}
+.job-card[data-kind="online"] {
+  border-top-color: #2563EB;
+}
+
+.job-card[data-kind="campus"] .job-emblem {
+  background: var(--campus-green-100);
+  color: var(--campus-green-600);
+}
+.job-card[data-kind="near"] .job-emblem {
+  background: var(--campus-peach-100);
+  color: var(--orange-700);
+}
+.job-card[data-kind="online"] .job-emblem {
+  background: var(--campus-sky-100);
+  color: var(--campus-sky-600);
+}
+
+.job-card[data-kind="campus"] .match-score { color: var(--campus-green-600); }
+.job-card[data-kind="near"] .match-score   { color: var(--orange-700); }
+.job-card[data-kind="online"] .match-score { color: var(--campus-sky-600); }
+
+/* Vibrant Filter Chips */
+.filters .chip[aria-pressed="true"],
+.period-choice[aria-pressed="true"] {
+  background: linear-gradient(135deg, #E85D0C 0%, #C94F06 100%) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(201, 79, 6, 0.22);
+}
+body[data-role="admin"] .filters .chip[aria-pressed="true"] {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+}
+
+/* ---------- 7. 2D Timetable Slide Colors (เรียน=ม่วง, งาน=เขียว) ---------- */
+.tt2d-day-header {
+  background: #FFF6EB;
+  border-bottom-color: var(--campus-warm-line);
+}
+.tt2d-time-body {
+  background: #FFF9F2;
+}
+.tt2d-block.is-study {
+  background: var(--campus-violet-100);
+  border-left: 4px solid var(--campus-violet-600);
+  color: var(--campus-violet-800);
+}
+.tt2d-block.is-study.tone-1 { background: #E9E2FF; border-left-color: #7C3AED; color: #4C1D95; }
+.tt2d-block.is-study.tone-2 { background: #F3E8FF; border-left-color: #9333EA; color: #581C87; }
+.tt2d-block.is-study.tone-3 { background: #E0E7FF; border-left-color: #4F46E5; color: #312E81; }
+.tt2d-block.is-study.tone-4 { background: #FCE7F3; border-left-color: #DB2777; color: #831843; }
+.tt2d-block.is-study.tone-5 { background: #E0F2FE; border-left-color: #0284C7; color: #0C4A6E; }
+
+.tt2d-block.is-job {
+  background: var(--campus-green-100);
+  border-left: 4px solid #16A34A;
+  color: var(--campus-green-800);
+}
+.tt2d-job-pill {
+  background: #15803D;
+  color: #FFFFFF;
+}
+
+/* ---------- 8. Colorful Student Income Stats & Dashboards ---------- */
+.income-stats > div:nth-child(1) {
+  background: linear-gradient(180deg, #FFF7E6 0%, #FFFFFF 100%);
+  border-color: #FCD797;
+  border-top: 4px solid #F59E0B;
+}
+.income-stats > div:nth-child(1) .icon {
+  color: var(--campus-amber-600);
+}
+.income-stats > div:nth-child(2) {
+  background: linear-gradient(180deg, #EEF6FF 0%, #FFFFFF 100%);
+  border-color: var(--campus-sky-300);
+  border-top: 4px solid #2563EB;
+}
+.income-stats > div:nth-child(2) .icon {
+  color: var(--campus-sky-600);
+}
+.income-stats > div:nth-child(3) {
+  background: linear-gradient(180deg, #ECFDF3 0%, #FFFFFF 100%);
+  border-color: var(--campus-green-300);
+  border-top: 4px solid #16A34A;
+}
+.income-stats > div:nth-child(3) .icon {
+  color: var(--campus-green-600);
+}
+.income-stats > div:nth-child(3) strong {
+  color: var(--campus-green-600);
+}
+
+/* Admin & Employer Dashboard Color Accents */
+.dash-queue-card {
+  border-top: 4px solid var(--campus-green-300);
+  background: linear-gradient(180deg, #F5FCF7 0%, #FFFFFF 100%);
+}
+.dash-queue-card.is-attention {
+  border-color: var(--orange-300);
+  border-top: 4px solid #F97316;
+  background: linear-gradient(180deg, #FFF2E2 0%, #FFFBF6 100%);
+}
+
+.dash-kpi:nth-child(1) {
+  border-top: 4px solid #7C3AED;
+  background: linear-gradient(180deg, #F6F3FF 0%, #FFFFFF 100%);
+}
+.dash-kpi:nth-child(2) {
+  border-top: 4px solid #16A34A;
+  background: linear-gradient(180deg, #EFFBF3 0%, #FFFFFF 100%);
+}
+.dash-kpi:nth-child(3) {
+  border-top: 4px solid #2563EB;
+  background: linear-gradient(180deg, #EEF5FF 0%, #FFFFFF 100%);
+}
+.dash-kpi.is-highlight {
+  border-top: 4px solid #F97316;
+  background: linear-gradient(180deg, #FFF1DF 0%, #FFFBF5 100%);
+  border-color: var(--orange-200);
+  border-top-color: #F97316;
+}
+
+.dash-bar-track {
+  height: 11px;
+  background: #F4EBE1;
+}
+.dash-bar-fill {
+  background: linear-gradient(90deg, #FF9436, #EA580C);
+}
+.dash-bar-fill.is-good {
+  background: linear-gradient(90deg, #34D399, #15803D);
+}
+.dash-bar-fill.is-info {
+  background: linear-gradient(90deg, #60A5FA, #1D4ED8);
+}
+.dash-bar-fill.is-muted {
+  background: linear-gradient(90deg, #B8B0A6, #8F877E);
+}
+
+.dash-mini-kpis > div:nth-child(1) {
+  background: var(--campus-green-50);
+  border-color: var(--campus-green-300);
+}
+.dash-mini-kpis > div:nth-child(1) strong { color: var(--campus-green-800); }
+.dash-mini-kpis > div:nth-child(2) {
+  background: var(--campus-violet-50);
+  border-color: var(--campus-violet-300);
+}
+.dash-mini-kpis > div:nth-child(2) strong { color: var(--campus-violet-800); }
+.dash-mini-kpis > div:nth-child(3) {
+  background: var(--campus-peach-50);
+  border-color: var(--campus-peach-200);
+}
+.dash-mini-kpis > div:nth-child(4) {
+  background: var(--campus-sky-50);
+  border-color: var(--campus-sky-300);
+}
+
+/* Tutor Cards get fresh mint top accent */
+.tutor-card {
+  border-top: 4px solid #22C55E;
+  border-color: var(--sage-200);
+  border-top-color: #22C55E;
+}
+
+/* ---------- 9. Forced Colors & Accessibility ---------- */
+@media (forced-colors: active) {
+  body[data-role="student"] .pagehead.home-hero-rich,
+  .dash-queue-card,
+  .dash-kpi,
+  .job-card[data-kind] {
+    background: Canvas !important;
+    color: CanvasText !important;
+    border: 1px solid CanvasText !important;
+  }
+}
