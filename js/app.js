@@ -494,6 +494,30 @@ function jobCard(job, match = null, recommended = false, period = "") {
     '<div class="job-card-footer">' + (existing(job) ? tag("สมัครแล้ว","good") : availability) +
     button("ดูรายละเอียด","detail","text-button",job.id) + '</div></article>';
 }
+function attachLandingDock() {
+  const dock = main.querySelector(".landing-dock");
+  const heroActions = main.querySelector(".landing-hero .landing-actions");
+  const footer = document.querySelector("footer.footer");
+  if (!dock || !heroActions || typeof IntersectionObserver !== "function") return () => {};
+  let heroVisible = true;
+  let footerVisible = false;
+  function update() {
+    const show = !heroVisible && !footerVisible;
+    dock.classList.toggle("is-visible", show);
+    dock.toggleAttribute("inert", !show);
+    dock.setAttribute("aria-hidden", String(!show));
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === heroActions) heroVisible = entry.isIntersecting;
+      else footerVisible = entry.isIntersecting;
+    }
+    update();
+  });
+  observer.observe(heroActions);
+  if (footer) observer.observe(footer);
+  return () => observer.disconnect();
+}
 function attachLandingCarousel(track) {
   const controls = main.querySelector(".landing-carousel-controls");
   if (!track || !controls) return () => {};
@@ -698,7 +722,8 @@ function landing() {
       '</div></div><div class="landing-pin-filters" role="group" aria-label="ประเภทงาน">' + categoryFilters + '</div>' +
       '<div id="landing-jobs-track" class="landing-jobs-grid" tabindex="0" role="group" aria-labelledby="landing-jobs-title">' +
       (cards || '<p class="helper">ยังไม่มีงานในประเภทนี้</p>') + '</div></section>' : '') +
-    landingSections(availableJobs);
+    landingSections(availableJobs) +
+    '<div class="landing-dock" aria-hidden="true" inert>' + navButton("ดูงานที่เปิดรับ","home","primary") + '</div>';
 }
 
 function recommendationSummary(job, match, shift) {
@@ -1949,6 +1974,7 @@ const pages = {
   admin:{home:adminJobs, profile:adminEmployers, reports:adminReports, privacy:privacyPage}
 };
 let stopLandingCarousel = () => {};
+let stopLandingDock = () => {};
 let mascotObserver = null;
 function observeAnimatedMascots() {
   if (mascotObserver) {
@@ -1984,12 +2010,14 @@ function render(focus) {
     ? (main.querySelector("[data-chat-search]")?.value || "")
     : "";
   stopLandingCarousel();
+  stopLandingDock();
   releaseChatAttachmentPreview();
   mainNav();
   main.innerHTML = (page === "login" ? login : tutorPages[page] || pages[role][page] || pages[role].home)();
   const pageHeading = main.querySelector("h1")?.textContent?.trim();
   document.title = pageHeading ? `${pageHeading} | HappiU` : "HappiU | งานพาร์ตไทม์สำหรับนิสิต มน.";
   stopLandingCarousel = attachLandingCarousel(main.querySelector("#landing-jobs-track"));
+  stopLandingDock = attachLandingDock();
   observeAnimatedMascots();
   observePoseMascots();
   if (page === "schedule" && state.signedIn && role === "student") {

@@ -112,6 +112,7 @@ past-time/
 |---|---|
 | ปรับสีธีมหลัก / พื้นหลัง / การ์ดงาน / แถบบนมือถือ | `css/03-theme-ios-monor.css` |
 | ปรับหน้าโปรไฟล์นิสิต หรือแบนเนอร์หน้าหางาน | `css/04-profile-and-hero.css` |
+| ปรับหน้าแรก (landing): hero, หมวดงาน, ขั้นตอนใช้งาน, แถบติวเตอร์, ปุ่มหางานติดล่างจอมือถือ | `css/09-landing.css` (mobile-first) และฟังก์ชัน `landing()` / `landingSections()` ใน `js/app.js` |
 | เพิ่มหรือแก้ไขชุดอีโมจิและสติ๊กเกอร์มอนอในแชท | `js/features/chat-emojis.js` และ `css/05-chat-emojis.css` |
 | เพิ่ม/เปลี่ยนท่าทางมาสคอตช้าง หรือจุดที่แสดงมาสคอต | `js/features/mascot.js`, `css/08-mascot.css` และ `tools/mascot3d/` (ดู [มาสคอตช้าง](#มาสคอตช้าง-ระบบท่าทาง)) |
 | แก้ไขข้อมูลงาน, ติวเตอร์ หรือบัญชีตัวอย่างเริ่มต้นใน DB | `server/seed.js` (และตัวช่วย/ไอคอนใน `js/data/fixtures.js`) |
