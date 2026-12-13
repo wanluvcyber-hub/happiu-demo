@@ -954,9 +954,10 @@ function studentHome() {
     ? ranked.filter(({match}) => match && match.nonConflictingShifts.length > 0).length
     : 0;
   const hasSchedule = Boolean(student && Array.isArray(student.schedule) && student.schedule.length > 0);
+  const scheduleCount = Array.isArray(student?.schedule) ? student.schedule.length : 0;
   const studentName = html(student?.nick || student?.name || "");
   const heroLine = hasSchedule
-    ? 'สวัสดี' + studentName + ' ตอนนี้เปิดรับ <strong>' + openJobs.length + '</strong> งาน มี <strong>' + freeJobCount + '</strong> งานที่ลงกะได้โดยไม่ชนตารางเรียน'
+    ? 'สวัสดี' + studentName + ' ตอนนี้มี <strong>' + freeJobCount + '</strong> งานที่ลงกะได้โดยไม่ชนตารางเรียน จากทั้งหมด <strong>' + openJobs.length + '</strong> งาน'
     : 'สวัสดี' + studentName + ' ตอนนี้เปิดรับ <strong>' + openJobs.length + '</strong> งาน เพิ่มตารางเรียนไว้เพื่อกรองเฉพาะกะที่ลงได้';
 
   const isFreeFiltered = filters.duration === "free" && !hasSlotFilter;
@@ -968,15 +969,23 @@ function studentHome() {
     : '<button type="button" class="home-hero-link is-primary" data-route="schedule">' + icon("calendar") + 'เพิ่มตารางเรียน</button>' +
       '<a class="home-hero-link" href="#all-jobs">ดูงานทั้งหมด (' + openJobs.length + ')</a>';
 
+  const heroMetrics =
+    '<dl class="home-hero-metrics" aria-label="สรุปงานของคุณ">' +
+      '<div class="is-lead"><dt>ลงกะได้ไม่ชนเรียน</dt><dd>' + (hasSchedule ? freeJobCount : '—') + ' <span>งาน</span></dd></div>' +
+      '<div><dt>เปิดรับทั้งหมด</dt><dd>' + openJobs.length + ' <span>งาน</span></dd></div>' +
+      '<div><dt>วิชาในตารางเรียน</dt><dd>' + scheduleCount + ' <span>วิชา</span></dd></div>' +
+    '</dl>';
+
   const homeHero = student ? (
     '<header class="pagehead pagehead-illustrated home-hero-rich" data-page="home">' +
       '<div class="home-hero-copy">' +
         '<h1>หางานพาร์ตไทม์</h1>' +
         '<p>' + heroLine + '</p>' +
         '<div class="home-hero-actions">' + heroActions + '</div>' +
+        heroMetrics +
       '</div>' +
       '<div class="home-hero-visual" aria-hidden="true">' +
-        '<img class="home-hero-art" src="' + campusClayArt + '" alt="" width="240" height="190" fetchpriority="high" decoding="async">' +
+        '<img class="home-hero-art" src="' + campusClayArt + '" srcset="' + artSrcset(campusClayArt) + '" sizes="(max-width: 719px) 100vw, 440px" alt="" width="1376" height="512" fetchpriority="high" decoding="async">' +
       '</div>' +
     '</header>'
   ) : "";

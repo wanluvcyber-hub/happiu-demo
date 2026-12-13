@@ -92,7 +92,8 @@
     font-size: 0.9375rem !important; line-height: 1.5 !important;
   }
   body[data-role="student"] .pagehead.home-hero-rich p strong { color: inherit !important; }
-  .home-hero-rich .home-hero-actions { display: none !important; } /* ตาราง is a tab; "ดูงานทั้งหมด" is one scroll away */
+  .home-hero-rich .home-hero-actions,
+  .home-hero-rich .home-hero-metrics { display: none !important; } /* ตาราง is a tab; "ดูงานทั้งหมด" is one scroll away */
 
   /* Tutors: title + search, no 500px hero */
   body[data-role] .pagehead.tutor-hero-rich {
