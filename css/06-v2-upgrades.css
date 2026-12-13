@@ -98,7 +98,21 @@ button.text-button {
   width: 100%;
   border-radius: 2px;
   background: currentColor;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition: transform 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), opacity 160ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  transform-origin: center;
+}
+
+body.at-chat.chat-nav-open #nav-toggle .hamburger-icon span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+body.at-chat.chat-nav-open #nav-toggle .hamburger-icon span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+body.at-chat.chat-nav-open #nav-toggle .hamburger-icon span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 /* Collapsed sidebar on desktop */
@@ -151,11 +165,40 @@ body.at-chat #nav {
   padding: 12px;
   box-shadow: 0 20px 44px rgba(15, 23, 42, 0.16);
   display: none !important;
+  transform-origin: top left;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  transition: opacity 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), transform 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), display 150ms allow-discrete;
 }
 
 body.at-chat.chat-nav-open #nav {
   display: flex !important;
   flex-direction: column;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), transform 220ms var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)), display 220ms allow-discrete;
+}
+
+@starting-style {
+  body.at-chat.chat-nav-open #nav {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.at-chat #nav,
+  body.at-chat.chat-nav-open #nav {
+    transform: none !important;
+    transition: opacity 120ms linear, display 120ms allow-discrete !important;
+  }
+
+  @starting-style {
+    body.at-chat.chat-nav-open #nav {
+      opacity: 0;
+      transform: none;
+    }
+  }
 }
 
 body.at-chat .footer {
@@ -953,7 +996,7 @@ dialog#dialog:has(.photo-checkin-modal) {
 
 .app-timeline-toggle::before {
   content: "▸";
-  transition: transform 0.2s ease;
+  transition: transform 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .app-timeline-details[open] .app-timeline-toggle::before {
@@ -1094,6 +1137,58 @@ dialog#dialog:has(.photo-checkin-modal) {
   font-weight: 600;
   color: var(--color-link);
   padding: 6px 0;
+}
+
+/* Collapsible <details> Accordions (scoped away from .chat-emoji-menu) */
+@supports selector(::details-content) {
+  :is(.profile-section, .extra-filters, .tutor-filter-collapse, .tutor-add-review, .app-timeline-details) {
+    interpolate-size: allow-keywords;
+  }
+
+  :is(.profile-section, .extra-filters, .tutor-filter-collapse, .tutor-add-review, .app-timeline-details)::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition: block-size 240ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), opacity 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), content-visibility 240ms allow-discrete;
+  }
+
+  :is(.profile-section, .extra-filters, .tutor-filter-collapse, .tutor-add-review, .app-timeline-details)[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.profile-section, .extra-filters, .tutor-filter-collapse, .tutor-add-review, .app-timeline-details)::details-content {
+      transition: opacity 120ms linear, content-visibility 120ms allow-discrete !important;
+    }
+  }
+}
+
+@supports not selector(::details-content) {
+  @keyframes details-body-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  :is(.profile-section, .extra-filters, .tutor-filter-collapse, .tutor-add-review, .app-timeline-details)[open] > :not(summary) {
+    animation: details-body-in 180ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes details-body-fade {
+      from {
+        opacity: 0;
+      }
+    }
+
+    :is(.profile-section, .extra-filters, .tutor-filter-collapse, .tutor-add-review, .app-timeline-details)[open] > :not(summary) {
+      transform: none !important;
+      animation: details-body-fade 120ms linear both !important;
+      animation-duration: 120ms !important;
+    }
+  }
 }
 
 /* 10. 2D Drag & Drop Timetable + AI Generator (Balanced Equal-Height Cards) */
