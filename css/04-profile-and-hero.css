@@ -22,7 +22,7 @@
   align-items: center;
   justify-content: flex-end;
   background:
-    radial-gradient(420px 200px at 10% 10%, rgba(255, 132, 46, 0.34), transparent 65%),
+    radial-gradient(420px 200px at 10% 10%, rgba(77, 224, 151, 0.34), transparent 65%),
     radial-gradient(360px 200px at 54% 95%, color-mix(in srgb, var(--color-info) 28%, transparent), transparent 65%),
     radial-gradient(380px 200px at 94% 15%, color-mix(in srgb, var(--sage-300) 28%, transparent), transparent 65%),
     linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-info-bg) 52%, var(--color-success-bg) 100%);
@@ -69,12 +69,12 @@
 .nu-id-avatar span.student-avatar {
   display: grid !important;
   place-items: center !important;
-  background: linear-gradient(135deg, var(--orange-400) 0%, var(--color-primary) 58%, var(--color-info-bg) 140%) !important;
+  background: linear-gradient(135deg, var(--green-400) 0%, var(--color-primary) 58%, var(--color-info-bg) 140%) !important;
   color: var(--color-text-on-brand) !important;
   font-size: 1.55rem !important;
   font-weight:700 !important;
   letter-spacing: -.01em;
-  text-shadow: 0 2px 6px rgba(154, 52, 18, 0.25);
+  text-shadow: 0 2px 6px rgba(38, 134, 86, 0.25);
 }
 body[data-role="student"] .mast .account span.student-avatar {
   display: grid !important;
@@ -82,7 +82,7 @@ body[data-role="student"] .mast .account span.student-avatar {
   width: 32px !important;
   height: 32px !important;
   border-radius: 50% !important;
-  background: linear-gradient(135deg, var(--orange-400) 0%, var(--color-primary) 100%) !important;
+  background: linear-gradient(135deg, var(--green-400) 0%, var(--color-primary) 100%) !important;
   color: var(--color-text-on-brand) !important;
   font-size: .74rem !important;
   font-weight: 700 !important;
@@ -232,7 +232,7 @@ body[data-role="student"] .mast .account span.student-avatar {
   margin-bottom: 6px;
 }
 .stats.profile-stats > div:nth-child(1) { border-top: 3px solid var(--color-focus); }
-.stats.profile-stats > div:nth-child(1) .icon { background: var(--color-primary-soft); color: var(--orange-600); }
+.stats.profile-stats > div:nth-child(1) .icon { background: var(--color-primary-soft); color: var(--green-600); }
 .stats.profile-stats > div:nth-child(2) { border-top: 3px solid var(--color-info); }
 .stats.profile-stats > div:nth-child(2) .icon { background: var(--color-info-bg); color: var(--color-info); }
 .stats.profile-stats > div:nth-child(3) { border-top: 3px solid var(--sage-500); }
@@ -266,7 +266,7 @@ details.profile-section > summary .icon {
   padding: 9px !important;
   border-radius: 12px !important;
   background: var(--color-primary-soft) !important;
-  color: var(--orange-600) !important;
+  color: var(--green-600) !important;
   flex: none;
 }
 details.profile-section:nth-of-type(2) > summary .icon {
@@ -312,8 +312,8 @@ details.profile-section:nth-of-type(3) > summary .icon {
 body[data-page="schedule"] .pagehead-badge { color: var(--color-info); }
 body[data-page="applications"] .pagehead-badge { color: var(--color-info); }
 body[data-page="work"] .pagehead-badge { color: var(--sage-500); }
-body[data-page="profile"] .pagehead-badge { color: var(--orange-800); }
-body[data-page="reports"] .pagehead-badge { color: var(--orange-500); }
+body[data-page="profile"] .pagehead-badge { color: var(--green-800); }
+body[data-page="reports"] .pagehead-badge { color: var(--green-500); }
 
 body[data-role="student"] .pagehead.home-hero-rich {
   position: relative;
@@ -324,8 +324,8 @@ body[data-role="student"] .pagehead.home-hero-rich {
   padding: 32px 36px 28px !important;
   min-height: 224px !important;
   margin-bottom: 24px;
-  background: linear-gradient(155deg, #FFEBD6 0%, #FFF6EC 58%, #FFFFFF 100%) !important;
-  border: 1px solid var(--orange-200) !important;
+  background: linear-gradient(155deg, #DCF9EB 0%, #FFF6EC 58%, #FFFFFF 100%) !important;
+  border: 1px solid var(--green-200) !important;
   border-radius: var(--radius-xl) !important;
   box-shadow: var(--shadow-sm) !important;
 }
@@ -378,7 +378,7 @@ body[data-role="student"] .pagehead.home-hero-rich p strong {
   min-height: 44px;
   padding: 9px 18px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--orange-200);
+  border: 1px solid var(--green-200);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: .92rem;
@@ -391,14 +391,14 @@ body[data-role="student"] .pagehead.home-hero-rich p strong {
   width: 16px;
   height: 16px;
   flex: none;
-  color: var(--orange-700);
+  color: var(--green-700);
 }
 .home-hero-link.is-primary {
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: var(--color-text-on-brand);
   font-weight: 700;
-  box-shadow: 0 4px 12px rgb(126 51 16 / 0.18);
+  box-shadow: 0 4px 12px rgb(10 68 40 / 0.18);
 }
 .home-hero-link.is-primary > .icon {
   color: var(--color-text-on-brand);
@@ -409,8 +409,8 @@ body[data-role="student"] .pagehead.home-hero-rich p strong {
 }
 @media (hover:hover) and (pointer:fine) {
   .home-hero-link:hover {
-    background: var(--orange-50);
-    border-color: var(--orange-300);
+    background: var(--green-50);
+    border-color: var(--green-300);
   }
   .home-hero-link.is-primary:hover {
     background: var(--color-primary-hover);
@@ -434,7 +434,7 @@ body[data-role="student"] .pagehead.home-hero-rich p strong {
   width: 100%;
   margin: 14px 0 0;
   padding-top: 14px;
-  border-top: 1px solid var(--orange-200);
+  border-top: 1px solid var(--green-200);
 }
 .home-hero-metrics > div {
   display: flex;

@@ -7,21 +7,21 @@
   z-index: 40;
   background: rgba(255, 253, 249, 0.92);
   border-bottom: 1px solid var(--color-border);
-  box-shadow: 0 4px 20px rgba(173, 58, 6, 0.05);
+  box-shadow: 0 4px 20px rgba(31, 148, 90, 0.05);
 }
 .mast::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
   height: 3.5px;
-  background: linear-gradient(90deg, var(--orange-500) 0%, var(--orange-400) 36%, var(--sage-300) 70%, var(--color-info) 100%);
+  background: linear-gradient(90deg, var(--green-500) 0%, var(--green-400) 36%, var(--sage-300) 70%, var(--color-info) 100%);
   pointer-events: none;
 }
 .mast .account:not([hidden]) {
   background: linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-selection) 100%);
   color: var(--color-link);
-  border: 1px solid var(--orange-300);
-  box-shadow: 0 2px 8px rgba(249, 99, 2, 0.12);
+  border: 1px solid var(--green-300);
+  box-shadow: 0 2px 8px rgba(39, 212, 126, 0.12);
 }
 body[data-role="employer"] .mast .account:not([hidden]) {
   background: linear-gradient(135deg, var(--color-success-bg) 0%, var(--color-accent-soft) 100%);
@@ -36,14 +36,14 @@ body[data-role="admin"] .mast .account:not([hidden]) {
 
 /* 3. Vibrant Tactile Primary Buttons */
 .primary:not(:disabled) {
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--green-500) 0%, var(--color-primary) 100%);
   color: var(--color-text-on-brand);
-  box-shadow: 0 4px 12px rgba(212, 63, 0, 0.22);
+  box-shadow: 0 4px 12px rgba(32, 180, 106, 0.22);
   transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
 @media (hover:hover) and (pointer:fine){.primary:hover:not(:disabled){
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
-  box-shadow: 0 6px 16px rgba(212, 63, 0, 0.28);
+  box-shadow: 0 6px 16px rgba(32, 180, 106, 0.28);
   transform: translateY(-1px);
 }}
 
@@ -70,7 +70,7 @@ body[data-role] #nav .nav-link[data-route="tutors"] .nav-icon { background: var(
 body[data-role] #nav .nav-link[data-route="schedule"] .nav-icon { background: var(--color-info-bg); color: var(--color-info); }
 body[data-role] #nav .nav-link[data-route="applications"] .nav-icon { background: var(--color-info-bg); color: var(--color-info); }
 body[data-role] #nav .nav-link[data-route="work"] .nav-icon { background: var(--color-warning-bg); color: var(--color-warning); }
-body[data-role] #nav .nav-link[data-route="profile"] .nav-icon { background: var(--color-danger-bg); color: var(--orange-800); }
+body[data-role] #nav .nav-link[data-route="profile"] .nav-icon { background: var(--color-danger-bg); color: var(--green-800); }
 body[data-role] #nav .nav-link[data-route="reports"] .nav-icon { background: var(--color-danger-bg); color: var(--color-danger); }
 @media (hover:hover) and (pointer:fine){body[data-role] #nav .nav-link:hover:not([aria-current="page"]){
   background: rgba(255, 241, 226, 0.72);
@@ -80,13 +80,13 @@ body[data-role] #nav .nav-link[aria-current="page"] {
   background: linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-selection) 100%);
   color: var(--color-link);
   font-weight: 700;
-  border: 1px solid var(--orange-300);
-  box-shadow: 0 5px 14px rgba(249, 99, 2, 0.13);
+  border: 1px solid var(--green-300);
+  box-shadow: 0 5px 14px rgba(39, 212, 126, 0.13);
 }
 body[data-role] #nav .nav-link[aria-current="page"] .nav-icon {
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--green-500) 0%, var(--color-primary) 100%);
   color: var(--color-text-on-brand);
-  box-shadow: 0 3px 8px rgba(212, 62, 0, 0.25);
+  box-shadow: 0 3px 8px rgba(32, 180, 106, 0.25);
 }
 body[data-role="employer"] #nav .nav-link[aria-current="page"] {
   background: linear-gradient(135deg, var(--color-success-bg) 0%, var(--color-accent-soft) 100%);
@@ -116,7 +116,7 @@ body[data-role] .pagehead {
   margin-bottom: 18px;
   border: 1px solid var(--color-border);
   background: linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-primary-soft) 62%, var(--color-bg) 100%);
-  box-shadow: 0 6px 20px rgba(217, 72, 15, 0.06);
+  box-shadow: 0 6px 20px rgba(45, 187, 116, 0.06);
 }
 body[data-role="student"] .pagehead[data-page="home"] {
   padding: 18px 22px;
@@ -146,12 +146,12 @@ body[data-role] .pagehead[data-page="work"] h1 { color: var(--color-accent); }
 body[data-role] .pagehead[data-page="profile"] {
   background: linear-gradient(135deg, var(--color-danger-bg) 0%, var(--color-surface-hover) 65%, var(--color-bg) 100%);
   border-color: var(--color-border-strong);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--orange-700) 6%, transparent);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--green-700) 6%, transparent);
 }
-body[data-role] .pagehead[data-page="profile"] h1 { color: var(--orange-900); }
+body[data-role] .pagehead[data-page="profile"] h1 { color: var(--green-900); }
 body[data-role] .pagehead[data-page="reports"] {
   background: linear-gradient(135deg, var(--color-warning-bg) 0%, var(--color-selection) 65%, var(--color-bg) 100%);
-  border-color: var(--orange-300);
+  border-color: var(--green-300);
   box-shadow: 0 6px 20px rgba(217, 119, 6, 0.07);
 }
 body[data-role] .pagehead[data-page="reports"] h1 { color: var(--color-warning); }
@@ -188,13 +188,13 @@ body[data-page="tutors"] .tutor-actions .primary {
   border-radius: 28px;
   padding: 22px 24px 26px;
   margin-block: 6px 26px;
-  box-shadow: 0 12px 32px rgba(217, 72, 15, 0.07);
+  box-shadow: 0 12px 32px rgba(45, 187, 116, 0.07);
 }
 .recommendations > .section-head h2 {
   color: var(--color-link);
 }
 .recommendations > .section-head .icon {
-  color: var(--orange-500);
+  color: var(--green-500);
 }
 
 /* 8. Category-Coded Recommended Job Cards (Emerald / Apricot / Indigo) */
@@ -208,7 +208,7 @@ body[data-page="tutors"] .tutor-actions .primary {
 }
 .job-card.is-recommended[data-kind="near"] {
   border-color: var(--color-border);
-  box-shadow: 0 10px 24px rgba(249, 115, 22, 0.09);
+  box-shadow: 0 10px 24px rgba(56, 215, 136, 0.09);
 }
 .job-card.is-recommended[data-kind="online"] {
   border-color: var(--color-info-bg);
@@ -230,7 +230,7 @@ body[data-page="tutors"] .tutor-actions .primary {
 .is-recommended[data-kind="near"] .recommendation-summary {
   background: linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-bg) 100%);
   border: 1px solid var(--color-border);
-  color: var(--orange-900);
+  color: var(--green-900);
 }
 .is-recommended[data-kind="near"] .match-heading > span { color: var(--color-link); }
 .is-recommended[data-kind="near"] .match-score { color: var(--color-link); }
@@ -268,7 +268,7 @@ body[data-page="tutors"] .tutor-actions .primary {
   transition: background .18s ease, color .18s ease, transform .18s ease;
 }
 @media (hover:hover) and (pointer:fine){.is-recommended .job-card-footer .text-button:hover{
-  background: var(--orange-500);
+  background: var(--green-500);
   color: var(--color-text-on-brand);
 }}
 .is-recommended[data-kind="campus"] .job-card-footer .text-button {
@@ -300,10 +300,10 @@ body[data-page="tutors"] .tutor-actions .primary {
   color: var(--color-link);
 }
 .filters .chip[data-action][data-id="all"][aria-pressed="true"] {
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--green-500) 0%, var(--color-primary) 100%);
   border-color: var(--color-primary);
   color: var(--color-text-on-brand);
-  box-shadow: 0 4px 12px rgba(212, 62, 0, 0.24);
+  box-shadow: 0 4px 12px rgba(32, 180, 106, 0.24);
 }
 .filters .chip[data-action][data-id="campus"] {
   background: var(--color-success-bg);
@@ -318,14 +318,14 @@ body[data-page="tutors"] .tutor-actions .primary {
 }
 .filters .chip[data-action][data-id="near"] {
   background: var(--color-warning-bg);
-  border-color: var(--orange-300);
+  border-color: var(--green-300);
   color: var(--color-warning);
 }
 .filters .chip[data-action][data-id="near"][aria-pressed="true"] {
-  background: linear-gradient(135deg, var(--orange-400) 0%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--green-400) 0%, var(--color-primary) 100%);
   border-color: var(--color-focus);
   color: var(--color-text-on-brand);
-  box-shadow: 0 4px 12px rgba(217, 102, 4, 0.24);
+  box-shadow: 0 4px 12px rgba(36, 185, 111, 0.24);
 }
 .filters .chip[data-action][data-id="online"] {
   background: var(--color-info-bg);
@@ -347,7 +347,7 @@ body[data-page="tutors"] .tutor-actions .primary {
 
 /* 10. All Jobs Cards, Tutor Cards & Workspace Stat Tiles */
 .job-card[data-kind]:not(.is-recommended) {
-  border-top: 3.5px solid var(--orange-400);
+  border-top: 3.5px solid var(--green-400);
   border-color: var(--color-border);
   border-top-color: var(--color-focus);
   box-shadow: 0 4px 14px rgba(60, 42, 24, 0.04);
@@ -451,7 +451,7 @@ body[data-page="tutors"] .tutor-actions .primary {
   width: 108%;
   height: 108%;
   object-fit: contain;
-  filter: drop-shadow(0 18px 18px rgba(171, 102, 41, 0.18));
+  filter: drop-shadow(0 18px 18px rgba(61, 151, 106, 0.18));
   transition: transform .35s cubic-bezier(.22, 1, .36, 1);
 }
 @media (hover:hover) and (pointer:fine){.entry-brand:hover .entry-art img{
@@ -484,7 +484,7 @@ body[data-page="tutors"] .pagehead.tutor-hero-rich {
   border-radius: 30px;
   border: 1px solid rgba(255, 255, 255, 0.82);
   background:
-    radial-gradient(460px 280px at 8% 12%, rgba(255, 146, 56, 0.24), transparent 64%),
+    radial-gradient(460px 280px at 8% 12%, rgba(86, 225, 156, 0.24), transparent 64%),
     radial-gradient(420px 280px at 56% 96%, color-mix(in srgb, var(--color-info) 22%, transparent), transparent 62%),
     radial-gradient(460px 300px at 92% 24%, color-mix(in srgb, var(--sage-300) 28%, transparent), transparent 66%),
     linear-gradient(135deg, var(--color-bg) 0%, var(--color-bg) 52%, var(--color-success-bg) 100%);
@@ -517,8 +517,8 @@ body[data-page="tutors"] .pagehead.tutor-hero-rich {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-info) 100%);
-  box-shadow: 0 0 8px rgba(255, 107, 26, 0.45);
+  background: linear-gradient(135deg, var(--green-500) 0%, var(--color-info) 100%);
+  box-shadow: 0 0 8px rgba(60, 221, 141, 0.45);
 }
 body[data-page="tutors"] .tutor-hero-rich h1 {
   margin: 0;
@@ -554,11 +554,11 @@ body[data-page="tutors"] .tutor-hero-rich p {
   box-shadow: 0 4px 12px rgba(29, 29, 31, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 .tutor-hero-stats span:nth-child(1) {
-  background: rgba(255, 237, 218, 0.84);
-  border: 1px solid rgba(251, 146, 60, 0.38);
+  background: rgba(224, 249, 237, 0.84);
+  border: 1px solid rgba(89, 222, 155, 0.38);
   color: var(--color-link);
 }
-.tutor-hero-stats span:nth-child(1) strong { color: var(--orange-700); font-weight:700; }
+.tutor-hero-stats span:nth-child(1) strong { color: var(--green-700); font-weight:700; }
 .tutor-hero-stats span:nth-child(2) {
   background: rgba(224, 249, 238, 0.84);
   border: 1px solid color-mix(in srgb, var(--sage-500) 34%, transparent);
@@ -574,15 +574,15 @@ body[data-page="tutors"] .tutor-hero-rich p {
   margin-top: 6px;
 }
 .tutor-hero-cta .primary {
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--green-500) 0%, var(--color-primary) 100%);
   border-radius: 999px;
   padding: 11px 24px;
   min-height: 44px;
   font-weight: 700;
-  box-shadow: 0 8px 20px rgba(217, 63, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 20px rgba(33, 184, 109, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 @media (hover:hover) and (pointer:fine){.tutor-hero-cta .primary:hover{
-  background: linear-gradient(135deg, var(--orange-600) 0%, var(--color-primary-hover) 100%);
+  background: linear-gradient(135deg, var(--green-600) 0%, var(--color-primary-hover) 100%);
   transform: translateY(-1px);
 }}
 .tutor-hero-visual {
@@ -596,7 +596,7 @@ body[data-page="tutors"] .tutor-hero-rich p {
   width: 78%;
   aspect-ratio: 1.15;
   border-radius: 52% 48% 46% 54%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.82), rgba(255, 240, 224, 0.45));
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.82), rgba(229, 250, 240, 0.45));
   box-shadow: 0 12px 32px rgba(29, 29, 31, 0.05);
   z-index: 0;
 }
@@ -650,10 +650,10 @@ body[data-page="tutors"] .tutor-hero-visual .pagehead-art {
   background: linear-gradient(135deg, var(--color-info) 0%, var(--color-info) 100%);
   border-color: var(--color-info); color: var(--color-text-on-brand); box-shadow: 0 5px 14px color-mix(in srgb, var(--color-info) 26%, transparent);
 }
-.tutor-cat-chip[data-id="math"] { background: var(--color-primary-soft); border-color: var(--orange-300); color: var(--color-link); }
+.tutor-cat-chip[data-id="math"] { background: var(--color-primary-soft); border-color: var(--green-300); color: var(--color-link); }
 .tutor-cat-chip[data-id="math"][aria-pressed="true"] {
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
-  border-color: var(--color-primary); color: var(--color-text-on-brand); box-shadow: 0 5px 14px rgba(217, 63, 0, 0.26);
+  background: linear-gradient(135deg, var(--green-500) 0%, var(--color-primary) 100%);
+  border-color: var(--color-primary); color: var(--color-text-on-brand); box-shadow: 0 5px 14px rgba(33, 184, 109, 0.26);
 }
 .tutor-cat-chip[data-id="science"] { background: var(--color-success-bg); border-color: var(--sage-200); color: var(--color-accent); }
 .tutor-cat-chip[data-id="science"][aria-pressed="true"] {
@@ -665,14 +665,14 @@ body[data-page="tutors"] .tutor-hero-visual .pagehead-art {
   background: linear-gradient(135deg, var(--color-info) 0%, var(--color-info) 100%);
   border-color: var(--color-info); color: var(--color-text-on-brand); box-shadow: 0 5px 14px color-mix(in srgb, var(--color-info) 26%, transparent);
 }
-.tutor-cat-chip[data-id="creative"] { background: var(--color-danger-bg); border-color: var(--color-border-strong); color: var(--orange-800); }
+.tutor-cat-chip[data-id="creative"] { background: var(--color-danger-bg); border-color: var(--color-border-strong); color: var(--green-800); }
 .tutor-cat-chip[data-id="creative"][aria-pressed="true"] {
-  background: linear-gradient(135deg, var(--orange-600) 0%, var(--orange-800) 100%);
-  border-color: var(--orange-800); color: var(--color-text-on-brand); box-shadow: 0 5px 14px color-mix(in srgb, var(--orange-800) 26%, transparent);
+  background: linear-gradient(135deg, var(--green-600) 0%, var(--green-800) 100%);
+  border-color: var(--green-800); color: var(--color-text-on-brand); box-shadow: 0 5px 14px color-mix(in srgb, var(--green-800) 26%, transparent);
 }
-.tutor-cat-chip[data-id="exam"] { background: var(--color-warning-bg); border-color: var(--orange-300); color: var(--color-warning); }
+.tutor-cat-chip[data-id="exam"] { background: var(--color-warning-bg); border-color: var(--green-300); color: var(--color-warning); }
 .tutor-cat-chip[data-id="exam"][aria-pressed="true"] {
-  background: linear-gradient(135deg, var(--orange-400) 0%, var(--orange-500) 100%);
+  background: linear-gradient(135deg, var(--green-400) 0%, var(--green-500) 100%);
   border-color: var(--color-focus); color: var(--color-text-on-brand); box-shadow: 0 5px 14px rgba(217, 119, 6, 0.26);
 }
 
@@ -693,15 +693,15 @@ body[data-page="tutors"] .tutor-hero-visual .pagehead-art {
 .tutor-search select:focus {
   background: var(--color-surface);
   border-color: var(--color-focus);
-  box-shadow: 0 0 0 3.5px rgba(255, 107, 26, 0.16);
+  box-shadow: 0 0 0 3.5px rgba(60, 221, 141, 0.16);
 }
 .tutor-submit-cell .primary {
   min-height: 44px;
   padding: 10px 22px;
   border-radius: 999px;
   white-space: nowrap;
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
-  box-shadow: 0 6px 16px rgba(217, 63, 0, 0.25);
+  background: linear-gradient(135deg, var(--green-500) 0%, var(--color-primary) 100%);
+  box-shadow: 0 6px 16px rgba(33, 184, 109, 0.25);
 }
 .tutor-search [data-form-error]:empty {
   display: none;
@@ -749,12 +749,12 @@ body[data-page="tutors"] .tutor-hero-visual .pagehead-art {
   height: 8px;
   border-radius: 50%;
   flex: none;
-  background: var(--orange-500);
-  box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.22);
+  background: var(--green-500);
+  box-shadow: 0 0 0 3px rgba(60, 221, 141, 0.22);
 }
 @media (hover:hover) and (pointer:fine){.mast .account:not([hidden]):hover{
   transform: translateY(-1px);
-  box-shadow: 0 7px 18px rgba(217, 63, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: 0 7px 18px rgba(33, 184, 109, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }}
 body[data-role="employer"] .mast .account:not([hidden]) {
   background: linear-gradient(135deg, var(--color-success-bg) 0%, var(--color-accent-soft) 100%);
@@ -788,10 +788,10 @@ body[data-role="admin"] .mast .account:not([hidden])::before {
 }
 @media (hover:hover) and (pointer:fine){#sign-out:not([hidden]):hover{
   background: linear-gradient(135deg, var(--color-danger-bg) 0%, var(--color-danger-bg) 100%);
-  border-color: var(--orange-300);
+  border-color: var(--green-300);
   color: var(--color-danger);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--orange-800) 12%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--green-800) 12%, transparent);
 }}
 
 /* 2. Luminous iPhone Mesh Gradient Page Banners (Admin, Employer & All Roles) */
@@ -829,7 +829,7 @@ body[data-role="admin"] .pagehead:not(.tutor-hero-rich) {
   background:
     radial-gradient(420px 240px at 8% 12%, color-mix(in srgb, var(--color-info) 22%, transparent), transparent 65%),
     radial-gradient(380px 240px at 56% 94%, color-mix(in srgb, var(--color-info) 18%, transparent), transparent 64%),
-    radial-gradient(380px 240px at 94% 18%, rgba(255, 138, 56, 0.22), transparent 64%),
+    radial-gradient(380px 240px at 94% 18%, rgba(86, 225, 156, 0.22), transparent 64%),
     linear-gradient(135deg, var(--color-info-bg) 0%, var(--color-info-bg) 52%, var(--color-primary-soft) 100%);
 }
 body[data-role="admin"] .pagehead:not(.tutor-hero-rich) h1 {
@@ -841,7 +841,7 @@ body[data-role="admin"] .pagehead:not(.tutor-hero-rich) h1 {
 body[data-role="employer"] .pagehead:not(.tutor-hero-rich) {
   background:
     radial-gradient(420px 240px at 10% 10%, color-mix(in srgb, var(--sage-500) 24%, transparent), transparent 64%),
-    radial-gradient(380px 240px at 62% 95%, rgba(255, 146, 56, 0.22), transparent 62%),
+    radial-gradient(380px 240px at 62% 95%, rgba(86, 225, 156, 0.22), transparent 62%),
     radial-gradient(360px 220px at 92% 16%, color-mix(in srgb, var(--color-info) 18%, transparent), transparent 64%),
     linear-gradient(135deg, var(--color-success-bg) 0%, var(--color-bg) 50%, var(--color-primary-soft) 100%);
 }
@@ -880,8 +880,8 @@ body[data-role] .pagehead.pagehead-illustrated:not(.tutor-hero-rich) .pagehead-a
   border-radius: 999px;
   padding: 10px 22px;
   font-weight: 700;
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
-  box-shadow: 0 7px 18px rgba(217, 63, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, var(--green-500) 0%, var(--color-primary) 100%);
+  box-shadow: 0 7px 18px rgba(33, 184, 109, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 /* 4. Vibrant Floating iOS Highlight Stat Cards (.workspace-stats) */
@@ -937,7 +937,7 @@ body[data-role] .pagehead.pagehead-illustrated:not(.tutor-hero-rich) .pagehead-a
   border-top: 4px solid var(--color-focus) !important;
 }
 @media (hover:hover) and (pointer:fine){.workspace-stats > div:nth-child(4n+1):hover{
-  box-shadow: 0 14px 30px rgba(255, 107, 26, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: 0 14px 30px rgba(60, 221, 141, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }}
 .workspace-stats > div:nth-child(4n+1) strong { color: var(--color-link); }
 
@@ -954,7 +954,7 @@ body[data-role] .pagehead.pagehead-illustrated:not(.tutor-hero-rich) .pagehead-a
 /* Card 3: Honey-Amber Highlight */
 .workspace-stats > div:nth-child(4n+3) {
   background: linear-gradient(145deg, var(--color-warning-bg) 0%, var(--color-bg) 65%, var(--color-surface) 100%) !important;
-  border-top: 4px solid var(--orange-400) !important;
+  border-top: 4px solid var(--green-400) !important;
 }
 @media (hover:hover) and (pointer:fine){.workspace-stats > div:nth-child(4n+3):hover{
   box-shadow: 0 14px 30px rgba(245, 158, 11, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -991,7 +991,7 @@ body[data-role] .pagehead.pagehead-illustrated:not(.tutor-hero-rich) .pagehead-a
 /* 1. Student Page Banners: Luminous Mesh Gradients per Page */
 body[data-role="student"] .pagehead[data-page="home"] {
   background:
-    radial-gradient(440px 240px at 8% 12%, rgba(255, 132, 46, 0.25), transparent 64%),
+    radial-gradient(440px 240px at 8% 12%, rgba(77, 224, 151, 0.25), transparent 64%),
     radial-gradient(380px 240px at 56% 96%, color-mix(in srgb, var(--color-info) 20%, transparent), transparent 64%),
     radial-gradient(380px 240px at 94% 18%, color-mix(in srgb, var(--sage-300) 22%, transparent), transparent 64%),
     linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-surface-sunken) 54%, var(--color-success-bg) 100%);
@@ -1014,8 +1014,8 @@ body[data-role="student"] .pagehead[data-page="schedule"] h1 {
 body[data-role="student"] .pagehead[data-page="applications"] {
   background:
     radial-gradient(420px 240px at 10% 10%, color-mix(in srgb, var(--color-info) 23%, transparent), transparent 64%),
-    radial-gradient(380px 240px at 58% 96%, color-mix(in srgb, var(--orange-600) 17%, transparent), transparent 64%),
-    radial-gradient(360px 220px at 92% 18%, rgba(255, 146, 56, 0.20), transparent 64%),
+    radial-gradient(380px 240px at 58% 96%, color-mix(in srgb, var(--green-600) 17%, transparent), transparent 64%),
+    radial-gradient(360px 220px at 92% 18%, rgba(86, 225, 156, 0.20), transparent 64%),
     linear-gradient(135deg, var(--color-info-bg) 0%, var(--color-danger-bg) 54%, var(--color-primary-soft) 100%);
 }
 body[data-role="student"] .pagehead[data-page="applications"] h1 {
@@ -1035,24 +1035,24 @@ body[data-role="student"] .pagehead[data-page="work"] h1 {
 }
 body[data-role="student"] .pagehead[data-page="profile"] {
   background:
-    radial-gradient(420px 240px at 10% 10%, color-mix(in srgb, var(--orange-600) 20%, transparent), transparent 64%),
-    radial-gradient(380px 240px at 58% 96%, rgba(255, 138, 56, 0.22), transparent 64%),
+    radial-gradient(420px 240px at 10% 10%, color-mix(in srgb, var(--green-600) 20%, transparent), transparent 64%),
+    radial-gradient(380px 240px at 58% 96%, rgba(86, 225, 156, 0.22), transparent 64%),
     radial-gradient(360px 220px at 92% 18%, color-mix(in srgb, var(--color-info) 18%, transparent), transparent 64%),
     linear-gradient(135deg, var(--color-danger-bg) 0%, var(--color-primary-soft) 54%, var(--color-info-bg) 100%);
 }
 body[data-role="student"] .pagehead[data-page="profile"] h1 {
-  background: linear-gradient(135deg, var(--orange-900) 0%, var(--orange-700) 54%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--green-900) 0%, var(--green-700) 54%, var(--color-primary) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 body[data-role="student"] .pagehead[data-page="reports"] {
   background:
     radial-gradient(420px 240px at 10% 10%, rgba(245, 158, 11, 0.24), transparent 64%),
-    radial-gradient(380px 240px at 58% 96%, rgba(255, 107, 26, 0.20), transparent 64%),
+    radial-gradient(380px 240px at 58% 96%, rgba(60, 221, 141, 0.20), transparent 64%),
     radial-gradient(360px 220px at 92% 18%, color-mix(in srgb, var(--color-info) 16%, transparent), transparent 64%),
     linear-gradient(135deg, var(--color-warning-bg) 0%, var(--color-primary-soft) 54%, var(--color-info-bg) 100%);
 }
 body[data-role="student"] .pagehead[data-page="reports"] h1 {
-  background: linear-gradient(135deg, var(--orange-900) 0%, var(--orange-500) 55%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--green-900) 0%, var(--green-500) 55%, var(--color-primary) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
@@ -1060,7 +1060,7 @@ body[data-role="student"] .pagehead[data-page="reports"] h1 {
 
 .recommendations {
   background:
-    radial-gradient(480px 260px at 8% 8%, rgba(255, 146, 56, 0.16), transparent 62%),
+    radial-gradient(480px 260px at 8% 8%, rgba(86, 225, 156, 0.16), transparent 62%),
     radial-gradient(440px 260px at 94% 90%, color-mix(in srgb, var(--color-info) 12%, transparent), transparent 62%),
     radial-gradient(420px 260px at 52% 100%, color-mix(in srgb, var(--sage-300) 14%, transparent), transparent 64%),
     linear-gradient(155deg, rgba(255, 248, 240, 0.92) 0%, rgba(255, 255, 255, 0.86) 55%, rgba(240, 252, 247, 0.92) 100%);
@@ -1099,10 +1099,10 @@ body[data-role="student"] .pagehead[data-page="reports"] h1 {
 }
 @media (hover:hover) and (pointer:fine){.secondary:hover:not(:disabled){
   background: linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-primary-soft) 100%);
-  border-color: var(--orange-300);
+  border-color: var(--green-300);
   color: var(--color-link);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(217, 63, 0, 0.12);
+  box-shadow: 0 4px 12px rgba(33, 184, 109, 0.12);
 }}
 
 /* 4. Elevated Job Cards, Landing Cards & Tutor Cards */
@@ -1135,7 +1135,7 @@ body[data-role="student"] .pagehead[data-page="reports"] h1 {
 .panel textarea:focus {
   background: var(--color-surface);
   border-color: var(--color-focus);
-  box-shadow: 0 0 0 3.5px rgba(255, 107, 26, 0.16);
+  box-shadow: 0 0 0 3.5px rgba(60, 221, 141, 0.16);
 }
 #all-jobs .search .primary {
   border-radius: 999px;

@@ -1,6 +1,6 @@
 /* =====================================================================
    HappiU Design Tokens v3 — single source of truth
-   Brand: Naresuan University "แสด-เทา" (vermilion orange + warm gray)
+   Brand: HappiU green theme (green + warm gray)
    Accent: sage green (เขียวเสจ) for secondary surfaces & employer role
    Rules: components use SEMANTIC tokens (--color-*, --text-*, ...),
           never raw hex and never the palette scales directly.
@@ -21,17 +21,17 @@
   color-scheme: light;
 
   /* ---------- 1. Palette scales (do not use directly in components) ---------- */
-  /* แสด — Orange */
-  --orange-50:  #FFF8F2;
-  --orange-100: #FFEEDF;
-  --orange-200: #FFD8B8;
-  --orange-300: #FFB880;
-  --orange-400: #FF8E42;
-  --orange-500: #F26A12;  /* brand vivid: illustration, large display, highlights */
-  --orange-600: #E35A0C;  /* focus ring, icons on white (3.66:1) */
-  --orange-700: #C94F06;  /* primary button bg (white text 4.56:1) */
-  --orange-800: #A8420A;  /* hover, links (6.09:1 on white) */
-  --orange-900: #7E3310;  /* pressed */
+  /* เขียว — Green (brand) */
+  --green-50:  #F1FAF4;
+  --green-100: #DEF3E6;
+  --green-200: #BAE5CA;
+  --green-300: #86D0A3;
+  --green-400: #4DB37A;
+  --green-500: #1F9A5A;  /* brand vivid: illustration, large display, highlights (3.60:1) */
+  --green-600: #178650;  /* focus ring, icons on white (4.60:1) */
+  --green-700: #127242;  /* primary button bg (white text 5.98:1) */
+  --green-800: #0E5C35;  /* hover, links (8.07:1 on white) */
+  --green-900: #0A4428;  /* pressed */
 
   /* เทาอุ่น — Warm gray (low chroma, clean) */
   --gray-0:   #FFFFFF;
@@ -71,15 +71,15 @@
   --color-border-strong:   var(--gray-300);
   --color-border-input:    var(--gray-400);
 
-  --color-brand:           var(--orange-500);
-  --color-primary:         var(--orange-700);
-  --color-primary-hover:   var(--orange-800);
-  --color-primary-pressed: var(--orange-900);
-  --color-link:            var(--orange-800);  /* primary bg is too light for small text on page */
-  --color-primary-soft:    var(--orange-100);
-  --color-primary-soft-ink:var(--orange-800);
-  --color-focus:           var(--orange-600);
-  --color-selection:       var(--orange-200);
+  --color-brand:           var(--green-500);
+  --color-primary:         var(--green-700);
+  --color-primary-hover:   var(--green-800);
+  --color-primary-pressed: var(--green-900);
+  --color-link:            var(--green-800);  /* primary bg is too light for small text on page */
+  --color-primary-soft:    var(--green-100);
+  --color-primary-soft-ink:var(--green-800);
+  --color-focus:           var(--green-600);
+  --color-selection:       var(--green-200);
 
   --color-accent:          var(--sage-700);
   --color-accent-soft:     var(--sage-100);
@@ -91,8 +91,8 @@
   --color-info:    #1F5A8C;  --color-info-bg:    #E8F1FA;
 
   /* Role tint (student default) */
-  --role-tint: var(--orange-100);
-  --role-ink:  var(--orange-800);
+  --role-tint: var(--green-100);
+  --role-ink:  var(--green-800);
 
   /* ---------- 3. Typography ---------- */
   --font-sans: "Inter UI", "Plex Thai", "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;

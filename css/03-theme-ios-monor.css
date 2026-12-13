@@ -5,7 +5,7 @@
 /* Subtle Naresuan brand top hairline instead of 4-color rainbow stripe */
 .mast::before {
   height: 2.5px;
-  background: linear-gradient(90deg, var(--color-primary) 0%, var(--orange-500) 55%, var(--orange-400) 100%);
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--green-500) 55%, var(--green-400) 100%);
   opacity: 0.88;
 }
 
@@ -253,7 +253,7 @@ body[data-role="student"] #nav .nav-link[aria-current="page"] {
   background: var(--color-primary-soft);
   color: var(--color-link);
   border: 1px solid var(--color-border);
-  box-shadow: 0 2px 8px rgba(194, 65, 12, 0.08);
+  box-shadow: 0 2px 8px rgba(39, 167, 103, 0.08);
 }
 body[data-role="student"] #nav .nav-link[aria-current="page"] .nav-icon {
   background: var(--color-primary);
@@ -314,7 +314,7 @@ body[data-role="admin"] #nav .nav-link[aria-current="page"] .nav-icon {
 }
 .period-choice[aria-pressed="true"] {
   background: var(--color-surface-sunken) !important;
-  border-color: var(--orange-300) !important;
+  border-color: var(--green-300) !important;
   color: var(--color-link) !important;
 }
 
@@ -385,25 +385,25 @@ dialog {
   background: rgba(255, 253, 251, 0.88);
   backdrop-filter: blur(10px) saturate(140%);
   -webkit-backdrop-filter: blur(10px) saturate(140%);
-  border-bottom: 1px solid rgba(240, 224, 212, 0.9);
+  border-bottom: 1px solid rgba(216, 236, 226, 0.9);
 }
 .mast::before {
   height: 3px;
-  background: linear-gradient(90deg, var(--orange-400) 0%, var(--orange-500) 36%, var(--color-info-bg) 70%, var(--sage-300) 100%);
+  background: linear-gradient(90deg, var(--green-400) 0%, var(--green-500) 36%, var(--color-info-bg) 70%, var(--sage-300) 100%);
   opacity: 0.92;
 }
 .primary:not(:disabled) {
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
   color: var(--color-text-on-brand);
-  box-shadow: 0 4px 12px rgba(154, 52, 18, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 12px rgba(38, 134, 86, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 @media (hover:hover) and (pointer:fine){.primary:hover:not(:disabled){
-  background: linear-gradient(135deg, var(--color-primary-hover) 0%, var(--orange-900) 100%);
-  box-shadow: 0 6px 16px rgba(124, 45, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, var(--color-primary-hover) 0%, var(--green-900) 100%);
+  box-shadow: 0 6px 16px rgba(10, 68, 40, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }}
 body[data-role] .pagehead:not(.tutor-hero-rich) {
   background:
-    radial-gradient(460px 260px at 8% 12%, rgba(255, 132, 46, 0.25), transparent 64%),
+    radial-gradient(460px 260px at 8% 12%, rgba(77, 224, 151, 0.25), transparent 64%),
     radial-gradient(420px 260px at 54% 94%, color-mix(in srgb, var(--color-info) 21%, transparent), transparent 64%),
     radial-gradient(440px 260px at 94% 18%, color-mix(in srgb, var(--sage-300) 23%, transparent), transparent 64%),
     linear-gradient(135deg, var(--color-surface-sunken) 0%, var(--color-surface-sunken) 52%, var(--color-success-bg) 100%) !important;
@@ -433,12 +433,12 @@ body[data-role] .pagehead:not(.tutor-hero-rich) {
 .is-recommended .job-card-footer .text-button { color: var(--color-link) !important; }
 @media (hover:hover) and (pointer:fine){.is-recommended .job-card-footer .text-button:hover{ background: var(--color-primary-soft) !important; color: var(--color-link) !important; }}
 body[data-role="student"] #nav .nav-link[aria-current="page"] {
-  background: linear-gradient(135deg, rgba(255, 241, 226, 0.95) 0%, rgba(255, 231, 206, 0.92) 100%);
-  border-color: rgba(249, 115, 22, 0.28);
+  background: linear-gradient(135deg, rgba(255, 241, 226, 0.95) 0%, rgba(213, 248, 231, 0.92) 100%);
+  border-color: rgba(56, 215, 136, 0.28);
   color: var(--color-link);
 }
 body[data-role="student"] #nav .nav-link[aria-current="page"] .nav-icon {
-  background: linear-gradient(135deg, var(--orange-400) 0%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--green-400) 0%, var(--color-primary) 100%);
 }
 
 /* Crisp, Balanced Top-Right Account Pill & Sign-Out Cluster */
@@ -474,9 +474,9 @@ body[data-role="student"] .mast .account:not([hidden]) {
 }
 @media (hover:hover) and (pointer:fine){body[data-role="student"] .mast .account:not([hidden]):hover{
   background: var(--color-bg);
-  border-color: var(--orange-300);
+  border-color: var(--green-300);
   color: var(--color-link);
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12);
+  box-shadow: 0 4px 12px rgba(45, 201, 123, 0.12);
 }}
 body[data-role="student"] .mast .account .avatar,
 body[data-role="student"] .mast .account img {
@@ -513,7 +513,7 @@ body[data-role="admin"] .mast .account:not([hidden])::before {
   background: var(--color-danger-bg);
   border-color: var(--color-border);
   color: var(--color-danger);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--orange-800) 10%, transparent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--green-800) 10%, transparent);
 }}
 @media (max-width: 560px) {
   .mast .bar {

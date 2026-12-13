@@ -236,7 +236,7 @@
     display: block; position: absolute; top: -3px; left: calc(50% + 6px);
     min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
     border-radius: 9px; border: 2px solid var(--color-surface);
-    background: var(--orange-600); color: #fff;
+    background: var(--green-600); color: #fff;
     font-size: 11px; font-weight: 700; line-height: 14px; text-align: center;
   }
   /* tutors → หางาน, work → งานของฉัน, reports → ฉัน */
@@ -300,7 +300,7 @@
   .filter-open .icon { width: 20px; height: 20px; }
   .filter-count {
     position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box;
-    border-radius: 10px; border: 2px solid var(--color-bg); background: var(--orange-600); color: #fff;
+    border-radius: 10px; border: 2px solid var(--color-bg); background: var(--green-600); color: #fff;
     font-size: 12px; line-height: 16px; text-align: center;
   }
   #all-jobs .filters {
@@ -374,7 +374,7 @@
   .agenda-day i { display: flex; gap: 3px; height: 6px; }
   .agenda-day b { width: 6px; height: 6px; border-radius: 50%; }
   .agenda-day .dot-study { background: var(--sage-500); }
-  .agenda-day .dot-job { background: var(--orange-500); }
+  .agenda-day .dot-job { background: var(--green-500); }
   .agenda-heading { font-size: 1.125rem; margin: 18px 0 10px; }
   .agenda-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .agenda-item { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; align-items: start; }
@@ -389,10 +389,10 @@
   .agenda-kind { flex: none; font-size: 0.8125rem !important; font-weight: 700; }
   .agenda-item.is-study .agenda-card { background: var(--sage-100); border-left-color: var(--sage-500); }
   .agenda-item.is-study .agenda-kind { color: var(--sage-700) !important; }
-  .agenda-item.is-job .agenda-card { background: var(--orange-100); border-left-color: var(--orange-500); }
-  .agenda-item.is-job .agenda-kind { color: var(--orange-800) !important; }
-  .agenda-item.is-free .agenda-card { background: var(--color-surface); border: 1.5px dashed var(--orange-300); }
-  .agenda-item.is-free strong { color: var(--orange-800); font-size: 0.9375rem; }
+  .agenda-item.is-job .agenda-card { background: var(--green-100); border-left-color: var(--green-500); }
+  .agenda-item.is-job .agenda-kind { color: var(--green-800) !important; }
+  .agenda-item.is-free .agenda-card { background: var(--color-surface); border: 1.5px dashed var(--green-300); }
+  .agenda-item.is-free strong { color: var(--green-800); font-size: 0.9375rem; }
   .agenda-card .primary { flex: none; min-height: 40px; padding-inline: 14px; }
   .agenda-fab {
     position: fixed; right: 16px; bottom: calc(66px + 16px + env(safe-area-inset-bottom, 0px)); z-index: 30;
@@ -405,11 +405,11 @@
   /* ---------- ฉัน: grouped menu above the profile panels ---------- */
   .me-menu { display: block; margin: 16px 0 20px; }
   body[data-page="profile"] .profile-links { display: none !important; }
-  .me-meter { padding: 14px; border-radius: 16px; background: var(--orange-50); border: 1px solid var(--orange-200); }
+  .me-meter { padding: 14px; border-radius: 16px; background: var(--green-50); border: 1px solid var(--green-200); }
   .me-meter-head { display: flex; justify-content: space-between; font-size: 0.9375rem; }
-  .me-meter-head strong { color: var(--orange-800); }
+  .me-meter-head strong { color: var(--green-800); }
   .me-meter-track { height: 8px; margin-top: 8px; border-radius: 4px; background: var(--color-surface); overflow: hidden; }
-  .me-meter-track i { display: block; height: 100%; border-radius: 4px; background: var(--orange-500); }
+  .me-meter-track i { display: block; height: 100%; border-radius: 4px; background: var(--green-500); }
   .me-meter p { margin: 6px 0 0; font-size: 0.875rem; color: var(--color-text-muted); }
   .me-group-label { font-size: 0.875rem !important; font-weight: 600; color: var(--color-text-muted); margin: 18px 4px 8px !important; }
   .me-group { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; overflow: hidden; }
@@ -423,7 +423,7 @@
   .me-row + .me-row { border-top: 1px solid var(--color-surface-hover) !important; }
   .me-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; }
   .me-ic .icon { width: 19px; height: 19px; }
-  .me-ic.tone-o { background: var(--orange-100); color: var(--orange-700); }
+  .me-ic.tone-o { background: var(--green-100); color: var(--green-700); }
   .me-ic.tone-s { background: var(--sage-100); color: var(--sage-700); }
   .me-ic.tone-b { background: var(--color-info-bg); color: var(--color-info); }
   .me-ic.tone-g { background: var(--gray-100); color: var(--gray-700); }
@@ -449,8 +449,8 @@
   .slot-filter-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 9px 12px; margin: 10px 0 4px; border-radius: 12px;
-    background: var(--orange-50); border: 1px solid var(--orange-200);
-    font-size: 0.875rem; font-weight: 600; color: var(--orange-800);
+    background: var(--green-50); border: 1px solid var(--green-200);
+    font-size: 0.875rem; font-weight: 600; color: var(--green-800);
   }
   .slot-filter-bar > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
   .slot-filter-bar > span .icon { width: 16px; height: 16px; flex: none; }
@@ -525,8 +525,8 @@
   .slot-filter-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 8px 14px; margin: 10px 0 4px; border-radius: 12px;
-    background: var(--orange-50); border: 1px solid var(--orange-200);
-    font-size: 0.875rem; font-weight: 600; color: var(--orange-800);
+    background: var(--green-50); border: 1px solid var(--green-200);
+    font-size: 0.875rem; font-weight: 600; color: var(--green-800);
   }
   .slot-filter-bar > span { display: inline-flex; align-items: center; gap: 6px; }
   .slot-filter-bar > span .icon { width: 16px; height: 16px; }

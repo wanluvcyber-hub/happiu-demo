@@ -25,7 +25,7 @@ body[data-page="landing"] .app {
   border-radius: var(--radius-xl);
   border: 1px solid rgba(255, 255, 255, 0.9);
   background:
-    radial-gradient(460px 260px at 8% 12%, rgba(255, 132, 46, 0.25), transparent 64%),
+    radial-gradient(460px 260px at 8% 12%, rgba(77, 224, 151, 0.25), transparent 64%),
     radial-gradient(420px 260px at 54% 94%, color-mix(in srgb, var(--color-info) 21%, transparent), transparent 64%),
     radial-gradient(440px 260px at 94% 18%, color-mix(in srgb, var(--sage-300) 23%, transparent), transparent 64%),
     linear-gradient(135deg, var(--color-surface-sunken) 0%, var(--color-surface-sunken) 52%, var(--color-success-bg) 100%);
@@ -65,8 +65,8 @@ body[data-page="landing"] .app {
   border-radius: var(--radius-md);
   font-size: 0.95rem;
   font-weight: 700;
-  background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
-  box-shadow: 0 4px 12px rgba(154, 52, 18, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, var(--green-500) 0%, var(--color-primary) 100%);
+  box-shadow: 0 4px 12px rgba(38, 134, 86, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .landing-actions .text-button {
   min-height: 48px;
@@ -91,7 +91,7 @@ body[data-page="landing"] .app {
   z-index: -1;
   inset: 10% 6% -45% 30%;
   border-radius: 48% 52% 43% 57%;
-  background: radial-gradient(circle at 38% 38%, var(--color-selection) 0%, var(--orange-300) 60%, var(--sage-300) 100%);
+  background: radial-gradient(circle at 38% 38%, var(--color-selection) 0%, var(--green-300) 60%, var(--sage-300) 100%);
   opacity: 0.92;
   transform: rotate(-8deg);
   pointer-events: none;
@@ -329,8 +329,8 @@ body[data-page="landing"] .app {
     border-radius: var(--radius-md);
     font-size: 1rem;
     font-weight: 700;
-    background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-primary) 100%);
-    box-shadow: 0 4px 12px rgba(154, 52, 18, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    background: linear-gradient(135deg, var(--green-500) 0%, var(--color-primary) 100%);
+    box-shadow: 0 4px 12px rgba(38, 134, 86, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   }
 }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
