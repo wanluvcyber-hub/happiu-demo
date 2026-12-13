@@ -839,16 +839,23 @@ function studentHome() {
     '<button class="chip" type="button" data-action="filter-kind" data-id="' + id + '" aria-pressed="' +
     (filters.kind === id) + '">' + html(label) + '</button>').join("");
 
+  const freeJobCount = student
+    ? ranked.filter(({match}) => match && match.nonConflictingShifts.length > 0).length
+    : 0;
+  const hasSchedule = Boolean(student && Array.isArray(student.schedule) && student.schedule.length > 0);
+  const heroLine = hasSchedule
+    ? 'เปิดรับ <strong>' + openJobs.length + '</strong> งาน ตอนนี้มี <strong>' + freeJobCount + '</strong> งานที่ลงกะได้โดยไม่ชนตารางเรียน'
+    : 'เปิดรับ <strong>' + openJobs.length + '</strong> งาน เพิ่มตารางเรียนไว้เพื่อดูเฉพาะกะที่ไม่ชนเวลาเรียน';
+
   const homeHero = student ? (
     '<header class="pagehead pagehead-illustrated home-hero-rich" data-page="home">' +
       '<div class="home-hero-copy">' +
-        '<span class="home-hero-eyebrow"><span class="nu-ios-dot" aria-hidden="true"></span>สวัสดี, ' + html(student.nick || student.name) + ' • งานพาร์ตไทม์ มอนอ</span>' +
+        '<span class="home-hero-eyebrow">สวัสดี ' + html(student.nick || student.name) + '</span>' +
         '<h1>หางานพาร์ตไทม์</h1>' +
-        '<p>รวมงานในมอ หน้ามอ และออนไลน์ ที่คัดให้ตรงกับทักษะและความสนใจ โดยไม่ชนตารางเรียนของคุณ</p>' +
-        '<div class="home-hero-pills">' +
-          '<span>' + icon("briefcase") + '<strong>' + openJobs.length + '</strong> งานเปิดรับอยู่</span>' +
-          '<span>' + icon("pin") + 'ในมอ • หน้ามอ • ออนไลน์</span>' +
-          '<span>' + icon("calendar") + 'เช็กเวลาเรียนชนอัตโนมัติ</span>' +
+        '<p>' + heroLine + '</p>' +
+        '<div class="home-hero-actions">' +
+          '<button type="button" class="home-hero-link" data-route="schedule">' + icon("calendar") + (hasSchedule ? 'ดูตารางเรียน' : 'เพิ่มตารางเรียน') + '</button>' +
+          '<a class="home-hero-link is-ghost" href="#all-jobs">ดูงานทั้งหมด</a>' +
         '</div>' +
       '</div>' +
       '<div class="home-hero-visual" aria-hidden="true">' +
