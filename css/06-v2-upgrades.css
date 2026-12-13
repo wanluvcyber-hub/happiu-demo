@@ -725,6 +725,57 @@ dialog#dialog:has(.photo-checkin-modal) {
   font-weight: 600;
 }
 
+.photo-shutter-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.photo-shutter-flash.is-flashing {
+  animation: photo-shutter 180ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+}
+
+@keyframes photo-shutter {
+  0% { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+
+.photo-stage .photo-preview-img.is-captured {
+  animation: photo-preview-pop 220ms var(--ease-spring, cubic-bezier(0.34, 1.35, 0.64, 1)) both;
+}
+
+@keyframes photo-preview-pop {
+  from {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+}
+
+.photo-confirm-bar.is-revealed {
+  animation: photo-confirm-in 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@keyframes photo-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-shutter-flash {
+    display: none;
+  }
+
+  .photo-stage .photo-preview-img.is-captured,
+  .photo-confirm-bar.is-revealed {
+    animation: none;
+  }
+}
+
 .work-job-card {
   display: flex;
   flex-direction: column;

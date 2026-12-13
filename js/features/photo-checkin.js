@@ -139,6 +139,7 @@
         <div class="photo-stage" data-photo-stage>
           <video autoplay playsinline muted data-photo-video></video>
           <img class="photo-preview-img" data-photo-preview hidden alt="ภาพที่ถ่ายพร้อมลายน้ำวันเวลา">
+          <div class="photo-shutter-flash" data-shutter-flash aria-hidden="true"></div>
           <div class="photo-live-stamp" data-live-stamp>
             <span class="stamp-pill ${isOut ? "is-out" : "is-in"}">${isOut ? "CHECK-OUT" : "CHECK-IN"}</span>
             <strong data-live-clock>--:--:-- น.</strong>
@@ -174,6 +175,7 @@
 
     const videoEl = dialogEl.querySelector("[data-photo-video]");
     const previewEl = dialogEl.querySelector("[data-photo-preview]");
+    const flashEl = dialogEl.querySelector("[data-shutter-flash]");
     const fallbackEl = dialogEl.querySelector("[data-camera-fallback]");
     const liveStampEl = dialogEl.querySelector("[data-live-stamp]");
     const liveClockEl = dialogEl.querySelector("[data-live-clock]");
@@ -233,6 +235,19 @@
       captureControls.hidden = true;
       confirmControls.hidden = false;
       errorEl.textContent = "";
+
+      if (flashEl) {
+        flashEl.classList.remove("is-flashing");
+        void flashEl.offsetWidth;
+        flashEl.classList.add("is-flashing");
+      }
+      previewEl.classList.remove("is-captured");
+      void previewEl.offsetWidth;
+      previewEl.classList.add("is-captured");
+
+      confirmControls.classList.remove("is-revealed");
+      void confirmControls.offsetWidth;
+      confirmControls.classList.add("is-revealed");
     }
 
     takeBtn.addEventListener("click", () => {
@@ -275,6 +290,9 @@
 
     retakeBtn.addEventListener("click", () => {
       capturedDataUrl = "";
+      if (flashEl) flashEl.classList.remove("is-flashing");
+      previewEl.classList.remove("is-captured");
+      confirmControls.classList.remove("is-revealed");
       previewEl.hidden = true;
       liveStampEl.hidden = false;
       captureControls.hidden = false;
