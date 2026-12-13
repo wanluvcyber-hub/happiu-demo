@@ -127,8 +127,8 @@
       <div class="tt2d-tools-grid">
         <section class="panel tt2d-tool-card tt2d-ai-panel">
           <div class="tt2d-card-header">
-            <h2 class="heading-with-3d"><img class="icon-3d-lg" src="img/icons-3d/ai-sparkle.png" alt="">AI สร้างตารางเรียนอัตโนมัติ</h2>
-            <p class="helper">วางข้อความ (1 วิชา/บรรทัด) หรืออัปโหลดรูปตารางเรียน ให้ AI จัดลงตาราง 2 มิติทันที</p>
+            <h2 class="heading-with-3d"><img class="icon-3d-lg" src="img/icons-3d/ai-sparkle.png" alt="">สร้างตารางเรียนด้วย AI</h2>
+            <p class="helper">วางข้อความ (1 วิชาต่อบรรทัด) หรืออัปโหลดรูปตารางเรียน ให้ AI จัดลงตาราง</p>
           </div>
           <form class="tt2d-tool-form" data-form="ai-schedule">
             <div class="tt2d-field-block">
@@ -164,8 +164,8 @@
 
         <section class="panel tt2d-tool-card tt2d-manual-panel">
           <div class="tt2d-card-header">
-            <h2 class="heading-with-3d"><img class="icon-3d-lg" src="img/icons-3d/add-class.png" alt="">เพิ่มวิชาเรียนด้วยตนเอง</h2>
-            <p class="helper">เพิ่มทีละวิชาแล้วลากวาง (Drag &amp; Drop) ย้ายวัน/เวลาในตารางด้านล่างได้ทันที</p>
+            <h2 class="heading-with-3d"><img class="icon-3d-lg" src="img/icons-3d/add-class.png" alt="">เพิ่มวิชาเรียนเอง</h2>
+            <p class="helper">เพิ่มทีละวิชา แล้วลากวางเพื่อย้ายวันหรือเวลาในตารางด้านล่าง</p>
           </div>
           <form class="tt2d-tool-form" data-form="add-schedule-class">
             <div class="tt2d-manual-grid">
@@ -201,7 +201,7 @@
       ${aiToolsHtml}
       <div class="tt2d-hint-bar">
         <img class="icon-3d" src="img/icons-3d/tip-bulb.png" alt="">
-        <span><strong>เคล็ดลับ:</strong> ลากกล่องวิชาเรียนไปวางยังวันหรือชั่วโมงที่ต้องการเพื่อจัดตารางสอนใหม่ได้ทันที (ระบบบันทึกอัตโนมัติ)</span>
+        <span><strong>เคล็ดลับ:</strong> ลากกล่องวิชาไปวางวันหรือเวลาที่ต้องการเพื่อย้ายตาราง (บันทึกให้อัตโนมัติ)</span>
       </div>
       <div class="tt2d-scroll" data-tt2d-root data-start-hour="${startHour}" data-end-hour="${endHour}">
         <div class="tt2d-grid">

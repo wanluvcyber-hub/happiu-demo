@@ -28,6 +28,7 @@ function applyServerState(serverState, user = null) {
     workSessions: serverState.workSessions || [],
     tutors: serverState.tutors || state.tutors,
     reports: serverState.reports || state.reports,
+    chatReads: serverState.chatReads || state.chatReads || {},
     signedIn: keepSignedIn,
     studentId: keepStudentId && serverState.students?.[keepStudentId] ? keepStudentId : Object.keys(serverState.students || {})[0] || firstStudent,
     demoRole: keepRole,
@@ -472,7 +473,7 @@ function studentNavItems() {
   items.splice(at < 0 ? items.length : at, 0, ["chat","ข้อความแชท","chat"]);
   return items;
 }
-// Rooms whose newest message came from the other side (no read receipts exist yet)
+// Rooms whose newest message came from the other side and hasn't been read yet
 function chatAwaitingReply() {
   if (!state.signedIn) return 0;
   const latest = new Map();
@@ -483,7 +484,35 @@ function chatAwaitingReply() {
     const prev = latest.get(key);
     if (!prev || (Date.parse(last.at) || 0) >= (Date.parse(prev.at) || 0)) latest.set(key, last);
   }
-  return [...latest.values()].filter(last => last.from !== role).length;
+  return [...latest.entries()].filter(([key, last]) => {
+    const readAt = Date.parse(state.chatReads?.[key] || "") || 0;
+    const msgAt = Date.parse(last.at) || 0;
+    return last.from !== role && msgAt > readAt;
+  }).length;
+}
+const markingChatReads = new Set();
+function markChatThreadRead(app) {
+  if (!app || !state.signedIn) return;
+  const last = app.messages?.at(-1);
+  if (!last || last.from === role) return;
+  const threadKey = app.student + "::" + (app.employer || jobBy(app.job)?.employer || "");
+  const readAt = Date.parse(state.chatReads?.[threadKey] || "") || 0;
+  const msgAt = Date.parse(last.at) || 0;
+  if (msgAt <= readAt) return;
+  const guardKey = app.id + ":" + last.at;
+  if (markingChatReads.has(guardKey)) return;
+  markingChatReads.add(guardKey);
+  if (!state.chatReads || typeof state.chatReads !== "object") state.chatReads = {};
+  state.chatReads[threadKey] = new Date().toISOString();
+  HappiUApi.markChatRead?.(app.id)
+    .then(res => {
+      if (res?.state) applyServerState(res.state);
+      mainNav();
+    })
+    .catch(() => {})
+    .finally(() => {
+      markingChatReads.delete(guardKey);
+    });
 }
 function mainNav() {
   const atLogin = page === "login";
@@ -825,21 +854,44 @@ function recommendationSummary(job, match, shift) {
   const skills = match.skillMatches.filter(item => item.status === "exact").slice(0,2);
   const related = match.skillMatches.find(item => item.status === "related" && !item.necessary);
   const reasons = [];
-  if (skills.length) reasons.push("ตรงกับทักษะ " + skills.map(item => item.skill).join(" และ "));
-  else if (related) reasons.push(related.source + " ใกล้เคียงกับ " + related.skill);
+  if (shift && !busy(shift)) reasons.push("ไม่ชนตารางเรียน");
+  if (skills.length) reasons.push("ตรงทักษะ " + skills.map(item => item.skill).join(", "));
+  else if (related) reasons.push(related.source + " ใกล้เคียง " + related.skill);
 
-  if (match.breakdown.interests === 20) reasons.push("สนใจหมวด" + job.category);
-  if (match.breakdown.interests === 10) reasons.push("ใกล้เคียงกับประเภทงานที่สนใจ");
+  if (match.breakdown.interests === 20) reasons.push("ตรงหมวด" + job.category);
+  else if (match.breakdown.interests === 10) reasons.push("ใกล้เคียงหมวดที่สนใจ");
 
-  if (!match.profileComplete) return '<div class="recommendation-summary"><strong>แนะนำจากทักษะ</strong><p>' +
-    html(reasons[0] || "") + '</p></div>';
-  const score = html(match.totalScore);
-  const tier = match.totalScore >= 85 ? "high" : "mid";
-  return '<div class="recommendation-summary" data-tier="' + tier + '"><div class="match-heading"><span>ความเข้ากันกับคุณ</span>' +
-    '<strong class="match-score">' + score + '<small>%</small></strong></div>' +
-    '<div class="match-meter" aria-hidden="true"><span style="width:' + Math.min(100, Math.max(0, Number(match.totalScore) || 0)) + '%"></span></div>' +
-    '<ul>' + reasons.map(reason => '<li>' + html(reason) + '</li>').join("") + '</ul></div>';
+  const topReasons = reasons.slice(0, 3);
 
+  if (!match.profileComplete) {
+    return '<div class="recommendation-summary"><strong>แนะนำจากทักษะของคุณ</strong>' +
+      (topReasons[0] ? '<p>' + html(topReasons[0]) + '</p>' : '') +
+      '<p class="helper">เพิ่มความสนใจในโปรไฟล์เพื่อดู % ความเข้ากัน</p></div>';
+  }
+  const score = Math.min(100, Math.max(0, Math.round(Number(match.totalScore) || 0)));
+  const tier = score >= 85 ? "high" : score >= 65 ? "mid" : "low";
+  const verdict = score >= 85 ? "เหมาะกับคุณมาก" : score >= 65 ? "เข้ากับคุณดี" : "พอเหมาะ";
+  const r = 24;
+  const circ = +(2 * Math.PI * r).toFixed(2);
+  const offset = +(circ * (1 - score / 100)).toFixed(2);
+  const fallbackRing =
+    '<svg class="match-ring" width="58" height="58" viewBox="0 0 58 58" aria-label="ความเข้ากัน ' + score + '%" role="img">' +
+      '<circle class="match-ring-track" cx="29" cy="29" r="' + r + '" fill="none" stroke-width="5"></circle>' +
+      '<circle class="match-ring-fill" cx="29" cy="29" r="' + r + '" fill="none" stroke-width="5" stroke-dasharray="' + circ + '" stroke-dashoffset="' + offset + '" transform="rotate(-90 29 29)"></circle>' +
+      '<text class="match-ring-label" x="29" y="29" text-anchor="middle" dominant-baseline="central">' + score + '%</text>' +
+    '</svg>';
+  const ringHtml = typeof HappiUM1?.renderMatchRing === "function"
+    ? HappiUM1.renderMatchRing(score, { size: 58, tier })
+    : fallbackRing;
+  return '<div class="recommendation-summary" data-tier="' + tier + '">' +
+    '<div class="match-spotlight">' +
+      ringHtml +
+      '<div class="match-spotlight-body">' +
+        '<div class="match-spotlight-head"><span class="match-verdict">' + verdict + '</span><span class="match-caption">ความเข้ากันกับคุณ</span></div>' +
+        (topReasons.length ? '<ul class="match-reasons">' + topReasons.map(reason => '<li>' + html(reason) + '</li>').join("") + '</ul>' : '') +
+      '</div>' +
+    '</div>' +
+  '</div>';
 }
 
 function recommendations(ranked) {
@@ -853,7 +905,7 @@ function recommendations(ranked) {
   let content;
   if (!HappiUM1.skillList(student.skills).length) {
     content = '<div class="panel skills-banner-dismissible"><div><h3>เพิ่มทักษะเพื่อดูงานที่เหมาะกับคุณ</h3>' +
-      '<p class="helper">เลือกทักษะที่ทำได้เพื่อให้ระบบคัดกรองงานที่เข้ากับคุณมากขึ้น</p></div>' +
+      '<p class="helper">ใส่ทักษะที่ถนัด เพื่อคัดงานที่ตรงกับคุณมากขึ้น</p></div>' +
       '<div class="actions">' + button("เลือกทักษะ","edit-recommendation-profile","primary") +
       button("× ลบส่วนนี้ออก","dismiss-skills-banner","text-button skills-banner-dismiss-btn") + '</div></div>';
   } else if (topJobs.length) {
@@ -1512,7 +1564,7 @@ function studentWork() {
   const allSessions = myApps.flatMap(app => (app.workSessions || []).map(ws => ({ ws, app })));
   const sumByStatus = st => allSessions.filter(({ ws }) => ws.status === st).reduce((sum, { ws }) => sum + Number(ws.amount || 0), 0);
 
-  return header("เวลาทำงานและรายได้","ถ่ายรูปลงเวลาเข้า–ออกงาน (รองรับหลายรอบสำหรับการทำงานระยะยาว) และติดตามรายได้ทุกรอบ") +
+  return header("เวลาทำงานและรายได้","ถ่ายรูปเช็กอิน–เช็กเอาต์ และดูรายได้ทุกรอบ") +
     '<div class="stats income-stats"><div>' + icon("clock") + '<span>คาดการณ์ / รอรับรอง</span><strong>' + currency(sumByStatus("pending_approval")) + '</strong></div><div>' + icon("check") + '<span>อนุมัติแล้ว</span><strong>' + currency(sumByStatus("approved")) + '</strong></div><div>' + icon("wallet") + '<span>จ่ายแล้ว</span><strong>' + currency(sumByStatus("paid")) + '</strong></div></div>' +
     (myApps.length ? myApps.map(app => {
       const job = jobBy(app.job);
@@ -1560,7 +1612,7 @@ function studentWork() {
               (hasSlip ? '<div class="actions"><button type="button" class="secondary" data-action="view-payment-slip" data-id="' + html(ws.paymentProof) + '"><img class="icon-3d-btn" src="img/icons-3d/pay-wallet.png" alt="">ดูสลิปโอนเงิน</button></div>' : '') +
             '</article>';
           }).join("") + '</div>'
-        : '<p class="helper">ยังไม่มีประวัติการเช็กอิน — กดปุ่ม "ถ่ายรูปเช็กอินรอบใหม่" เมื่อเริ่มทำงานได้เลย (ลงเวลาได้ไม่จำกัดรอบ)</p>';
+        : '<p class="helper">ยังไม่มีประวัติเช็กอิน กด "ถ่ายรูปเช็กอินรอบใหม่" เมื่อเริ่มงาน</p>';
 
       return '<section class="panel work-job-card">' +
         '<div class="work-job-header">' +
@@ -1575,7 +1627,7 @@ function studentWork() {
         HappiUM4.renderShiftReviewsSummary(app, "student", { html }) +
         HappiUM4.renderReviewForm(app, "student", { html }) +
       '</section>';
-    }).join("") : empty("ยังไม่มีงานที่กำลังทำอยู่","เมื่อผู้จ้างรับเข้าทำงานหรือคุณยืนยันข้อเสนอแล้ว จะสามารถถ่ายรูปเช็กอิน–เช็กเอาต์ได้ที่นี่",navButton("ไปที่ใบสมัคร","applications","primary")));
+    }).join("") : empty("ยังไม่มีงานที่กำลังทำอยู่","เมื่อผู้จ้างรับเข้าทำงานหรือคุณยืนยันข้อเสนอแล้ว ถ่ายรูปเช็กอิน–เช็กเอาต์ได้ที่นี่",navButton("ไปที่ใบสมัคร","applications","primary")));
 }
 function profileForm() {
   if (!state.signedIn) return login();
@@ -2028,6 +2080,10 @@ function chatPage() {
   }
   const job = jobBy(app.job);
   const peer = chatContact(app);
+  const isPhoneChat = typeof window !== "undefined" && window.matchMedia?.("(max-width: 720px)")?.matches;
+  if (!isPhoneChat || mobileChatView === "thread") {
+    markChatThreadRead(app);
+  }
   const messages = (app.messages || []).map((message,index) => {
     const own = message.from === role;
     const date = new Date(message.at);
@@ -2668,7 +2724,7 @@ async function requestTutor(data, error, formEl) {
     const receipt = document.createElement("p");
     receipt.className = "callout good";
     receipt.tabIndex = -1;
-    receipt.textContent = "ส่งคำขอติดต่อติวเตอร์เรียบร้อยแล้ว ติวเตอร์จะเห็นข้อความของคุณในระบบทันที";
+    receipt.textContent = "ส่งคำขอติดต่อติวเตอร์แล้ว ติวเตอร์จะเห็นข้อความในระบบ";
     formEl.replaceWith(receipt);
     receipt.focus();
   } catch (err) {
@@ -2686,7 +2742,7 @@ async function submitTutorReview(data, error) {
     const res = await HappiUApi.reviewTutor(tutorId, { reviewerName, rating, comment });
     applyServerState(res.state);
     render(false);
-    announce("ส่งรีวิวให้ติวเตอร์เรียบร้อยแล้ว");
+    announce("ส่งรีวิวให้ติวเตอร์แล้ว");
   } catch (err) {
     error(err.message || "ส่งรีวิวไม่สำเร็จ");
   }
@@ -2788,7 +2844,7 @@ const forms = {
       const res = await HappiUApi.aiParseSchedule({ text, imageDataUrl, mode });
       applyServerState(res.state);
       render(false);
-      announce("AI สร้างตารางเรียนเพิ่ม " + res.addedCount + " วิชาเรียบร้อยแล้ว (ลากวางจัดใหม่ได้)");
+      announce("AI เพิ่ม " + res.addedCount + " วิชาลงตารางแล้ว (ลากวางจัดใหม่ได้)");
     } catch (err) {
       error(err.message || "AI วิเคราะห์ตารางเรียนไม่สำเร็จ");
     } finally {
@@ -2844,7 +2900,7 @@ const forms = {
       applyServerState(res.state);
       dialog.close();
       render(false);
-      announce(stage === "hired" ? "รับเข้าทำงานแล้ว — อัปเดตตารางงานและหน้าเช็กอินฝั่งนิสิตทันที!" : "บันทึกสถานะการสมัครแล้ว");
+      announce(stage === "hired" ? "รับเข้าทำงานแล้ว ตารางงานและหน้าเช็กอินฝั่งนิสิตอัปเดตแล้ว" : "บันทึกสถานะการสมัครแล้ว");
     } catch (err) {
       error(err.message || "อัปเดตสถานะไม่สำเร็จ");
     }
@@ -2899,7 +2955,7 @@ const forms = {
       const res = await HappiUApi.updateStudentProfile(payload);
       applyServerState(res.state);
       render(false);
-      announce("บันทึกโปรไฟล์และรูปจริงเรียบร้อยแล้ว");
+      announce("บันทึกโปรไฟล์และรูปแล้ว");
     } catch (err) {
       error(err.message || "บันทึกโปรไฟล์ไม่สำเร็จ");
     }
@@ -2985,7 +3041,7 @@ const forms = {
       if (res?.state) applyServerState(res.state);
       dialog.close();
       render(false);
-      announce("บันทึกการจ่ายเงินและอัปโหลดสลิปเรียบร้อยแล้ว");
+      announce("บันทึกการจ่ายเงินและอัปโหลดสลิปแล้ว");
     } catch (err) {
       error(err.message || "อัปโหลดสลิปโอนเงินไม่สำเร็จ");
     } finally {
@@ -3014,7 +3070,7 @@ const forms = {
       if (res?.state) applyServerState(res.state);
       dialog.close();
       render(false);
-      announce(command === "resign-confirm" ? "แจ้งลาออกจากงานเรียบร้อยแล้ว (ประวัติและรายได้รอบเดิมยังอยู่ครบ)" : "บันทึกผลเรียบร้อยแล้ว");
+      announce(command === "resign-confirm" ? "แจ้งลาออกจากงานแล้ว ประวัติและรายได้รอบเดิมยังอยู่ครบ" : "บันทึกผลแล้ว");
     } catch (err) {
       error(err.message || "ดำเนินการไม่สำเร็จ");
     }
@@ -3137,7 +3193,7 @@ const operations = {
       applyServerState(res.state);
       dialog.close();
       go("tutors");
-      announce("ลบประกาศรับสอนเรียบร้อยแล้ว");
+      announce("ลบประกาศรับสอนแล้ว");
     } catch (err) {
       dialog.close();
       announce(err.message || "ลบประกาศไม่สำเร็จ");
@@ -3156,7 +3212,7 @@ const operations = {
         const res = await HappiUApi.checkIn(app.id, photoDataUrl, note);
         applyServerState(res.state);
         render(false);
-        announce("เช็กอินพร้อมรูปถ่ายและเวลาเข้าทำงานเรียบร้อยแล้ว!");
+        announce("เช็กอินเข้างานแล้ว");
       }
     });
   },
@@ -3174,7 +3230,7 @@ const operations = {
         const res = await HappiUApi.checkOut(ws.id, photoDataUrl, note);
         applyServerState(res.state);
         render(false);
-        announce("เช็กเอาต์พร้อมรูปถ่ายแล้ว — ส่งชั่วโมงให้ผู้จ้างรับรอง และสามารถเช็กอินรอบถัดไปได้ทันที!");
+        announce("เช็กเอาต์ออกงานแล้ว ส่งชั่วโมงให้ผู้จ้างรับรองแล้ว");
       }
     });
   },
@@ -3191,7 +3247,7 @@ const operations = {
       const res = await HappiUApi.approveSession(sessionId);
       applyServerState(res.state);
       render(false);
-      announce("รับรองชั่วโมงทำงานรอบนี้เรียบร้อยแล้ว");
+      announce("รับรองชั่วโมงทำงานรอบนี้แล้ว");
     } catch (err) {
       announce(err.message || "รับรองชั่วโมงไม่สำเร็จ");
     }
@@ -3294,8 +3350,10 @@ const operations = {
   "apply-job":id=>go("apply",{job:id}),
   offer:id=>go("offer",{app:id}),
   chat(id) {
-    if (canChat(appBy(id))) {
+    const target = appBy(id);
+    if (canChat(target)) {
       mobileChatView = "thread";
+      markChatThreadRead(target);
       go("chat",{app:id});
     }
   },
@@ -3542,7 +3600,7 @@ const operations = {
       const res = await HappiUApi.acceptOffer(id);
       applyServerState(res.state);
       go("work");
-      announce("ยืนยันเข้าทำงานแล้ว — สามารถถ่ายรูปเช็กอินเมื่อเริ่มงานได้เลย!");
+      announce("ยืนยันเข้าทำงานแล้ว ถ่ายรูปเช็กอินเมื่อเริ่มงานได้เลย");
     } catch (err) {
       announce(err.message || "ยืนยันข้อเสนอไม่สำเร็จ");
     }
