@@ -50,6 +50,8 @@ function formatSessionClock(iso) {
 }
 function emptyFilters() { return {kind:"all",q:"",category:"",duration:"",period:""}; }
 let announcing;
+let announcingClear;
+let announcingFrame;
 const main = document.querySelector("#main");
 const dialog = document.querySelector("#dialog");
 const html = value => HappiUUtils.escapeHtml(value);
@@ -229,12 +231,34 @@ function announcePose(message) {
 }
 function announce(message, pose = announcePose(message)) {
   const notice = document.querySelector("#announcement");
+  if (!notice) return;
+  clearTimeout(announcing);
+  clearTimeout(announcingClear);
+  if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(announcingFrame);
+  if (!message) {
+    notice.classList.remove("is-visible");
+    notice.textContent = "";
+    return;
+  }
+  const wasVisible = notice.classList.contains("is-visible");
   notice.textContent = message;
-  if (message && pose && window.HappiUMascot) {
+  if (pose && window.HappiUMascot) {
     notice.insertAdjacentHTML("afterbegin", HappiUMascot.html(pose, { size: 40, still: true }));
   }
-  clearTimeout(announcing);
-  announcing = setTimeout(() => { notice.textContent = ""; }, 4200);
+  if (!wasVisible) {
+    void notice.offsetWidth;
+    if (typeof requestAnimationFrame === "function") {
+      announcingFrame = requestAnimationFrame(() => { notice.classList.add("is-visible"); });
+    } else {
+      notice.classList.add("is-visible");
+    }
+  }
+  announcing = setTimeout(() => {
+    notice.classList.remove("is-visible");
+    announcingClear = setTimeout(() => {
+      if (!notice.classList.contains("is-visible")) notice.textContent = "";
+    }, 180);
+  }, 4200);
 }
 function persist() {
   try {
@@ -1120,9 +1144,14 @@ function applicationTimeline(app) {
 function applicationSent() {
   const app = appBy(selected.app);
   if (!studentOwns(app)) return studentApps();
+  const celebrateMascot = window.HappiUMascot ? HappiUMascot.html("celebrate", { size: 112 }) : "";
   return header("ส่งใบสมัครแล้ว",jobBy(app.job)?.title) +
-    '<section class="panel first-application-panel"><h2>' + icon("check") + 'รอผู้จ้างพิจารณา</h2>' +
-    '<p>เลือกทักษะที่ทำได้เพื่อดูงานอื่นที่เกี่ยวข้อง</p>' +
+    '<section class="panel first-application-panel">' +
+    '<div class="first-application-head">' +
+      celebrateMascot +
+      '<div class="first-application-copy"><h2>' + icon("check") + 'รอผู้จ้างพิจารณา</h2>' +
+      '<p>เลือกทักษะที่ทำได้เพื่อดูงานอื่นที่เกี่ยวข้อง</p></div>' +
+    '</div>' +
     actions(button("เพิ่มทักษะเพื่อดูงานแนะนำ","edit-recommendation-profile","primary",app.id) +
       navButton("ดูใบสมัคร","applications")) + '</section>';
 }
