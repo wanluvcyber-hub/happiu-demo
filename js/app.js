@@ -520,7 +520,8 @@ function attachLandingDock() {
 }
 function attachLandingCarousel(track) {
   const controls = main.querySelector(".landing-carousel-controls");
-  if (!track || !controls) return () => {};
+  const stopLazyPhotos = attachLazyPhotos(track);
+  if (!track || !controls) return stopLazyPhotos;
   const toggle = controls.querySelector("[data-carousel-toggle]");
   const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
   let playing = false;
@@ -580,6 +581,7 @@ function attachLandingCarousel(track) {
 
   return () => {
     window.clearInterval(timer);
+    stopLazyPhotos();
     if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
     motionPreference?.removeEventListener("change", syncMotion);
     window.removeEventListener("resize", onResize);
@@ -592,6 +594,19 @@ function emptyJobSearch(title,detail,next) {
 }
 
 const landingPinArt = {"print":"/img/extracted/js-d6844dd11239.webp","sport":"/img/extracted/js-a4cc9e9764c2.webp","remote":"/img/extracted/js-d19b6d7be828.webp"};
+// Wide clay art ships a 768px variant for phones (see img/extracted/*-768w.webp).
+const artSrcset = src => src.replace(/\.webp$/, "-768w.webp") + " 768w, " + src + " 1376w";
+function attachLazyPhotos(track) {
+  const lazy = track ? track.querySelectorAll("[data-lazy-photo]") : [];
+  if (!lazy.length) return () => {};
+  const reveal = el => { el.dataset.photo = el.dataset.lazyPhoto; el.removeAttribute("data-lazy-photo"); };
+  if (typeof IntersectionObserver !== "function") { lazy.forEach(reveal); return () => {}; }
+  const io = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) { reveal(entry.target); io.unobserve(entry.target); }
+  }, { root: track, rootMargin: "0px 100% 0px 100%" });
+  lazy.forEach(el => io.observe(el));
+  return () => io.disconnect();
+}
 const landingKindInfo = {
   campus:{art:landingPinArt.sport, line:"งานในคณะ ห้องสมุด สนามกีฬา และงานอีเวนต์ของมหาวิทยาลัย"},
   near:{art:landingPinArt.print, line:"ร้านถ่ายเอกสาร คาเฟ่ และร้านค้ารอบ มน. เดินทางสะดวก"},
@@ -623,7 +638,7 @@ function landingSections(availableJobs) {
       '<h2 id="landing-tutor-title">ติดวิชาไหน มีรุ่นพี่ช่วยติว</h2>' +
       '<p>' + (tutorCount ? 'ติวเตอร์ ' + tutorCount.toLocaleString("th-TH") + ' คนใน HappiU ' : '') + 'เลือกวิชา ดูราคา แล้วนัดเวลาที่ว่างตรงกัน</p>' +
       navButton("หาติวเตอร์","tutors","primary") + '</div>' +
-      '<img class="landing-tutor-art" src="' + tutorClayArt + '" alt="" width="1376" height="512" loading="lazy" decoding="async"></section>';
+      '<img class="landing-tutor-art" src="' + tutorClayArt + '" srcset="' + artSrcset(tutorClayArt) + '" sizes="(max-width: 640px) 100vw, (max-width: 1180px) 60vw, 700px" alt="" width="1376" height="512" loading="lazy" decoding="async"></section>';
 }
 
 const featuredJobPhotos = {
@@ -688,9 +703,10 @@ function landing() {
   const featured = Array.from({length:Math.max(...queues.map(queue => queue.length))}, (_, i) =>
     queues.map(queue => queue[i]).filter(Boolean)).flat();
   const currentKind = selected.landingKind || "all";
-  const cards = featured.filter(job => currentKind === "all" || job.kind === currentKind).map(job => {
+  const cards = featured.filter(job => currentKind === "all" || job.kind === currentKind).map((job, index) => {
     const employer = state.employers[job.employer];
-    const cover = jobPhoto(job);
+    // Only the first two cards fetch their photo up front; the rest load as the row is swiped.
+    const cover = index < 2 ? jobPhoto(job) : jobPhoto(job).replace(' data-photo=', ' data-lazy-photo=');
     const shift = job.shifts[0];
     const pay = HappiUM2.formatJobPay(job, { currency });
     return '<article class="landing-job" data-kind="' + job.kind + '" data-card-job="' + html(job.id) + '"><div class="landing-job-cover">' +
@@ -712,7 +728,7 @@ function landing() {
     '<h1>งานพาร์ตไทม์<span>ที่เข้ากับเวลาเรียน</span></h1>' +
     '<p class="landing-description">ค้นหางานใน มน. รอบมหาวิทยาลัย และงานออนไลน์</p>' +
     '<div class="actions landing-actions">' + navButton("ดูงานที่เปิดรับ","home","primary") + navButton("หาติวเตอร์","tutors","text-button") +
-    '</div></div><div class="landing-art" aria-hidden="true"><img class="landing-elephant" src="' + campusClayArt + '" alt="" width="1376" height="512" fetchpriority="high" decoding="async"></div></section>' +
+    '</div></div><div class="landing-art" aria-hidden="true"><img class="landing-elephant" src="' + campusClayArt + '" srcset="' + artSrcset(campusClayArt) + '" sizes="(max-width: 899px) 100vw, 640px" alt="" width="1376" height="512" fetchpriority="high"></div></section>' +
     (featured.length ? '<section class="landing-jobs" aria-labelledby="landing-jobs-title"><div class="section-head">' +
       '<div><h2 id="landing-jobs-title">งานน่าสนใจ</h2><p class="helper">ตัวอย่างประกาศงานใน HappiU</p></div><div class="landing-job-tools">' +
       '<div class="landing-carousel-controls" role="group" aria-label="ควบคุมการเลื่อนงาน" hidden>' +

@@ -11,6 +11,8 @@
 
   <link rel="preload" href="fonts/ibm-plex-sans-thai/plex-thai-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-ui-400-700.woff" as="font" type="font/woff" crossorigin>
+  <!-- Landing hero art (LCP). JS renders the page, so without this it waits for app.js + /api/state. -->
+  <link rel="preload" as="image" href="/img/extracted/js-4637ca27e2b7.webp" imagesrcset="/img/extracted/js-4637ca27e2b7-768w.webp 768w, /img/extracted/js-4637ca27e2b7.webp 1376w" imagesizes="(max-width: 899px) 100vw, 640px" fetchpriority="high">
   <!-- Modular Stylesheets -->
   <link rel="stylesheet" href="css/00-tokens.css?v=3.4">
   <link rel="stylesheet" href="css/01-base-and-assets.css?v=3.4">
@@ -67,6 +69,6 @@
   <script defer src="js/data/fixtures.js?v=3.0"></script>
 
   <!-- Main Application Controller -->
-  <script defer src="js/app.js?v=3.3"></script>
+  <script defer src="js/app.js?v=3.4"></script>
 </body>
 </html>
