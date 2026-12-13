@@ -2211,7 +2211,7 @@ form[data-form="unified-register"] label.field {
   overflow: visible;
 }
 
-form[data-form="unified-register"] input,
+form[data-form="unified-register"] input:not([type="checkbox"]):not([type="radio"]),
 form[data-form="unified-register"] select {
   height: 44px !important;
   min-height: 44px !important;

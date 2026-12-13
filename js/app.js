@@ -1220,7 +1220,7 @@ function login() {
       : '<div class="field-grid">' + selectField("ประเภทสถานที่","type",[["near","รอบมหาวิทยาลัย"],["campus","ในมหาวิทยาลัย"],["online","ออนไลน์"]],"near") + '</div>' +
         callout("บัญชีผู้จ้างต้องให้เจ้าหน้าที่มหาวิทยาลัยตรวจสอบก่อน จึงจะเผยแพร่ประกาศงานได้","info")) +
     field("รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)","password","","password",'required minlength="8" maxlength="72" autocomplete="new-password"') +
-    '<label class="share-option"><input type="checkbox" name="acceptPrivacy" required> ฉันได้อ่าน<a href="#privacy" target="_blank" rel="noopener">ประกาศความเป็นส่วนตัว</a>แล้ว</label>',
+    '<label class="share-option"><input type="checkbox" name="acceptPrivacy" required><span>ฉันได้อ่าน <a href="#privacy" target="_blank" rel="noopener">ประกาศความเป็นส่วนตัว</a> แล้ว</span></label>',
     "สมัครและรับรหัสยืนยันทางอีเมล");
 
   const verifyHtml = !isVerify ? "" :

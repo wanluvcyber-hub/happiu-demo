@@ -204,8 +204,9 @@ dialog .actions{justify-content:flex-end;margin-top:16px}
 .profile-photo{width:64px;height:64px;object-fit:cover;border:1px solid var(--line);border-radius:50%;margin:10px 0}
 .share-fields{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:8px 12px}
 .share-fields legend{font-weight:700;padding-inline:4px}
-.share-option{display:flex;gap:9px;align-items:flex-start;min-height:42px;padding-block:7px;font-size:.9rem;overflow-wrap:anywhere}
-.share-option input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--primary)}
+.share-option{display:flex;gap:10px;align-items:center;min-height:44px;padding-block:7px;font-size:.9rem;line-height:1.5;overflow-wrap:anywhere;cursor:pointer}
+.share-option input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--primary)}
+.share-option a{color:var(--color-link);font-weight:600;text-underline-offset:3px}
 .employer-switch{max-width:25rem}
 .chat-head{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .chat-head p{margin:0}
