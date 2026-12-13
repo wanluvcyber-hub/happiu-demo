@@ -17,6 +17,8 @@ library-read-*/
 .agents/
 .aws/
 .codex/
+.claude/
+.fast/
 node_modules/
 .env
 .env.*
@@ -31,6 +33,16 @@ uploads/*
 assets/
 references/
 archive/
+
+# Presentation & report materials live outside the repo (~/Desktop/HappiU-materials)
+generated_images/
+deliverables/
+legacy/
+tasks/
+design-system/
+docs/*
+!docs/ERD.md
+!docs/DATABASE.md
 
 # Blender mascot render output
 tools/mascot3d/out/
