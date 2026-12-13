@@ -626,7 +626,6 @@ function emptyJobSearch(title,detail,next) {
   return '<div class="empty empty-search">' + mascot("search", 112) + '<h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
 }
 
-const landingPinArt = {"print":"/img/extracted/js-d6844dd11239.webp","sport":"/img/extracted/js-a4cc9e9764c2.webp","remote":"/img/extracted/js-d19b6d7be828.webp"};
 // Wide clay art ships a 768px variant for phones (see img/extracted/*-768w.webp).
 const artSrcset = src => src.replace(/\.webp$/, "-768w.webp") + " 768w, " + src + " 1376w";
 function attachLazyPhotos(track) {
@@ -641,9 +640,9 @@ function attachLazyPhotos(track) {
   return () => io.disconnect();
 }
 const landingKindInfo = {
-  campus:{art:landingPinArt.sport, line:"งานในคณะ ห้องสมุด สนามกีฬา และงานอีเวนต์ของมหาวิทยาลัย"},
-  near:{art:landingPinArt.print, line:"ร้านถ่ายเอกสาร คาเฟ่ และร้านค้ารอบ มน. เดินทางสะดวก"},
-  online:{art:landingPinArt.remote, line:"ตัดต่อคลิป ทำซับ ออกแบบ ทำได้จากหอพัก"}
+  campus:{icon:"campus", line:"งานในคณะ ห้องสมุด สนามกีฬา และงานอีเวนต์ของมหาวิทยาลัย"},
+  near:{icon:"pin", line:"ร้านถ่ายเอกสาร คาเฟ่ และร้านค้ารอบ มน. เดินทางสะดวก"},
+  online:{icon:"screen", line:"ตัดต่อคลิป ทำซับ ออกแบบ ทำได้จากหอพัก"}
 };
 const landingSteps = [
   ["search","ใส่ตารางเรียน","HappiU แสดงเฉพาะกะงานที่ไม่ชนคาบเรียนของคุณ"],
@@ -655,10 +654,15 @@ function landingSections(availableJobs) {
   const counts = Object.fromEntries(Object.keys(groups).map(kind => [kind, availableJobs.filter(job => job.kind === kind).length]));
   const kinds = Object.keys(groups).filter(kind => counts[kind] > 0).map(kind =>
     '<button type="button" class="landing-kind-tile" data-kind="' + kind + '" data-action="landing-browse-kind" data-id="' + kind + '">' +
-    '<span class="landing-kind-text"><span class="landing-kind-name">' + html(groups[kind]) + '</span>' +
-    '<span class="landing-kind-count"><strong>' + counts[kind].toLocaleString("th-TH") + '</strong> งานเปิดรับ</span>' +
-    '<span class="landing-kind-line">' + html(landingKindInfo[kind].line) + '</span></span>' +
-    '<img class="landing-kind-art" src="' + landingKindInfo[kind].art + '" alt="" width="192" height="192" loading="lazy" decoding="async">' +
+    '<span class="landing-kind-head">' +
+      '<span class="landing-kind-icon" aria-hidden="true">' + icon(landingKindInfo[kind].icon) + '</span>' +
+      '<span class="landing-kind-count">' + counts[kind].toLocaleString("th-TH") + ' งาน</span>' +
+    '</span>' +
+    '<span class="landing-kind-text">' +
+      '<span class="landing-kind-name">' + html(groups[kind]) + '</span>' +
+      '<span class="landing-kind-line">' + html(landingKindInfo[kind].line) + '</span>' +
+    '</span>' +
+    '<span class="landing-kind-cta">ดูงานที่เปิดรับ' + icon("arrow") + '</span>' +
     '</button>').join("");
   const steps = landingSteps.map(([pose,title,detail]) =>
     '<li class="landing-step">' + mascot(pose, 96) + '<div><h3>' + html(title) + '</h3><p>' + html(detail) + '</p></div></li>').join("");

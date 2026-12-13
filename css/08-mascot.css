@@ -22,15 +22,51 @@
   object-fit: contain;
   transition: opacity var(--dur-base) var(--ease-out);
 }
-/* the loop sits on top of the still; it fades in only once frames are playing,
-   so there is never an empty box or a black video flash */
-.mascot-loop { opacity: 0; }
-.mascot.is-playing .mascot-loop { opacity: 1; }
-.mascot.is-playing .mascot-poster { opacity: 0; transition-delay: var(--dur-base); }
 .mascot-poster.is-entering { opacity: 0; }
+.mascot-poster { transform-origin: 50% 82%; }
 
 @keyframes mascot-in {
   from { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+
+/* ---- subtle clay idle micro-animations (GPU transform only, paused offscreen) ---- */
+.mascot.is-visible:not(.is-still)[data-pose="rest"] .mascot-poster,
+.mascot.is-visible:not(.is-still)[data-pose="wave"] .mascot-poster {
+  animation: mascot-float 3.2s ease-in-out infinite;
+}
+.mascot.is-visible:not(.is-still)[data-pose="search"] .mascot-poster {
+  animation: mascot-lean 3s ease-in-out infinite;
+}
+.mascot.is-visible:not(.is-still)[data-pose="celebrate"] .mascot-poster {
+  animation: mascot-bounce 1.8s ease-in-out infinite;
+}
+.mascot.is-visible:not(.is-still)[data-pose="confused"] .mascot-poster,
+.mascot.is-visible:not(.is-still)[data-pose="think"] .mascot-poster {
+  animation: mascot-tilt 3.4s ease-in-out infinite;
+}
+.mascot.is-visible:not(.is-still)[data-pose="stop"] .mascot-poster {
+  animation: mascot-attention 2.6s ease-in-out infinite;
+}
+
+@keyframes mascot-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.015); }
+}
+@keyframes mascot-lean {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  50% { transform: translateX(2px) rotate(2deg); }
+}
+@keyframes mascot-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.02); }
+}
+@keyframes mascot-tilt {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+@keyframes mascot-attention {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
 }
 
 /* ---- pose accents ------------------------------------------------------ */
@@ -95,6 +131,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mascot { animation: mascot-fade 200ms linear both; }
+  .mascot.is-visible:not(.is-still) .mascot-poster { animation: none; }
   .mascot-sparkles i, .mascot-dots i { animation: none; opacity: 1; }
   .mascot-badge, .mascot-badge--stop { animation: none; }
 }
