@@ -958,6 +958,15 @@ function studentHome() {
     ? 'เปิดรับ <strong>' + openJobs.length + '</strong> งาน ตอนนี้มี <strong>' + freeJobCount + '</strong> งานที่ลงกะได้โดยไม่ชนตารางเรียน'
     : 'เปิดรับ <strong>' + openJobs.length + '</strong> งาน เพิ่มตารางเรียนไว้เพื่อดูเฉพาะกะที่ไม่ชนเวลาเรียน';
 
+  const isFreeFiltered = filters.duration === "free" && !hasSlotFilter;
+  const freeChipHtml = hasSchedule
+    ? '<button type="button" class="home-hero-free-chip' + (isFreeFiltered ? ' is-active' : '') +
+      '" data-action="hero-free-jobs" aria-pressed="' + isFreeFiltered + '">' +
+      '<span class="home-hero-free-ic" aria-hidden="true">' + icon("check") + '</span>' +
+      '<span><strong>' + freeJobCount + '</strong> งานไม่ชนตารางเรียน</span>' +
+      '<em aria-hidden="true">' + (isFreeFiltered ? 'กำลังกรอง' : 'กดกรอง →') + '</em></button>'
+    : "";
+
   const homeHero = student ? (
     '<header class="pagehead pagehead-illustrated home-hero-rich" data-page="home">' +
       '<div class="home-hero-copy">' +
@@ -965,12 +974,13 @@ function studentHome() {
         '<h1>หางานพาร์ตไทม์</h1>' +
         '<p>' + heroLine + '</p>' +
         '<div class="home-hero-actions">' +
-          '<button type="button" class="home-hero-link" data-route="schedule">' + icon("calendar") + (hasSchedule ? 'ดูตารางเรียน' : 'เพิ่มตารางเรียน') + '</button>' +
-          '<a class="home-hero-link is-ghost" href="#all-jobs">ดูงานทั้งหมด</a>' +
+          freeChipHtml +
+          '<button type="button" class="home-hero-link is-primary" data-route="schedule">' + icon("calendar") + (hasSchedule ? 'ดูตารางเรียน' : 'เพิ่มตารางเรียน') + '</button>' +
+          '<a class="home-hero-link" href="#all-jobs">ดูงานทั้งหมด (' + openJobs.length + ')</a>' +
         '</div>' +
       '</div>' +
       '<div class="home-hero-visual" aria-hidden="true">' +
-        '<img class="home-hero-art" src="' + campusClayArt + '" alt="" width="230" height="185" fetchpriority="high" decoding="async">' +
+        '<img class="home-hero-art" src="' + campusClayArt + '" alt="" width="250" height="196" fetchpriority="high" decoding="async">' +
       '</div>' +
     '</header>'
   ) : "";
@@ -3395,6 +3405,17 @@ const operations = {
     filters.slotFrom = null;
     filters.slotTo = null;
     render(false);
+  },
+  "hero-free-jobs"() {
+    filters.duration = filters.duration === "free" ? "" : "free";
+    filters.day = "";
+    filters.slotFrom = null;
+    filters.slotTo = null;
+    render(false);
+    requestAnimationFrame(() => main.querySelector("#all-jobs")?.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+    }));
   },
   "agenda-edit"(id) {
     const idx = Number(id);
