@@ -36,7 +36,7 @@ const icons = {
 };
 const menus = {
   student:[["home","หางาน","briefcase"],["tutors","หาติวเตอร์","person"],["schedule","ตารางเรียนและงาน","calendar"],["applications","ใบสมัคร","list"],["work","เวลาทำงานและรายได้","wallet"],["profile","โปรไฟล์","person"],["reports","เรื่องที่แจ้ง","flag"]],
-  employer:[["home","ประกาศของฉัน","list"],["applications","ผู้สมัครตามประกาศ","person"],["chat","ข้อความแชท","list"],["work","รับรองชั่วโมง","clock"],["reports","ชี้แจงเรื่องร้องเรียน","flag"],["profile","ข้อมูลผู้จ้าง","person"]],
+  employer:[["home","ประกาศของฉัน","list"],["applications","ผู้สมัครตามประกาศ","person"],["chat","ข้อความแชท","chat"],["work","รับรองชั่วโมง","clock"],["reports","ชี้แจงเรื่องร้องเรียน","flag"],["profile","ข้อมูลผู้จ้าง","person"]],
   admin:[["home","ภาพรวมระบบ","briefcase"],["jobs","ตรวจประกาศ","list"],["profile","ตรวจผู้จ้าง","check"],["reports","เรื่องร้องเรียน","flag"]]
 };
 

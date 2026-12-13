@@ -49,7 +49,7 @@ function formatSessionClock(iso) {
   if (Number.isNaN(d.getTime())) return String(iso);
   return sessionClockFormat.format(d) + " น.";
 }
-function emptyFilters() { return {kind:"all",q:"",category:"",duration:"",period:""}; }
+function emptyFilters() { return {kind:"all",q:"",category:"",duration:"",period:"",day:"",slotFrom:null,slotTo:null}; }
 let announcing;
 let announcingClear;
 let announcingFrame;
@@ -464,6 +464,8 @@ const phoneLabels = {
 // phone parent tab and are reached from in-page segments or the ฉัน page.
 const studentDesktopOnly = new Set(["tutors","work","reports"]);
 const studentPhoneParent = {tutors:"home", work:"applications", reports:"profile"};
+const employerDesktopOnly = new Set(["reports"]);
+const employerPhoneParent = {reports:"profile"};
 function studentNavItems() {
   const items = menus.student.slice();
   const at = items.findIndex(([to]) => to === "profile");
@@ -500,10 +502,15 @@ function mainNav() {
   const hideNav = atLogin || atLanding || atSkillSetup || (!state.signedIn && Object.hasOwn(tutorPages,page));
   nav.hidden = hideNav;
   const isStudent = role === "student";
-  const phoneActive = isStudent ? (studentPhoneParent[activePage] || activePage) : activePage;
-  const waiting = isStudent && !nav.hidden ? chatAwaitingReply() : 0;
+  const isEmployer = role === "employer";
+  const phoneActive = isStudent
+    ? (studentPhoneParent[activePage] || activePage)
+    : isEmployer
+      ? (employerPhoneParent[activePage] || activePage)
+      : activePage;
+  const waiting = (isStudent || isEmployer) && !nav.hidden ? chatAwaitingReply() : 0;
   nav.innerHTML = nav.hidden ? "" : '<span class="nav-title">' + names[role] + '</span>' + (isStudent ? studentNavItems() : menus[role]).map(([to,label,glyph]) => {
-    const cls = (isStudent && studentDesktopOnly.has(to) ? " nav-desktop-only" : "") +
+    const cls = ((isStudent && studentDesktopOnly.has(to)) || (isEmployer && employerDesktopOnly.has(to)) ? " nav-desktop-only" : "") +
       (isStudent && to === "chat" ? " nav-phone-only" : "") +
       (phoneActive === to && activePage !== to ? " is-phone-current" : "");
     const badgeHtml = to === "chat" && waiting ? '<span class="nav-badge" aria-hidden="true">' + waiting + '</span>' : "";
@@ -874,15 +881,18 @@ function studentHome() {
     available, classConflict:classConflictFor
   }) : openJobs.map(job => ({job, match:null}));
   const query = filters.q.toLowerCase();
+  const hasSlotFilter = Boolean(filters.day && filters.slotFrom != null && filters.slotTo != null);
   const filtered = ranked.filter(({job,match}) =>
     (filters.kind === "all" || filters.kind === job.kind) &&
     (!filters.category || job.category === filters.category) &&
     (!query || [job.title,job.requiredSkills,job.skills,job.category,state.employers[job.employer].name]
       .join(" ").toLowerCase().includes(query)) &&
-    (!filters.period && !filters.duration || job.shifts.some(shift =>
-      matchesPeriod(shift, filters.period) && (!filters.duration ||
+    (!filters.period && !filters.duration && !hasSlotFilter || job.shifts.some(shift =>
+      matchesPeriod(shift, filters.period) &&
+      (!hasSlotFilter || (shift.day === filters.day && minutes(shift.start) >= filters.slotFrom && minutes(shift.end) <= filters.slotTo)) &&
+      (!filters.duration && !hasSlotFilter ||
         (student ? match.nonConflictingShifts.some(free => free.id === shift.id) : available(job,shift) > 0)))));
-  const extraFilterCount = (filters.period ? 1 : 0) + (filters.category ? 1 : 0) + (filters.duration ? 1 : 0);
+  const extraFilterCount = (filters.period ? 1 : 0) + (filters.category ? 1 : 0) + (filters.duration ? 1 : 0) + (hasSlotFilter ? 1 : 0);
   const categoryList = [...new Set([...HappiUM1.JOB_CATEGORIES,...openJobs.map(job => job.category).filter(Boolean)])];
   const tabs = [["all","ทั้งหมด"],...Object.entries(groups)].map(([id,label]) =>
     '<button class="chip" type="button" data-action="filter-kind" data-id="' + id + '" aria-pressed="' +
@@ -923,6 +933,9 @@ function studentHome() {
     (extraFilterCount ? ' (เปิดอยู่ ' + extraFilterCount + ')' : '') + '">' + icon("sliders") +
     (extraFilterCount ? '<b class="filter-count" aria-hidden="true">' + extraFilterCount + '</b>' : '') + '</button></form>' +
     '<div class="filters" aria-label="ประเภทงาน">' + tabs + '</div>' +
+    (hasSlotFilter
+      ? '<div class="slot-filter-bar"><span>' + icon("calendar") + 'ช่วงว่าง: วัน' + html(filters.day) + ' ' + timetableClock(filters.slotFrom) + '–' + timetableClock(filters.slotTo) + ' น.</span><button type="button" class="text-button" data-action="clear-slot-filter">ล้างช่วงเวลานี้</button></div>'
+      : '') +
     '<button type="button" class="filter-sheet-backdrop" data-action="close-filter-sheet" aria-label="ปิดตัวกรอง" tabindex="-1"></button>' +
     '<div class="filter-sheet" id="filter-sheet" role="group" aria-label="ตัวกรอง">' +
     '<div class="filter-sheet-head"><h2>ตัวกรอง</h2><button type="button" class="quiet filter-sheet-x" data-action="close-filter-sheet" aria-label="ปิดตัวกรอง"><span aria-hidden="true">×</span></button></div>' +
@@ -1426,8 +1439,11 @@ function studentAgenda(student, work) {
       '<i aria-hidden="true">' + (study ? '<b class="dot-study"></b>' : '') + (job ? '<b class="dot-job"></b>' : '') + '</i></button>';
   }).join("");
   const items = [
-    ...lessons.filter(l => l.day === day).map(l => ({from:minutes(l.start), to:minutes(l.end), type:"study",
-      title:[l.code, l.course].filter(Boolean).join(" "), meta:[l.room, l.section ? "ตอน " + l.section : ""].filter(Boolean).join(" · ")})),
+    ...lessons.map((l, idx) => ({ l, idx })).filter(({ l }) => l.day === day).map(({ l, idx }) => ({
+      from:minutes(l.start), to:minutes(l.end), type:"study", idx,
+      title:[l.code, l.course].filter(Boolean).join(" "),
+      meta:[l.room, l.section ? "ตอน " + l.section : ""].filter(Boolean).join(" · ")
+    })),
     ...work.filter(w => w.shift.day === day).map(w => ({from:minutes(w.shift.start), to:minutes(w.shift.end), type:"job",
       title:w.job.title, meta:state.employers[w.job.employer]?.name || ""}))
   ].sort((a,b) => a.from - b.from);
@@ -1451,11 +1467,17 @@ function studentAgenda(student, work) {
       return '<li class="agenda-item is-free"><span class="agenda-time">' + range(slot.from, slot.to) + '</span>' +
         '<div class="agenda-card"><div><strong>ว่าง ' + hrs + ' ชม.</strong><span>' +
         (count ? 'มี ' + count + ' งานที่ลงกะได้' : 'ยังไม่มีงานในช่วงนี้') + '</span></div>' +
-        (count ? '<button type="button" class="primary" data-action="agenda-find">ดูงาน</button>' : '') + '</div></li>';
+        (count ? '<button type="button" class="primary" data-action="agenda-find" data-id="' + html(day + '|' + slot.from + '|' + slot.to) + '">ดูงาน</button>' : '') + '</div></li>';
+    }
+    if (slot.type === "study") {
+      return '<li class="agenda-item is-study"><span class="agenda-time">' + range(slot.from, slot.to) + '</span>' +
+        '<button type="button" class="agenda-card is-tappable" data-action="agenda-edit" data-id="' + slot.idx + '" aria-label="แก้ไขหรือลบวิชา ' + html(slot.title) + '">' +
+        '<div><strong>' + html(slot.title) + '</strong>' + (slot.meta ? '<span>' + html(slot.meta) + '</span>' : '') + '</div>' +
+        '<span class="agenda-kind">เรียน' + icon("chevron") + '</span></button></li>';
     }
     return '<li class="agenda-item is-' + slot.type + '"><span class="agenda-time">' + range(slot.from, slot.to) + '</span>' +
       '<div class="agenda-card"><div><strong>' + html(slot.title) + '</strong>' + (slot.meta ? '<span>' + html(slot.meta) + '</span>' : '') + '</div>' +
-      '<span class="agenda-kind">' + (slot.type === "study" ? "เรียน" : "งาน") + '</span></div></li>';
+      '<span class="agenda-kind">งาน</span></div></li>';
   }).join("");
   return '<section class="schedule-agenda" aria-label="ตารางวัน' + day + '">' +
     '<div class="agenda-strip" role="group" aria-label="เลือกวัน">' + strip + '</div>' +
@@ -2093,7 +2115,19 @@ function employerWork() {
 }
 function employerProfile() {
   const opts = {verified:["ผ่านการรับรอง","good"], pending:["รอตรวจ","wait"], update:["ขอข้อมูลเพิ่ม","bad"]};
-  return header("ข้อมูลผู้จ้าง","หน่วยงานใน มน. และผู้จ้างรอบมหาวิทยาลัย") +
+  const openReportCount = state.reports.filter(r => jobBy(r.job)?.employer === employerId && r.status !== "closed").length;
+  const empPhoneMenu =
+    '<section class="me-menu" aria-label="เมนูผู้จ้างบนมือถือ">' +
+      '<div class="me-group">' +
+        '<button type="button" class="me-row" data-route="reports"><span class="me-ic tone-o">' + icon("flag") + '</span><span class="me-label">ชี้แจงเรื่องร้องเรียน</span>' +
+          (openReportCount ? '<em>' + openReportCount + ' ค้าง</em>' : '') + icon("chevron") + '</button>' +
+        '<button type="button" class="me-row" data-route="privacy"><span class="me-ic tone-g">' + icon("info") + '</span><span class="me-label">นโยบายความเป็นส่วนตัว</span>' + icon("chevron") + '</button>' +
+      '</div>' +
+      '<div class="me-group">' +
+        '<button type="button" class="me-row is-danger" data-action="sign-out"><span class="me-ic">' + icon("logout") + '</span><span class="me-label">ออกจากระบบ</span></button>' +
+      '</div>' +
+    '</section>';
+  return header("ข้อมูลผู้จ้าง","หน่วยงานใน มน. และผู้จ้างรอบมหาวิทยาลัย") + empPhoneMenu +
     [[employerId,state.employers[employerId]]].map(([id,e]) => panel('<div class="employer-brand-row">'  + employerEmblemHtml(id) + '<div style="flex:1;min-width:0">' + headingRow(e.name,badge(opts[e.status])) + '</div></div>' +
       (e.reason ? callout(e.reason,"wait") : "") +
       form("employer-profile",
@@ -2194,8 +2228,16 @@ function adminDashboard() {
       '</section>' +
     '</div>';
 
+  const adminPhoneMenu =
+    '<section class="me-menu" aria-label="บัญชีเจ้าหน้าที่">' +
+      '<div class="me-group">' +
+        '<button type="button" class="me-row" data-route="privacy"><span class="me-ic tone-g">' + icon("info") + '</span><span class="me-label">นโยบายความเป็นส่วนตัว</span>' + icon("chevron") + '</button>' +
+        '<button type="button" class="me-row is-danger" data-action="sign-out"><span class="me-ic">' + icon("logout") + '</span><span class="me-label">ออกจากระบบ</span></button>' +
+      '</div>' +
+    '</section>';
+
   return header("ภาพรวมระบบ", "สรุปคิวงานที่ต้องตรวจ สถิติผู้ใช้งาน และมูลค่าการจ้างงานของมหาวิทยาลัยนเรศวร") +
-    queueHtml + kpiHtml + chartsHtml;
+    queueHtml + kpiHtml + chartsHtml + adminPhoneMenu;
 }
 
 function adminJobs() {
@@ -3275,11 +3317,92 @@ const operations = {
     render(false);
     main.querySelector('.agenda-day[data-id="' + id + '"]')?.focus({ preventScroll: true });
   },
-  "agenda-find"() {
+  "agenda-find"(id) {
     filters = emptyFilters();
     filters.duration = "free";
+    if (id && id.includes("|")) {
+      const [day, fromRaw, toRaw] = id.split("|");
+      const from = Number(fromRaw), to = Number(toRaw);
+      if (weekDays.includes(day) && Number.isFinite(from) && Number.isFinite(to) && to > from) {
+        filters.day = day;
+        filters.slotFrom = from;
+        filters.slotTo = to;
+      }
+    }
     go("home");
     requestAnimationFrame(() => main.querySelector("#all-jobs")?.scrollIntoView({ block: "start" }));
+  },
+  "clear-slot-filter"() {
+    filters.day = "";
+    filters.slotFrom = null;
+    filters.slotTo = null;
+    render(false);
+  },
+  "agenda-edit"(id) {
+    const idx = Number(id);
+    const student = currentStudent();
+    const schedule = Array.isArray(student?.schedule) ? student.schedule : [];
+    const item = schedule[idx];
+    if (!item || !dialog) return;
+    const dayOptions = weekDays.map(d => '<option value="' + html(d) + '"' + (d === item.day ? ' selected' : '') + '>วัน' + html(d) + '</option>').join("");
+    dialog.innerHTML =
+      '<div class="dialog-head"><h2 id="dialog-title">แก้ไขวิชาเรียน</h2>' +
+        '<button type="button" class="quiet" data-agenda-cancel>ปิด</button></div>' +
+      '<form class="form" data-agenda-edit-form>' +
+        '<label class="field">ชื่อวิชา<input type="text" name="course" value="' + html(item.course || "") + '" required maxlength="80"></label>' +
+        '<label class="field">วันเรียน<select name="day">' + dayOptions + '</select></label>' +
+        '<div class="field-grid">' +
+          '<label class="field">เวลาเริ่ม<input type="time" name="start" value="' + html(item.start || "09:00") + '" required></label>' +
+          '<label class="field">เวลาสิ้นสุด<input type="time" name="end" value="' + html(item.end || "11:00") + '" required></label>' +
+        '</div>' +
+        '<label class="field">ห้องเรียน (ถ้ามี)<input type="text" name="room" value="' + html(item.room || "") + '" maxlength="40"></label>' +
+        '<p class="helper" role="alert" data-agenda-edit-error></p>' +
+        '<div class="actions">' +
+          '<button type="submit" class="primary">บันทึกการแก้ไข</button>' +
+          '<button type="button" class="danger" data-agenda-delete>ลบวิชานี้</button>' +
+          '<button type="button" class="secondary" data-agenda-cancel>ยกเลิก</button>' +
+        '</div>' +
+      '</form>';
+    HappiUUtils.openModal(dialog);
+    dialog.querySelectorAll("[data-agenda-cancel]").forEach(btn => btn.addEventListener("click", () => dialog.close()));
+    dialog.querySelector("[data-agenda-delete]")?.addEventListener("click", async () => {
+      try {
+        const next = schedule.filter((_, i) => i !== idx);
+        const res = await HappiUApi.saveStudentSchedule(next);
+        applyServerState(res.state);
+        dialog.close();
+        render(false);
+        announce("ลบวิชา " + item.course + " ออกจากตารางเรียนแล้ว");
+      } catch (err) {
+        const errEl = dialog.querySelector("[data-agenda-edit-error]");
+        if (errEl) errEl.textContent = err.message || "ลบวิชาไม่สำเร็จ";
+      }
+    });
+    dialog.querySelector("[data-agenda-edit-form]")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const course = String(fd.get("course") || "").trim();
+      const day = String(fd.get("day") || item.day);
+      const start = String(fd.get("start") || "");
+      const end = String(fd.get("end") || "");
+      const room = String(fd.get("room") || "").trim();
+      const errEl = dialog.querySelector("[data-agenda-edit-error]");
+      if (!course || !start || !end || start >= end) {
+        if (errEl) errEl.textContent = !course ? "กรุณาระบุชื่อวิชา" : "เวลาสิ้นสุดต้องมากกว่าเวลาเริ่ม";
+        return;
+      }
+      try {
+        const next = schedule.map((entry, i) => (i === idx ? { ...entry, course, day, start, end, room } : entry));
+        const res = await HappiUApi.saveStudentSchedule(next);
+        applyServerState(res.state);
+        selected.agendaDay = day;
+        dialog.close();
+        render(false);
+        announce("บันทึกเวลาวิชา " + course + " แล้ว");
+      } catch (err) {
+        if (errEl) errEl.textContent = err.message || "บันทึกตารางเรียนไม่สำเร็จ";
+      }
+    });
   },
   "agenda-add"() {
     const panel = main.querySelector(".tt2d-manual-panel");

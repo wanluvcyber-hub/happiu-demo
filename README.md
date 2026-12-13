@@ -42,24 +42,26 @@ past-time/
 ├── CONSTRAINTS.md                    # ข้อกำหนดด้านความปลอดภัย ประสิทธิภาพ และ UX ของระบบ
 ├── README.md                         # เอกสารแนะนำโปรเจกต์ภาษาไทย (ไฟล์นี้)
 │
-├── docs/                             # เอกสารฐานข้อมูล (ERD.md, DATABASE.md)
+├── docs/                             # เอกสารฐานข้อมูลและงานมือถือ (ERD.md, DATABASE.md, MOBILE-HANDOFF.md)
 ├── img/                              # ภาพและไอคอนในแอป
-│   └── mascot/                       # ไฟล์มาสคอตช้างต่อท่า: .webp (ภาพนิ่ง), .webm (ลูป), -anim.webp (ลูปสำหรับ Safari)
+│   └── mascot/                       # ภาพมาสคอตช้าง 3D ดินน้ำมันแยก 7 ท่าทาง (elephant-<pose>.webp)
 ├── fonts/                            # ฟอนต์ที่ใช้ในแอป
 ├── data/                             # ฐานข้อมูล SQLite ในเครื่อง (happiu.db)
 ├── uploads/                          # ไฟล์อัปโหลดจริง (โปรไฟล์, เช็กอิน, สลิป, แชท, ตารางเรียน)
 ├── tools/mascot3d/                   # สคริปต์ Blender เรนเดอร์มาสคอต (build_mascot.py, render_poses.sh, render_all.sh, encode.sh) และ prototype/ แกลเลอรีท่าทาง
 │
 ├── css/
+│   ├── 00-tokens.css                 # Design Tokens กลาง (สี แสด–เทา–เขียวเสจ, ฟอนต์, ระยะห่าง, motion)
 │   ├── 01-base-and-assets.css        # ฟอนต์ Campus, โครงเลย์เอาต์พื้นฐาน และสไปรต์ภาพถ่ายงาน/ติวเตอร์
 │   ├── 02-theme-foundation.css       # โทนสีหลัก, หน้าเข้าสู่ระบบ 3D, หน้าหาติวเตอร์ และการ์ดสถิติ
 │   ├── 03-theme-ios-monor.css        # ธีมหลัก iPhone × มอนอ (Liquid Glass, Mesh Gradient, Calm Craft, Mobile Header)
 │   ├── 04-profile-and-hero.css       # การ์ดบัตรนิสิตดิจิทัล (หน้าโปรไฟล์) และแบนเนอร์ Hero หน้าหางาน
 │   ├── 05-chat-emojis.css            # สไตล์ตัวเลือกอีโมจิ สติ๊กเกอร์มอนอ และอนิเมชั่นแชท
-│   ├── 06-v2-upgrades.css            # รูปแบบส่วนเพิ่มเติมรุ่นปัจจุบัน
+│   ├── 06-v2-upgrades.css            # รูปแบบส่วนเพิ่มเติมรุ่นปัจจุบันและแดชบอร์ดผู้จ้าง/แอดมิน
 │   ├── 07-mobile-native.css          # ปรับให้ใช้บนมือถือเหมือนแอปเนทีฟ
-│   ├── 08-mascot.css                 # สไตล์มาสคอตช้าง (ภาพนิ่ง/ลูป, ป้าย ?/!, ประกาย, จุดความคิด)
-│   └── 09-landing.css                # หน้า landing ทั้งหมด (mobile-first) — ที่เดียวที่มีกฎ .landing-*
+│   ├── 08-mascot.css                 # สไตล์มาสคอตช้าง (ภาพนิ่ง + CSS micro-animation, ป้าย ?/!, ประกาย, จุดความคิด)
+│   ├── 09-landing.css                # หน้า landing ทั้งหมด (mobile-first) — ที่เดียวที่มีกฎ .landing-*
+│   └── 11-mobile-layout.css          # เลย์เอาต์มือถือทั้งหมด (<600px / ≤640px) สำหรับนิสิต ผู้จ้าง และแอดมิน
 │
 ├── js/
 │   ├── modules/
@@ -103,6 +105,7 @@ past-time/
 | ปรับสีธีมหลัก / พื้นหลัง / การ์ดงาน / แถบบนมือถือ | `css/03-theme-ios-monor.css` |
 | ปรับหน้าโปรไฟล์นิสิต หรือแบนเนอร์หน้าหางาน | `css/04-profile-and-hero.css` |
 | ปรับหน้าแรก (landing): hero, หมวดงาน, ขั้นตอนใช้งาน, แถบติวเตอร์, ปุ่มหางานติดล่างจอมือถือ | `css/09-landing.css` (mobile-first) และฟังก์ชัน `landing()` / `landingSections()` ใน `js/app.js` |
+| ปรับเลย์เอาต์และการใช้งานบนมือถือ (นิสิต ผู้จ้าง แอดมิน) | `css/11-mobile-layout.css` (ดูรายละเอียดใน `docs/MOBILE-HANDOFF.md`) |
 | เพิ่มหรือแก้ไขชุดอีโมจิและสติ๊กเกอร์มอนอในแชท | `js/features/chat-emojis.js` และ `css/05-chat-emojis.css` |
 | เพิ่ม/เปลี่ยนท่าทางมาสคอตช้าง หรือจุดที่แสดงมาสคอต | `js/features/mascot.js`, `css/08-mascot.css` และ `tools/mascot3d/` (ดู [มาสคอตช้าง](#มาสคอตช้าง-ระบบท่าทาง)) |
 | แก้ไขข้อมูลงาน, ติวเตอร์ หรือบัญชีตัวอย่างเริ่มต้นใน DB | `server/seed.js` (และตัวช่วย/ไอคอนใน `js/data/fixtures.js`) |
@@ -113,7 +116,7 @@ past-time/
 
 ## มาสคอตช้าง (ระบบท่าทาง)
 
-มาสคอตช้างดินน้ำมัน 3D มี **7 ท่าทาง** เรนเดอร์เป็นลูปยาว 3 วินาทีจาก Blender (`tools/mascot3d/`) ทุกท่ามี 3 ไฟล์ใน `img/mascot/`: `elephant-<ท่า>.webp` (ภาพนิ่งแสดงก่อนเสมอ), `elephant-<ท่า>.webm` (ลูป VP9 โปร่งใส สำหรับ Chrome/Firefox/Edge) และ `elephant-<ท่า>-anim.webp` (ลูปสำหรับ Safari ที่ไม่รองรับความโปร่งใสของ WebM)
+มาสคอตช้างดินน้ำมัน 3D มี **7 ท่าทาง** เก็บเป็นภาพนิ่งคมชัด `img/mascot/elephant-<ท่า>.webp` (เรนเดอร์จาก Blender ใน `tools/mascot3d/`) และขยับด้วย CSS micro-animation เบาๆ ใน `css/08-mascot.css` ที่ทำงานเฉพาะเมื่ออยู่ในหน้าจอ (`.is-visible` ผ่าน `IntersectionObserver`) และปิดอัตโนมัติเมื่อเปิด `prefers-reduced-motion`
 
 | ท่า (`pose`) | ใช้เมื่อ |
 |---|---|

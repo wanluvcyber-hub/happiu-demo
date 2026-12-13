@@ -413,6 +413,104 @@
   .me-row > .icon:last-child { width: 18px; height: 18px; color: var(--gray-400); }
   .me-row.is-danger { color: var(--color-danger) !important; font-weight: 600; }
   .me-row.is-danger .me-ic { background: var(--color-danger-bg); color: var(--color-danger); }
+
+  /* ---------- Agenda tap-to-edit study card & active slot filter pill ---------- */
+  .agenda-card.is-tappable {
+    width: 100%; border: 0; border-left: 4px solid var(--sage-500);
+    font: inherit; color: var(--color-text); text-align: left; cursor: pointer;
+    min-height: 54px; box-shadow: none !important;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .agenda-card.is-tappable:active { transform: scale(0.985); }
+  .agenda-card.is-tappable .agenda-kind {
+    display: inline-flex; align-items: center; gap: 2px;
+  }
+  .agenda-card.is-tappable .agenda-kind .icon { width: 15px; height: 15px; opacity: 0.72; }
+
+  .slot-filter-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 12px; margin: 10px 0 4px; border-radius: 12px;
+    background: var(--orange-50); border: 1px solid var(--orange-200);
+    font-size: 0.875rem; font-weight: 600; color: var(--orange-800);
+  }
+  .slot-filter-bar > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .slot-filter-bar > span .icon { width: 16px; height: 16px; flex: none; }
+  .slot-filter-bar .text-button { flex: none; min-height: 36px; padding: 4px 6px; font-size: 0.875rem; }
+
+  /* ---------- Employer & Admin mobile layout polish (zero 390px overflow) ---------- */
+  body[data-role="employer"] .workspace-tools {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+    margin-bottom: 14px;
+  }
+  body[data-role="employer"] .workspace-tools > [data-route="chat"] { display: none !important; } /* Chat is a bottom tab */
+  body[data-role="employer"] .workspace-tools > .primary { flex: 1 1 100%; min-height: 48px; justify-content: center; }
+
+  /* Compact horizontal action queue cards on mobile */
+  .dash-queue-grid { grid-template-columns: 1fr !important; gap: 8px; margin-bottom: 14px; }
+  .dash-queue-card {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: 2px 12px; padding: 12px 14px !important; min-height: 56px;
+  }
+  .dash-queue-card .dash-queue-label { grid-column: 1; font-size: 0.875rem; }
+  .dash-queue-card .dash-queue-cta { grid-column: 1; margin: 0; font-size: 0.8125rem; }
+  .dash-queue-card strong { grid-column: 2; grid-row: 1 / span 2; font-size: 1.25rem; text-align: right; white-space: nowrap; }
+
+  .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; margin-bottom: 14px; }
+  .dash-kpi { padding: 12px !important; min-width: 0; }
+  .dash-kpi > strong { font-size: 1.18rem; overflow-wrap: anywhere; }
+  .dash-kpi > span, .dash-kpi > em { font-size: 0.8125rem; }
+  .dash-charts-grid { grid-template-columns: 1fr !important; gap: 12px; }
+  .dash-card { padding: 14px !important; }
+  .dash-mini-kpis { gap: 8px; }
+  .dash-mini-kpis > div { padding: 10px; min-width: 0; }
+  .dash-mini-kpis strong { font-size: 1rem; overflow-wrap: anywhere; }
+
+  /* Employer applicant cards: compact, clear action hierarchy */
+  .employer-applicant-card { padding: 14px !important; gap: 10px !important; min-width: 0; overflow-wrap: anywhere; }
+  .employer-applicant-card-footer {
+    display: flex !important; flex-wrap: wrap; gap: 8px !important;
+    padding-top: 10px; border-top: 1px solid var(--color-border);
+  }
+  .employer-applicant-card-footer > .primary { flex: 1 1 100%; min-height: 48px; justify-content: center; }
+  .employer-applicant-card-footer > .secondary { flex: 1 1 0; min-height: 44px; justify-content: center; }
+  .employer-applicant-card-footer > [data-action="decline"] {
+    order: 9; flex: 1 1 100% !important; min-height: 40px;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    color: var(--color-danger) !important; font-weight: 600;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+
+  /* Admin cards & dataLists: prevent horizontal overflow and align action buttons */
+  body[data-role="admin"] .panel { padding: 14px !important; min-width: 0; overflow-wrap: anywhere; }
+  body[data-role="admin"] .admin-job-employer,
+  body[data-role="admin"] .employer-brand-row,
+  body[data-role="employer"] .employer-brand-row { flex-wrap: wrap; gap: 8px; min-width: 0; }
+  body[data-role="admin"] .panel dl,
+  body[data-role="employer"] .panel dl { grid-template-columns: 1fr; gap: 4px; }
+  body[data-role="admin"] .panel dt,
+  body[data-role="employer"] .panel dt { font-size: 0.8125rem; color: var(--color-text-muted); margin-top: 6px; }
+  body[data-role="admin"] .panel dd,
+  body[data-role="employer"] .panel dd { font-size: 0.9375rem; overflow-wrap: anywhere; }
+  body[data-role="admin"] .panel .actions { display: flex !important; flex-wrap: wrap; gap: 8px; }
+  body[data-role="admin"] .panel .actions > .primary { flex: 1 1 100%; min-height: 48px; justify-content: center; }
+  body[data-role="admin"] .panel .actions > :is(.secondary, .danger) { flex: 1 1 0; min-height: 44px; justify-content: center; }
+  body[data-role="admin"] .stats.workspace-stats {
+    display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px;
+  }
+  body[data-role="admin"] .stats.workspace-stats > div { padding: 10px 8px !important; text-align: center; min-width: 0; }
+}
+
+/* Slot filter bar also readable on desktop if triggered */
+@media (min-width: 600px) {
+  .slot-filter-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 14px; margin: 10px 0 4px; border-radius: 12px;
+    background: var(--orange-50); border: 1px solid var(--orange-200);
+    font-size: 0.875rem; font-weight: 600; color: var(--orange-800);
+  }
+  .slot-filter-bar > span { display: inline-flex; align-items: center; gap: 6px; }
+  .slot-filter-bar > span .icon { width: 16px; height: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
