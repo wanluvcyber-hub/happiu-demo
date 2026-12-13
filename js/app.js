@@ -97,6 +97,8 @@ function headerMascotPose() {
 const pageHeaderMeta = {
   "student:profile": { icon: "person", desc: "จัดการข้อมูลนิสิต ทักษะ และพอร์ตฟอลิโอสมัครงานของคุณ" },
   "employer:profile": { icon: "person", desc: "จัดการข้อมูลร้านค้า หน่วยงาน และสถานะการรับรองผู้จ้าง" },
+  "admin:home": { icon: "briefcase", desc: "สรุปคิวงานที่ต้องตรวจ สถิติผู้ใช้งาน และมูลค่าการจ้างงานในระบบ" },
+  "admin:jobs": { icon: "list", desc: "ประกาศจะปรากฏในหน้าหางานหลังเจ้าหน้าที่อนุมัติ" },
   "admin:profile": { icon: "check", desc: "ตรวจสอบและรับรองสถานะผู้จ้างในระบบมหาวิทยาลัยนเรศวร" },
   "student:schedule": { icon: "calendar", desc: "" },
   "student:applications": { icon: "list", desc: "ติดตามสถานะใบสมัครและข้อความนัดหมายจากผู้จ้าง" },
@@ -453,7 +455,7 @@ function jobArtKind(job) {
 const phoneLabels = {
   student:{home:"งาน", tutors:"ติวเตอร์", schedule:"ตาราง", work:"รายได้"},
   employer:{home:"ประกาศ", applications:"ผู้สมัคร", work:"ชั่วโมง", reports:"ชี้แจง", profile:"ผู้จ้าง"},
-  admin:{home:"ประกาศ", profile:"ผู้จ้าง", reports:"ร้องเรียน"}
+  admin:{home:"ภาพรวม", jobs:"ประกาศ", profile:"ผู้จ้าง", reports:"ร้องเรียน"}
 };
 function mainNav() {
   const atLogin = page === "login";
@@ -1512,21 +1514,80 @@ function profileForm() {
     '<div class="profile-links">' + navButton("ตารางเรียนและงาน","schedule") + navButton("ติดตามเรื่องที่แจ้ง","reports") +
     button("ออกจากระบบ","sign-out","text-button") + '</div>' + deleteAccountSection();
 }
-function employerOverview(applications) {
+function dashBars(rows) {
+  const maxVal = Math.max(1, ...rows.map(r => r.value));
+  return '<ul class="dash-bar-list">' + rows.map(r => {
+    const pct = Math.round((r.value / maxVal) * 100);
+    return '<li class="dash-bar-row">' +
+      '<div class="dash-bar-meta"><span>' + html(r.label) + '</span><strong>' + html(r.display ?? r.value) + '</strong></div>' +
+      '<div class="dash-bar-track" aria-hidden="true"><span class="dash-bar-fill' + (r.tone ? ' is-' + r.tone : '') + '" style="width:' + pct + '%"></span></div>' +
+    '</li>';
+  }).join("") + '</ul>';
+}
+
+function employerOverview(applications, jobs) {
   const totals = {review:0,interview:0,training:0,hired:0,closed:0};
+  const allSessions = [];
   for (const app of applications) {
     const closed = ["declined","withdrawn","offer_declined"].includes(app.status);
     totals[closed ? "closed" : hiringStage(app)] += 1;
+    if (Array.isArray(app.workSessions)) allSessions.push(...app.workSessions);
   }
-  const counts = Object.entries(totals).map(([stage,total]) =>
-    '<li>' + (stage === "closed" ? tag("ปิดใบสมัคร") : badge(hiringStages[stage])) + '<strong>' + html(total) + '</strong></li>'
-  ).join("");
+  const pendingSessions = allSessions.filter(ws => ws.status === "pending_approval").length;
+  const approvedSessions = allSessions.filter(ws => ws.status === "approved");
+  const paidSessions = allSessions.filter(ws => ws.status === "paid");
+  const unpaidAmount = approvedSessions.reduce((sum, ws) => sum + Number(ws.amount || 0), 0);
+  const paidAmount = paidSessions.reduce((sum, ws) => sum + Number(ws.amount || 0), 0);
+  const totalHours = [...approvedSessions, ...paidSessions].reduce((sum, ws) => sum + Number(ws.hours || 0), 0);
   const applicants = new Set(applications.map(app => app.student)).size;
-  return '<section class="panel employer-overview" aria-labelledby="employer-overview-title">' +
-    '<h2 id="employer-overview-title">ภาพรวมผู้สมัคร</h2>' +
-    '<div class="overview-totals"><div><strong>' + html(applicants) + '</strong><span>ผู้สมัครทั้งหมด (คน)</span></div>' +
-    '<div><strong>' + html(applications.length) + '</strong><span>ใบสมัครทั้งหมด</span></div></div>' +
-    '<h3>จำนวนใบสมัครตามสถานะ</h3><ul class="overview-stages">' + counts + '</ul></section>';
+  const liveJobs = jobs.filter(active).length;
+  const reviewJobs = jobs.filter(job => job.status === "review").length;
+
+  const actionQueue =
+    '<section class="dash-queue-grid" aria-label="งานที่ต้องจัดการตอนนี้">' +
+      '<button type="button" class="dash-queue-card' + (totals.review ? ' is-attention' : '') + '" data-route="applications">' +
+        '<span class="dash-queue-label">ผู้สมัครรอพิจารณา</span>' +
+        '<strong>' + html(totals.review) + ' <small>รายการ</small></strong>' +
+        '<span class="dash-queue-cta">' + (totals.review ? 'ไปดูรายชื่อผู้สมัคร →' : 'ตรวจครบแล้ว') + '</span>' +
+      '</button>' +
+      '<button type="button" class="dash-queue-card' + (pendingSessions ? ' is-attention' : '') + '" data-route="work">' +
+        '<span class="dash-queue-label">ชั่วโมงรอรับรอง</span>' +
+        '<strong>' + html(pendingSessions) + ' <small>รอบ</small></strong>' +
+        '<span class="dash-queue-cta">' + (pendingSessions ? 'ไปตรวจรูปเช็กอิน →' : 'ไม่มีรอบค้าง') + '</span>' +
+      '</button>' +
+      '<button type="button" class="dash-queue-card' + (unpaidAmount > 0 ? ' is-attention' : '') + '" data-route="work">' +
+        '<span class="dash-queue-label">ยอดรอจ่ายค่าจ้าง</span>' +
+        '<strong>' + html(currency(unpaidAmount)) + '</strong>' +
+        '<span class="dash-queue-cta">' + (unpaidAmount > 0 ? 'ไปบันทึกการจ่าย →' : 'จ่ายครบทุกรอบแล้ว') + '</span>' +
+      '</button>' +
+    '</section>';
+
+  const stageRows = [
+    { label: "รอพิจารณา", value: totals.review, tone: "orange" },
+    { label: "นัดสัมภาษณ์", value: totals.interview, tone: "info" },
+    { label: "ทดลองงาน", value: totals.training, tone: "info" },
+    { label: "รับเข้าทำงาน", value: totals.hired, tone: "good" },
+    { label: "ปิดใบสมัคร", value: totals.closed, tone: "muted" }
+  ];
+
+  const summaryGrid =
+    '<div class="dash-charts-grid">' +
+      '<section class="panel dash-card" aria-labelledby="employer-overview-title">' +
+        '<div class="dash-card-head"><h2 id="employer-overview-title">ภาพรวมผู้สมัคร</h2><span class="dash-card-sub">' + html(applicants) + ' คน · ' + html(applications.length) + ' ใบสมัคร</span></div>' +
+        dashBars(stageRows) +
+      '</section>' +
+      '<section class="panel dash-card" aria-labelledby="employer-pay-title">' +
+        '<div class="dash-card-head"><h2 id="employer-pay-title">สรุปประกาศและค่าจ้าง</h2><span class="dash-card-sub">เปิดรับ ' + html(liveJobs) + '/' + html(jobs.length) + ' งาน</span></div>' +
+        '<div class="dash-mini-kpis">' +
+          '<div><span>จ่ายค่าจ้างแล้ว</span><strong>' + html(currency(paidAmount)) + '</strong></div>' +
+          '<div><span>ชั่วโมงที่รับรอง</span><strong>' + html(totalHours.toLocaleString("th-TH", { maximumFractionDigits: 1 })) + ' ชม.</strong></div>' +
+          '<div><span>ประกาศรอตรวจ</span><strong>' + html(reviewJobs) + ' งาน</strong></div>' +
+          '<div><span>เปิดรับอยู่</span><strong>' + html(liveJobs) + ' งาน</strong></div>' +
+        '</div>' +
+      '</section>' +
+    '</div>';
+
+  return actionQueue + summaryGrid;
 }
 
 function employerHome() {
@@ -1537,16 +1598,13 @@ function employerHome() {
     if (!applicantsByJob.has(app.job)) applicantsByJob.set(app.job,new Set());
     applicantsByJob.get(app.job).add(app.student);
   }
-  return header("ประกาศของฉัน","ดูภาพรวมผู้สมัคร จัดการประกาศ และติดตามผลตรวจ · " + (state.employers[employerId]?.name || "")) +
-    employerOverview(applications) +
+  return header("ประกาศของฉัน","จัดการประกาศ ดูผู้สมัคร และสรุปยอดค่าจ้าง · " + (state.employers[employerId]?.name || "")) +
+    employerOverview(applications, jobs) +
     '<div class="workspace-tools">' + button("สร้างประกาศใหม่","edit-job","primary") + navButton("เปิดห้องแชท","chat","secondary") + '</div>' +
     (state.employers[employerId].status !== "verified" ?
       panel(callout(state.employers[employerId].reason || "ร้านอยู่ระหว่างการรับรอง คุณเตรียมฉบับร่างไว้ก่อนได้","wait") +
         navButton("ดูข้อมูลและเอกสารรับรองร้าน","profile","secondary")) : "") +
-    '<div class="stats workspace-stats"><div><span>ประกาศทั้งหมด</span><strong>' + jobs.length +
-      '</strong></div><div><span>เปิดรับอยู่</span><strong>' + jobs.filter(active).length +
-      '</strong></div><div><span>รอตรวจ</span><strong>' + jobs.filter(job => job.status === "review").length + '</strong></div></div>' +
-    '<div class="section-head"><h2>รายการประกาศ</h2></div>' +
+    '<div class="section-head"><h2>รายการประกาศ (' + jobs.length + ')</h2></div>' +
     jobs.map(job => row(headingRow(job.title,badge(jobStates[job.status])) +
       '<p>' + html(state.employers[job.employer].name) + ' · ' + job.shifts.length + ' ช่วงเวลาทำงาน · ' + html(HappiUM2.formatJobPay(job, { currency })) + '</p>' +
       '<p class="job-applicant-count">ผู้สมัคร ' + (applicantsByJob.get(job.id)?.size || 0) + ' คน</p>' +
@@ -1926,6 +1984,93 @@ function adminJobEmployer(id) {
     emblem + '</span><div class="admin-job-employer-name"><span class="helper">ผู้จ้าง</span><strong>' +
     html(employer.name) + '</strong></div>' + status + '</div>';
 }
+function adminDashboard() {
+  const jobs = state.jobs || [];
+  const employers = Object.values(state.employers || {});
+  const students = Object.values(state.students || {});
+  const applications = state.applications || [];
+  const reports = state.reports || [];
+  const tutors = state.tutors || [];
+
+  const reviewJobs = jobs.filter(j => j.status === "review");
+  const liveJobs = jobs.filter(active);
+  const pendingEmployers = employers.filter(e => e.status !== "verified");
+  const verifiedEmployers = employers.filter(e => e.status === "verified");
+  const openReports = reports.filter(r => r.status !== "closed");
+
+  const allSessions = applications.flatMap(app => Array.isArray(app.workSessions) ? app.workSessions : []);
+  const verifiedSessions = allSessions.filter(ws => ws.status === "approved" || ws.status === "paid");
+  const totalWages = verifiedSessions.reduce((sum, ws) => sum + Number(ws.amount || 0), 0);
+  const totalHours = verifiedSessions.reduce((sum, ws) => sum + Number(ws.hours || 0), 0);
+
+  const kindRows = Object.entries(groups).map(([id, label]) => {
+    const count = liveJobs.filter(j => j.kind === id).length;
+    const pct = liveJobs.length ? Math.round((count / liveJobs.length) * 100) : 0;
+    return {
+      label,
+      value: count,
+      display: count + " งาน (" + pct + "%)",
+      tone: id === "campus" ? "good" : id === "near" ? "orange" : "info"
+    };
+  });
+
+  const appTotals = { review: 0, process: 0, hired: 0, closed: 0 };
+  for (const app of applications) {
+    if (["declined", "withdrawn", "offer_declined"].includes(app.status)) appTotals.closed += 1;
+    else if (hiringStage(app) === "hired") appTotals.hired += 1;
+    else if (hiringStage(app) === "review") appTotals.review += 1;
+    else appTotals.process += 1;
+  }
+  const appRows = [
+    { label: "รอผู้จ้างพิจารณา", value: appTotals.review, tone: "orange" },
+    { label: "สัมภาษณ์ / ทดลองงาน", value: appTotals.process, tone: "info" },
+    { label: "รับเข้าทำงานแล้ว", value: appTotals.hired, tone: "good" },
+    { label: "ปิดใบสมัคร", value: appTotals.closed, tone: "muted" }
+  ];
+
+  const queueHtml =
+    '<section class="dash-queue-grid" aria-label="คิวงานที่ต้องตรวจ">' +
+      '<button type="button" class="dash-queue-card' + (reviewJobs.length ? ' is-attention' : '') + '" data-route="jobs">' +
+        '<span class="dash-queue-label">ประกาศรอตรวจ</span>' +
+        '<strong>' + html(reviewJobs.length) + ' <small>ประกาศ</small></strong>' +
+        '<span class="dash-queue-cta">' + (reviewJobs.length ? 'ไปตรวจประกาศ →' : 'ไม่มีประกาศค้าง') + '</span>' +
+      '</button>' +
+      '<button type="button" class="dash-queue-card' + (pendingEmployers.length ? ' is-attention' : '') + '" data-route="profile">' +
+        '<span class="dash-queue-label">ผู้จ้างรอรับรอง</span>' +
+        '<strong>' + html(pendingEmployers.length) + ' <small>ราย</small></strong>' +
+        '<span class="dash-queue-cta">' + (pendingEmployers.length ? 'ไปตรวจผู้จ้าง →' : 'รับรองครบแล้ว') + '</span>' +
+      '</button>' +
+      '<button type="button" class="dash-queue-card' + (openReports.length ? ' is-attention' : '') + '" data-route="reports">' +
+        '<span class="dash-queue-label">เรื่องร้องเรียนค้างตรวจ</span>' +
+        '<strong>' + html(openReports.length) + ' <small>เรื่อง</small></strong>' +
+        '<span class="dash-queue-cta">' + (openReports.length ? 'ไปตรวจเรื่องร้องเรียน →' : 'ไม่มีเรื่องค้าง') + '</span>' +
+      '</button>' +
+    '</section>';
+
+  const kpiHtml =
+    '<section class="dash-kpi-grid" aria-label="สถิติภาพรวมมหาวิทยาลัย">' +
+      '<div class="panel dash-kpi"><span>นิสิตในระบบ</span><strong>' + html(students.length) + ' <small>คน</small></strong><em>รวมประกาศติวเตอร์ ' + html(tutors.length) + ' รายการ</em></div>' +
+      '<div class="panel dash-kpi"><span>ผู้จ้างที่รับรองแล้ว</span><strong>' + html(verifiedEmployers.length) + ' <small>/ ' + html(employers.length) + '</small></strong><em>ผ่านตรวจเอกสาร มน.</em></div>' +
+      '<div class="panel dash-kpi"><span>งานเปิดรับอยู่</span><strong>' + html(liveJobs.length) + ' <small>/ ' + html(jobs.length) + '</small></strong><em>ระงับ ' + html(jobs.filter(j => j.status === "paused").length) + ' ประกาศ</em></div>' +
+      '<div class="panel dash-kpi is-highlight"><span>ค่าจ้างหมุนเวียนนิสิต</span><strong>' + html(currency(totalWages)) + '</strong><em>สะสม ' + html(totalHours.toLocaleString("th-TH", { maximumFractionDigits: 1 })) + ' ชม. ที่รับรองแล้ว</em></div>' +
+    '</section>';
+
+  const chartsHtml =
+    '<div class="dash-charts-grid">' +
+      '<section class="panel dash-card">' +
+        '<div class="dash-card-head"><h2>สัดส่วนงานที่เปิดรับ</h2><span class="dash-card-sub">' + html(liveJobs.length) + ' งาน</span></div>' +
+        dashBars(kindRows) +
+      '</section>' +
+      '<section class="panel dash-card">' +
+        '<div class="dash-card-head"><h2>สถานะการสมัครงานทั้งหมด</h2><span class="dash-card-sub">' + html(applications.length) + ' ใบสมัคร</span></div>' +
+        dashBars(appRows) +
+      '</section>' +
+    '</div>';
+
+  return header("ภาพรวมระบบ", "สรุปคิวงานที่ต้องตรวจ สถิติผู้ใช้งาน และมูลค่าการจ้างงานของมหาวิทยาลัยนเรศวร") +
+    queueHtml + kpiHtml + chartsHtml;
+}
+
 function adminJobs() {
   const ordered = [...state.jobs].sort((a,b)=> Number(b.status === "review") - Number(a.status === "review"));
   return header("ตรวจประกาศงาน","ประกาศจะปรากฏในหน้าหางานหลังเจ้าหน้าที่อนุมัติ") +
@@ -1949,7 +2094,7 @@ function adminEmployers() {
   const entries = Object.entries(state.employers);
   const queue = entries.filter(([id,e]) => selected.company ? id === selected.company : (e.status === "verified") === verified);
   const queues = [["pending","รอตรวจและติดตาม"],["verified","รับรองแล้ว"]];
-  return header("ตรวจผู้จ้าง") + (selected.company ? navButton("กลับไปตรวจประกาศ","home","text-button") :
+  return header("ตรวจผู้จ้าง") + (selected.company ? navButton("กลับไปตรวจประกาศ","jobs","text-button") :
     '<div class="filters" aria-label="คิวผู้จ้าง">' + queues.map(([id,label]) =>
       '<button class="chip" type="button" data-action="company-queue" data-id="' + id + '" aria-pressed="' + ((id === "verified") === verified) + '">' +
       label + ' (' + entries.filter(([,e]) => (e.status === "verified") === (id === "verified")).length + ')</button>').join("") + '</div>') +
@@ -2030,7 +2175,7 @@ const pages = {
   student:{landing,home:studentHome, detail, login, apply, schedule:studentSchedule, applications:studentApps, offer, chat:chatPage, work:studentWork, reports:studentReports, report:reportForm, profile:profileForm, privacy:privacyPage,
     "application-sent":applicationSent,"recommendation-setup":recommendationSetup},
   employer:{home:employerHome, editor, applications:employerApps, chat:chatPage, work:employerWork, reports:employerReports, profile:employerProfile, privacy:privacyPage},
-  admin:{home:adminJobs, profile:adminEmployers, reports:adminReports, privacy:privacyPage}
+  admin:{home:adminDashboard, jobs:adminJobs, profile:adminEmployers, reports:adminReports, privacy:privacyPage}
 };
 let stopLandingCarousel = () => {};
 let stopLandingDock = () => {};
