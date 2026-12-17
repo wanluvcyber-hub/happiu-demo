@@ -16,6 +16,7 @@ const workSessionRoutes = require("./routes/work-sessions");
 const applicationRoutes = require("./routes/applications");
 const tutorRoutes = require("./routes/tutors");
 const scheduleAiRoutes = require("./routes/schedule-ai");
+const recommendationRoutes = require("./routes/recommendations");
 
 function authorizeUploadAccess(folder) {
   return (req, res, next) => {
@@ -180,6 +181,7 @@ function createApp({ dbPath } = {}) {
   app.use("/api/applications", applicationRoutes);
   app.use("/api/tutors", tutorRoutes);
   app.use("/api/schedule", scheduleAiRoutes);
+  app.use("/api/recommendations", recommendationRoutes);
   app.use("/api", stateRoutes);
 
   // Serve Frontend Static Assets with proper caching (keeps bfcache working on HTML)

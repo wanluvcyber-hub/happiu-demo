@@ -619,8 +619,16 @@
       "</div>";
   }
 
-  function matchVerdict(score) {
+  // ai = true → score เป็น % โอกาสเหมาะจากโมเดล AI (calibrated) ใช้เกณฑ์ต่างจากสูตรเดิม
+  function matchTier(score, ai) {
     const value = Number(score) || 0;
+    return ai ? (value >= 70 ? "high" : value >= 40 ? "mid" : "low")
+      : (value >= 85 ? "high" : value >= 60 ? "mid" : "low");
+  }
+
+  function matchVerdict(score, ai) {
+    const value = Number(score) || 0;
+    if (ai) return value >= 70 ? "เหมาะกับคุณมาก" : value >= 40 ? "เข้ากับคุณดี" : value >= 15 ? "พอเหมาะ" : "ยังไม่ค่อยตรง";
     return value >= 85 ? "เหมาะกับคุณมาก" : value >= 65 ? "เข้ากับคุณดี" : "พอเหมาะ";
   }
 
@@ -657,7 +665,8 @@
     ];
 
     const score = Math.max(0, Math.min(100, Math.round(Number(match.totalScore) || 0)));
-    const tier = score >= 85 ? "high" : score >= 60 ? "mid" : "low";
+    const ai = Boolean(match.aiScore);
+    const tier = matchTier(score, ai);
     const reasonChips = Array.isArray(match.reasons) && match.reasons.length
       ? '<ul class="m1-reason-chips">' + match.reasons.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"
       : "";
@@ -667,8 +676,8 @@
       ? '<div class="m1-breakdown-head m1-breakdown-hero">' +
           renderMatchRing(score, { size: 76, tier: tier }) +
           '<div class="m1-breakdown-summary">' +
-            '<span class="m1-breakdown-caption">ความเข้ากันกับคุณ</span>' +
-            '<strong class="m1-breakdown-verdict">' + esc(matchVerdict(score)) + '</strong>' +
+            '<span class="m1-breakdown-caption">' + (ai ? "AI ประเมินโอกาสที่เหมาะกับคุณ" : "ความเข้ากันกับคุณ") + '</span>' +
+            '<strong class="m1-breakdown-verdict">' + esc(matchVerdict(score, ai)) + '</strong>' +
             reasonChips +
           '</div></div>'
       : '<p class="callout ' + (match.fullOnly ? "wait" : "bad") + '">' +
@@ -697,7 +706,8 @@
     const tierAttr = match.eligible && match.profileComplete ? ' data-tier="' + tier + '"' : "";
     return '<section class="m1-breakdown"' + tierAttr + ' aria-label="สัดส่วนคะแนนความเหมาะสม">' +
       headerBanner +
-      (match.eligible && match.profileComplete ? '<ul class="m1-factor-list">' + rows + "</ul>" : "") +
+      (match.eligible && match.profileComplete ? (ai ? '<p class="m1-factor-note">ปัจจัยจากโปรไฟล์ (AI ยังดูค่าจ้าง ระยะทาง และความหมายของทักษะเพิ่มเติม)</p>' : "") +
+        '<ul class="m1-factor-list">' + rows + "</ul>" : "") +
       renderSkillMatches(match.skillMatches, esc) +
       "</section>";
   }
@@ -789,6 +799,7 @@
     computeJobMatch: computeJobMatch,
     rankJobsForStudent: rankJobsForStudent,
     matchVerdict: matchVerdict,
+    matchTier: matchTier,
     renderMatchRing: renderMatchRing,
     renderMatchBadge: renderMatchBadge,
     renderMatchBreakdown: renderMatchBreakdown,

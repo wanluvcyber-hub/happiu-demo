@@ -25,6 +25,21 @@
 .recommendations > .section-head {
   margin-bottom: 16px;
 }
+/* "จัดอันดับด้วย AI" — set when /api/recommendations returns a model */
+.recommendations > .section-head .ai-rank-note {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--sage-100);
+  color: var(--sage-800);
+  font-size: .8rem;
+  font-weight: 600;
+}
+.m1-factor-note {
+  margin: 4px 0 8px;
+  color: var(--color-text-muted);
+  font-size: .82rem;
+}
 .recommendations > .section-head h2 {
   font-size: 1.25rem;
   font-weight: 700;

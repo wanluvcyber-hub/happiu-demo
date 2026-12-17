@@ -13,6 +13,9 @@ let filterSheetOpen = false; // phone bottom sheet on the job search page
 let page = state.signedIn ? "home" : "landing";
 let selected = {};
 let filters = emptyFilters();
+// AI ranking from /api/recommendations (LightGBM, tools/ml). Empty → fall back to the m1 formula order.
+let mlRanking = { model: null, scores: {}, percents: {} };
+let mlRankingInFlight = false;
 let employerId = Object.hasOwn(state.employers,state.demoEmployer) ? state.demoEmployer : "cafe";
 function applyServerState(serverState, user = null) {
   if (!serverState || typeof serverState !== "object") return;
@@ -37,6 +40,33 @@ function applyServerState(serverState, user = null) {
   role = keepRole;
   employerId = state.demoEmployer;
   persist();
+  refreshMlRanking();
+}
+// Fetch AI job scores for the signed-in student; re-render only when they change.
+function refreshMlRanking() {
+  if (!state.signedIn || role !== "student") { mlRanking = { model: null, scores: {}, percents: {} }; return; }
+  if (mlRankingInFlight || typeof HappiUApi?.mlRecommendations !== "function") return;
+  mlRankingInFlight = true;
+  HappiUApi.mlRecommendations().then(res => {
+    const next = { model: res?.model || null, scores: res?.scores || {}, percents: res?.percents || {} };
+    const changed = JSON.stringify(next) !== JSON.stringify(mlRanking);
+    mlRanking = next;
+    if (changed && page === "home") render(false);
+  }).catch(() => {}).finally(() => { mlRankingInFlight = false; });
+}
+// Swap the m1 % for the AI's calibrated "chance this job suits you" % (eligible, complete profiles only).
+function withAiScore(match, jobId) {
+  const pct = mlRanking.model ? mlRanking.percents[jobId] : undefined;
+  if (!match || !match.eligible || !match.profileComplete || pct === undefined) return match;
+  return { ...match, totalScore: pct, aiScore: true };
+}
+// Reorder eligible jobs by the AI score (ineligible jobs keep the m1 order, after them).
+function applyMlOrder(ranked) {
+  if (!mlRanking.model) return ranked;
+  const score = entry => mlRanking.scores[entry.job.id] ?? -Infinity;
+  const eligible = ranked.filter(entry => entry.match?.eligible).map(entry => ({ ...entry, match: withAiScore(entry.match, entry.job.id) }));
+  const rest = ranked.filter(entry => !entry.match?.eligible);
+  return [...eligible.sort((a, b) => score(b) - score(a)), ...rest];
 }
 function jobTypeBadge(job) {
   const jt = job?.jobType || (job?.kind === "online" ? "online" : "part-time");
@@ -869,8 +899,8 @@ function recommendationSummary(job, match, shift) {
       '<p class="helper">เพิ่มความสนใจในโปรไฟล์เพื่อดู % ความเข้ากัน</p></div>';
   }
   const score = Math.min(100, Math.max(0, Math.round(Number(match.totalScore) || 0)));
-  const tier = score >= 85 ? "high" : score >= 65 ? "mid" : "low";
-  const verdict = score >= 85 ? "เหมาะกับคุณมาก" : score >= 65 ? "เข้ากับคุณดี" : "พอเหมาะ";
+  const tier = match.aiScore ? HappiUM1.matchTier(score, true) : score >= 85 ? "high" : score >= 65 ? "mid" : "low";
+  const verdict = HappiUM1.matchVerdict(score, Boolean(match.aiScore));
   const r = 24;
   const circ = +(2 * Math.PI * r).toFixed(2);
   const offset = +(circ * (1 - score / 100)).toFixed(2);
@@ -887,7 +917,7 @@ function recommendationSummary(job, match, shift) {
     '<div class="match-spotlight">' +
       ringHtml +
       '<div class="match-spotlight-body">' +
-        '<div class="match-spotlight-head"><span class="match-verdict">' + verdict + '</span><span class="match-caption">ความเข้ากันกับคุณ</span></div>' +
+        '<div class="match-spotlight-head"><span class="match-verdict">' + verdict + '</span><span class="match-caption">' + (match.aiScore ? 'โอกาสเหมาะกับคุณ · AI' : 'ความเข้ากันกับคุณ') + '</span></div>' +
         (topReasons.length ? '<ul class="match-reasons">' + topReasons.map(reason => '<li>' + html(reason) + '</li>').join("") + '</ul>' : '') +
       '</div>' +
     '</div>' +
@@ -917,7 +947,9 @@ function recommendations(ranked) {
   }
 
   return '<section class="recommendations" aria-labelledby="recommendations-heading"><div class="section-head">' +
-    '<h2 id="recommendations-heading" tabindex="-1">' + icon("briefcase") + 'งานแนะนำสำหรับคุณ</h2></div>' + content +
+    '<h2 id="recommendations-heading" tabindex="-1">' + icon("briefcase") + 'งานแนะนำสำหรับคุณ</h2>' +
+    (mlRanking.model ? '<span class="ai-rank-note" title="เรียงลำดับโดยโมเดล AI ที่ดูทั้งทักษะ เวลาว่าง ค่าจ้าง และระยะทาง">จัดอันดับด้วย AI</span>' : '') +
+    '</div>' + content +
     (HappiUM1.skillList(student.skills).length ? actions(button("ปรับทักษะ ความสนใจ และเวลาว่าง","edit-recommendation-profile","text-button")) : "") + '</section>';
 }
 
@@ -929,9 +961,9 @@ function matchesPeriod(shift, period) {
 function studentHome() {
   const openJobs = state.jobs.filter(job => active(job) && state.employers[job.employer]?.status === "verified");
   const student = state.signedIn ? currentStudent() : null;
-  const ranked = student ? HappiUM1.rankJobsForStudent(student, openJobs, state, {
+  const ranked = student ? applyMlOrder(HappiUM1.rankJobsForStudent(student, openJobs, state, {
     available, classConflict:classConflictFor
-  }) : openJobs.map(job => ({job, match:null}));
+  })) : openJobs.map(job => ({job, match:null}));
   const query = filters.q.toLowerCase();
   const hasSlotFilter = Boolean(filters.day && filters.slotFrom != null && filters.slotTo != null);
   const filtered = ranked.filter(({job,match}) =>
@@ -1108,7 +1140,7 @@ function detail() {
   const employerVerified = employer?.status === "verified";
   const photo = jobPhoto(job);
   const match = state.signedIn
-    ? HappiUM1.computeJobMatch(currentStudent(), job, state, { available, classConflict: classConflictFor, hours, html })
+    ? withAiScore(HappiUM1.computeJobMatch(currentStudent(), job, state, { available, classConflict: classConflictFor, hours, html }), job.id)
     : null;
   const shifts = job.shifts.map(shift => {
     const conflict = classConflict(shift);

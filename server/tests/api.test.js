@@ -911,3 +911,29 @@ test("Retention: photos and slips of paid sessions are cleared after 90 days", a
   assert.ok(purgePaidWorkPhotos(db) >= 1);
   assert.equal(db.prepare("SELECT check_in_photo_url FROM work_sessions WHERE id = ?").get(s.id).check_in_photo_url, "");
 });
+
+test("ML recommendations: student gets AI scores for open jobs; other roles blocked", async () => {
+  const guest = await api("/api/recommendations");
+  assert.equal(guest.status, 401);
+
+  const emp = await api("/api/auth/login", { method: "POST", body: { identifier: "cafe@example.com", password: "happiu123" } });
+  assert.equal((await api("/api/recommendations", { token: emp.data.token })).status, 403);
+
+  const stu = await api("/api/auth/login", { method: "POST", body: { identifier: "NU-DEMO-001", password: "happiu123" } });
+  assert.equal(stu.status, 200);
+  const rec = await api("/api/recommendations", { token: stu.data.token });
+  assert.equal(rec.status, 200);
+  assert.equal(rec.data.model, require("../services/ml-ranker").MODEL_VERSION);
+  const openJobs = stu.data.state.jobs.filter(j => j.status === "live" && stu.data.state.employers[j.employer]?.status === "verified");
+  assert.ok(openJobs.length > 0);
+  for (const job of openJobs) {
+    assert.ok(Number.isFinite(rec.data.scores[job.id]), `score for ${job.id}`);
+    const pct = rec.data.percents[job.id];
+    assert.ok(Number.isInteger(pct) && pct >= 0 && pct <= 100, `percent 0–100 for ${job.id}`);
+  }
+  // % ต้องเรียงตามคะแนนดิบ (calibration เป็นฟังก์ชันไม่ลด)
+  const byRaw = openJobs.map(j => j.id).sort((a, b) => rec.data.scores[a] - rec.data.scores[b]);
+  for (let i = 1; i < byRaw.length; i++) assert.ok(rec.data.percents[byRaw[i]] >= rec.data.percents[byRaw[i - 1]]);
+  const nonLive = stu.data.state.jobs.filter(j => j.status !== "live");
+  for (const job of nonLive) assert.equal(rec.data.scores[job.id], undefined, `no score for non-live ${job.id}`);
+});

@@ -74,6 +74,7 @@
 
     // Bootstrap & Auth
     bootstrap: () => request("/api/state"),
+    mlRecommendations: () => request("/api/recommendations"),
     login: (identifier, password) =>
       request("/api/auth/login", { method: "POST", body: { identifier, password } }),
     logout: () => request("/api/auth/logout", { method: "POST" }),

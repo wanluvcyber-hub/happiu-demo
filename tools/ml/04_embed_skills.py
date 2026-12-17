@@ -37,6 +37,10 @@ def main():
         terms.update(split_skills(j["skills"]))
         terms.update(split_skills(j["requiredSkills"]))
         terms.add(j["category"])
+    # ทักษะทั้งหมดที่แอปให้เลือก + หมวดงาน → นิสิตจริงที่ใช้แอปจะมีเวกเตอร์ครบ
+    vocab = BASE / "data/app_vocab.json"
+    if vocab.exists():
+        terms.update(json.loads(vocab.read_text("utf8")))
     terms = sorted(t for t in terms if t)
 
     model = SentenceTransformer(MODEL_NAME, device="cpu")
