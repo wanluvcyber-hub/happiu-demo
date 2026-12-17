@@ -128,7 +128,7 @@
         <section class="panel tt2d-tool-card tt2d-ai-panel">
           <div class="tt2d-card-header">
             <h2 class="heading-with-3d"><img class="icon-3d-lg" src="img/icons-3d/ai-sparkle.png" alt="">สร้างตารางเรียนด้วย AI</h2>
-            <p class="helper">วางข้อความ (1 วิชาต่อบรรทัด) หรืออัปโหลดรูปตารางเรียน ให้ AI จัดลงตาราง</p>
+            <p class="helper">อัปโหลดรูปตารางเรียนจาก REG หรือพิมพ์รหัสวิชา ระบบจะดึงวันเวลาจริงจาก REG มน. ให้</p>
           </div>
           <form class="tt2d-tool-form" data-form="ai-schedule">
             <div class="tt2d-field-block">
@@ -136,7 +136,7 @@
                 <label class="tt2d-label" for="tt2d-ai-text">ข้อความตารางเรียน</label>
                 <button type="button" class="tt2d-sample-btn" data-tt-fill-sample>ใส่ตัวอย่างข้อความ</button>
               </div>
-              <textarea id="tt2d-ai-text" name="text" rows="4" maxlength="2000" placeholder="เช่น&#10;จันทร์ 09:00-11:00 แคลคูลัส 1 MTH101 ห้อง SC2101&#10;พุธ 13:00-15:00 การสื่อสารภาษาอังกฤษ ENG101 ห้อง HS3301"></textarea>
+              <textarea id="tt2d-ai-text" name="text" rows="4" maxlength="2000" placeholder="พิมพ์รหัสวิชา เช่น&#10;254351 กลุ่ม 1&#10;254361 กลุ่ม 1&#10;หรือ: จันทร์ 09:00-11:00 แคลคูลัส 1 ห้อง SC2101"></textarea>
             </div>
             <div class="tt2d-ai-row">
               <div class="tt2d-field-block">

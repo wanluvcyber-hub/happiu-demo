@@ -1,6 +1,7 @@
 const express = require("express");
 const { getDb, makeId, parseJson, getScopedState } = require("../db");
 const { requireRole } = require("../middleware/auth");
+const scheduleOcr = require("../services/schedule-ocr");
 
 const router = express.Router();
 
@@ -165,8 +166,34 @@ router.post("/ai-parse", requireRole("student"), async (req, res) => {
 
     let entries = [];
     let engine = "smart-parser";
+    let courses = [];
+    let notFound = [];
 
-    if (imageDataUrl && process.env.GEMINI_API_KEY) {
+    // รหัสวิชา → วันเวลาจริงจาก REG มน.
+    async function fromCourseCodes(sourceText, engineName) {
+      const refs = scheduleOcr.extractCourseRefs(sourceText);
+      if (!refs.codes.size) return false;
+      const r = await scheduleOcr.resolveSchedule(refs, makeId);
+      courses = r.courses;
+      notFound = r.notFound;
+      if (!r.entries.length) return false;
+      entries = r.entries;
+      engine = engineName;
+      return true;
+    }
+
+    // 1) รูป: Typhoon OCR (ภาษาไทย รันในเครื่อง) → รหัสวิชา → REG
+    if (imageDataUrl && await scheduleOcr.ocrAvailable()) {
+      try {
+        const ocrText = await scheduleOcr.ocrImage(imageDataUrl);
+        await fromCourseCodes(ocrText + "\n" + text, "typhoon-ocr+reg");
+      } catch (err) {
+        console.warn("[schedule] Typhoon OCR failed:", err.message);
+      }
+    }
+
+    // 2) รูป: Gemini Vision (ถ้าตั้ง GEMINI_API_KEY ไว้)
+    if (!entries.length && imageDataUrl && process.env.GEMINI_API_KEY) {
       try {
         const aiEntries = await parseWithGeminiVision(imageDataUrl, text);
         if (aiEntries && aiEntries.length) {
@@ -178,17 +205,19 @@ router.post("/ai-parse", requireRole("student"), async (req, res) => {
       }
     }
 
+    // 3) ข้อความ: มีรหัสวิชา → REG, ไม่มี → อ่านวันเวลาจากข้อความ
+    if (!entries.length && text) {
+      try { await fromCourseCodes(text, "course-code+reg"); } catch (err) { console.warn("[schedule] REG lookup failed:", err.message); }
+    }
     if (!entries.length && text) {
       entries = parseThaiScheduleText(text);
     }
 
-    if (!entries.length && imageDataUrl && !process.env.GEMINI_API_KEY) {
-      // Helpful smart demo extraction if user uploads an image without setting GEMINI_API_KEY
-      entries = [
-        { id: makeId("cls"), day: "จันทร์", start: "09:00", end: "11:00", course: "วิชาจากภาพตารางเรียน 1", code: "REG101", room: "QS 2101", section: "1" },
-        { id: makeId("cls"), day: "พุธ", start: "13:00", end: "15:00", course: "วิชาจากภาพตารางเรียน 2", code: "REG102", room: "SC 2203", section: "1" }
-      ];
-      engine = "smart-image-fallback";
+    if (!entries.length && imageDataUrl) {
+      return res.status(422).json({
+        error: "อ่านตารางเรียนจากรูปไม่สำเร็จ ลองพิมพ์รหัสวิชาแทน เช่น '254351 กลุ่ม 1' (บรรทัดละวิชา)",
+        notFound
+      });
     }
 
     if (!entries.length) {
@@ -209,6 +238,8 @@ router.post("/ai-parse", requireRole("student"), async (req, res) => {
       engine,
       addedCount: entries.length,
       entries,
+      courses,
+      notFound,
       state: getScopedState(db, req.user)
     });
   } catch (err) {

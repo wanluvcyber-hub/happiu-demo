@@ -2853,13 +2853,21 @@ const forms = {
     const mode = String(data.get("mode") || "merge");
     const imgFile = data.get("scheduleImage");
     const submitBtn = formEl?.querySelector('button[type="submit"]');
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "AI กำลังวิเคราะห์..."; }
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = imgFile?.name ? "AI กำลังอ่านรูป (ประมาณ 30 วินาที)..." : "AI กำลังวิเคราะห์..."; }
     try {
       const imageDataUrl = imgFile?.name ? await fileToDataUrl(imgFile, 6 * 1024 * 1024) : "";
       const res = await HappiUApi.aiParseSchedule({ text, imageDataUrl, mode });
       applyServerState(res.state);
       render(false);
-      announce("AI เพิ่ม " + res.addedCount + " วิชาลงตารางแล้ว (ลากวางจัดใหม่ได้)");
+      const courses = Array.isArray(res.courses) ? res.courses : [];
+      if (courses.length) {
+        const review = courses.filter(c => c.needsReview).map(c => c.code + " (มี " + c.sections.length + " กลุ่ม ใส่กลุ่ม " + c.section + ")");
+        const missing = Array.isArray(res.notFound) && res.notFound.length ? " · ไม่พบใน REG: " + res.notFound.join(", ") : "";
+        announce("เพิ่ม " + courses.length + " วิชา (" + res.addedCount + " คาบ) ด้วยวันเวลาจริงจาก REG มน." +
+          (review.length ? " · โปรดตรวจกลุ่มเรียน: " + review.join(", ") : "") + missing);
+      } else {
+        announce("AI เพิ่ม " + res.addedCount + " วิชาลงตารางแล้ว (ลากวางจัดใหม่ได้)");
+      }
     } catch (err) {
       error(err.message || "AI วิเคราะห์ตารางเรียนไม่สำเร็จ");
     } finally {

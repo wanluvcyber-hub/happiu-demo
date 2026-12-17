@@ -3,6 +3,7 @@
   const TOKEN_KEY = "happiu-auth-token";
   const DEFAULT_TIMEOUT_MS = 15000;
   const LONG_TIMEOUT_MS = 30000;
+  const OCR_TIMEOUT_MS = 120000; // Typhoon OCR on a local GPU takes ~25–30 s per timetable image
   let memoryToken = "";
   let unauthorizedHandler = null;
   try { localStorage.removeItem(TOKEN_KEY); } catch {}
@@ -94,7 +95,7 @@
     saveStudentSchedule: (schedule) =>
       request("/api/student/schedule", { method: "PUT", body: { schedule } }),
     aiParseSchedule: (payload) =>
-      request("/api/schedule/ai-parse", { method: "POST", body: payload, timeoutMs: LONG_TIMEOUT_MS }),
+      request("/api/schedule/ai-parse", { method: "POST", body: payload, timeoutMs: OCR_TIMEOUT_MS }),
 
     // Uploads
     uploadProfilePhoto: (photoDataUrl) =>
