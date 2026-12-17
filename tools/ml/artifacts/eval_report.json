@@ -1,0 +1,166 @@
+{
+ "split": {
+  "train_students": 700,
+  "val_students": 150,
+  "test_students": 150
+ },
+ "lgbm_best_iteration": 155,
+ "val": {
+  "random": {
+   "NDCG@5": 0.05805815428592814,
+   "NDCG@10": 0.0712378063614511,
+   "Hit@3": 0.1111111111111111,
+   "MRR": 0.1301100614205675,
+   "students": 150
+  },
+  "m1_app (สูตรเดิมในแอป)": {
+   "NDCG@5": 0.4575000688120224,
+   "NDCG@10": 0.478427496145463,
+   "Hit@3": 0.6666666666666666,
+   "MRR": 0.5920780138400478,
+   "students": 150
+  },
+  "m1_raw (สูตรเดิมไม่ตัดเงื่อนไข)": {
+   "NDCG@5": 0.49640524252275736,
+   "NDCG@10": 0.5464374432872376,
+   "Hit@3": 0.753968253968254,
+   "MRR": 0.6620481880506943,
+   "students": 150
+  },
+  "logistic_regression": {
+   "NDCG@5": 0.6687892307816393,
+   "NDCG@10": 0.7060954613183693,
+   "Hit@3": 0.8333333333333334,
+   "MRR": 0.7833329897615612,
+   "students": 150
+  },
+  "lightgbm_lambdarank": {
+   "NDCG@5": 0.7445108457051305,
+   "NDCG@10": 0.7678198113720996,
+   "Hit@3": 0.9285714285714286,
+   "MRR": 0.8456953169359184,
+   "students": 150
+  }
+ },
+ "test": {
+  "random": {
+   "NDCG@5": 0.04357202964911531,
+   "NDCG@10": 0.06000254427322345,
+   "Hit@3": 0.09302325581395349,
+   "MRR": 0.09528964487366072,
+   "students": 148
+  },
+  "m1_app (สูตรเดิมในแอป)": {
+   "NDCG@5": 0.5097499666382874,
+   "NDCG@10": 0.5286327609181773,
+   "Hit@3": 0.7286821705426356,
+   "MRR": 0.665575951479178,
+   "students": 148
+  },
+  "m1_raw (สูตรเดิมไม่ตัดเงื่อนไข)": {
+   "NDCG@5": 0.5195417779290018,
+   "NDCG@10": 0.574512295897801,
+   "Hit@3": 0.7054263565891473,
+   "MRR": 0.6829886620584295,
+   "students": 148
+  },
+  "logistic_regression": {
+   "NDCG@5": 0.688079273992009,
+   "NDCG@10": 0.7194062979137907,
+   "Hit@3": 0.8449612403100775,
+   "MRR": 0.7928618001292419,
+   "students": 148
+  },
+  "lightgbm_lambdarank": {
+   "NDCG@5": 0.7408624846363214,
+   "NDCG@10": 0.7676169377004145,
+   "Hit@3": 0.8837209302325582,
+   "MRR": 0.8374061769410607,
+   "students": 148
+  }
+ },
+ "lgbm_feature_importance_gain": {
+  "m1_hypothetical": 0.4888,
+  "n_fit_shifts": 0.1239,
+  "hourly_pay": 0.0591,
+  "skill_cat_sim": 0.0348,
+  "avail_hours_week": 0.0323,
+  "interest_cat_sim": 0.0319,
+  "fit_ratio": 0.0297,
+  "interest_score": 0.0277,
+  "pay_vs_cat": 0.0184,
+  "distance_km": 0.0166,
+  "sem_max": 0.014,
+  "frontline_affinity": 0.0128,
+  "sem_mean": 0.0127,
+  "sem_min": 0.0123,
+  "exact_ratio": 0.0118,
+  "n_school_free": 0.0113,
+  "n_interests": 0.01,
+  "online_x_interest": 0.0091,
+  "n_classes": 0.0061,
+  "n_skills": 0.0047,
+  "cat_1": 0.004,
+  "is_online": 0.0034,
+  "year": 0.0032,
+  "cat_10": 0.0028,
+  "n_job_skills": 0.0024,
+  "cat_8": 0.0019,
+  "cat_3": 0.0018,
+  "n_shifts": 0.0017,
+  "cat_5": 0.0017,
+  "cat_7": 0.0015,
+  "avail_weekend_only": 0.0014,
+  "conflict_only": 0.0012,
+  "is_campus": 0.001,
+  "major_mismatch": 0.0008,
+  "cat_0": 0.0007,
+  "cat_2": 0.0007,
+  "cat_6": 0.0006,
+  "cat_9": 0.0005,
+  "cat_4": 0.0004,
+  "missing_required_sem": 0.0002
+ },
+ "logreg_coef": {
+  "conflict_only": -2.7012,
+  "m1_hypothetical": 2.5946,
+  "sem_mean": -1.3416,
+  "pay_vs_cat": 1.2372,
+  "hourly_pay": -1.125,
+  "sem_max": 0.9758,
+  "exact_ratio": -0.9753,
+  "major_mismatch": -0.8562,
+  "skill_cat_sim": 0.5662,
+  "cat_9": -0.5492,
+  "cat_3": 0.525,
+  "cat_8": -0.5045,
+  "cat_10": 0.4877,
+  "frontline_affinity": -0.4698,
+  "cat_6": 0.4099,
+  "distance_km": -0.3487,
+  "cat_4": -0.3273,
+  "n_fit_shifts": 0.3159,
+  "interest_score": 0.255,
+  "online_x_interest": 0.2467,
+  "is_campus": -0.2457,
+  "sem_min": 0.2433,
+  "interest_cat_sim": -0.2431,
+  "is_online": 0.1698,
+  "n_job_skills": -0.1672,
+  "cat_5": -0.1602,
+  "cat_7": 0.1345,
+  "n_skills": -0.1189,
+  "cat_0": -0.1141,
+  "n_interests": -0.1054,
+  "year": 0.1027,
+  "n_shifts": -0.1003,
+  "n_school_free": -0.0873,
+  "cat_2": 0.0836,
+  "cat_1": -0.0802,
+  "avail_hours_week": -0.0721,
+  "fit_ratio": -0.0537,
+  "missing_required_sem": -0.0308,
+  "avail_weekend_only": -0.0259,
+  "n_classes": -0.0157
+ }
+}
