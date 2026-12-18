@@ -183,7 +183,11 @@ router.post("/ai-parse", requireRole("student"), async (req, res) => {
     }
 
     // 1) รูป: Typhoon OCR (ภาษาไทย รันในเครื่อง) → รหัสวิชา → REG
-    if (imageDataUrl && await scheduleOcr.ocrAvailable()) {
+    const ocrReady = imageDataUrl ? await scheduleOcr.ocrAvailable() : false;
+    if (imageDataUrl && !ocrReady && !process.env.GEMINI_API_KEY && !text) {
+      return res.status(503).json({ error: "ระบบอ่านรูปยังไม่พร้อมใช้งานตอนนี้ พิมพ์รหัสวิชาแทนได้ เช่น '254351 กลุ่ม 1'" });
+    }
+    if (imageDataUrl && ocrReady) {
       try {
         const ocrText = await scheduleOcr.ocrImage(imageDataUrl);
         await fromCourseCodes(ocrText + "\n" + text, "typhoon-ocr+reg");

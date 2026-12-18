@@ -46,3 +46,5 @@ docs/*
 
 # Blender mascot render output
 tools/mascot3d/out/
+node_modules
+data/reg-cache.json

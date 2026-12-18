@@ -36,8 +36,8 @@ h3{font-size:1.05rem}
 .nav-title{padding:3px 12px 10px;color:var(--muted);font-size:.8rem}
 .nav-link{text-align:left;display:flex;gap:11px;align-items:center;width:100%;min-height:46px;color:var(--color-text-muted)}
 .nav-link[aria-current=page]{background:var(--soft);color:var(--primary)}
-.icon{display:inline-flex;width:19px;height:19px;flex:none;vertical-align:middle}
-.icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icon{display:inline-flex;width:20px;height:20px;flex:none;vertical-align:middle}
+.icon svg{width:100%;height:100%;fill:currentColor;stroke:none}
 main{min-width:0}
 main:focus{outline:none}
 .pagehead{margin-bottom:20px}
@@ -503,7 +503,7 @@ h1, h2, h3, h4 { letter-spacing: normal; }
 .nav-icon { width: 31px; height: 31px; border-radius: 10px; background: var(--tile); color: var(--ink); }
 #nav .nav-link[aria-current=page] .nav-icon { background: var(--color-selection); color: var(--color-link); }
 .nav-link[aria-current=page] { background: var(--color-primary-soft); color: var(--orange-900); }
-.nav-link .icon svg { stroke-width: 1.85; }
+/* Phosphor duotone icons are fill-based; no stroke-width override needed */
 .primary:not(:disabled) {
   background: linear-gradient(140deg, var(--color-primary-hover), var(--color-primary-hover));
   color: var(--color-text-on-brand);
@@ -890,7 +890,7 @@ body[data-page="chat"] .app { column-gap:20px; }
   padding:7px 8px; border:1px solid var(--line); border-radius:10px;
 }
 .contact-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:9px; color:white; }
-.contact-icon svg { width:23px; height:23px; }
+.contact-icon > svg { width:23px; height:23px; }
 .contact-icon[data-channel="phone"] { background:var(--color-primary-hover); }
 .contact-icon[data-channel="line"] { background:var(--color-success); }
 .contact-icon[data-channel="facebook"] { background:var(--color-info); }

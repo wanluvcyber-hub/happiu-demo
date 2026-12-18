@@ -13,6 +13,8 @@ let filterSheetOpen = false; // phone bottom sheet on the job search page
 let page = state.signedIn ? "home" : "landing";
 let selected = {};
 let filters = emptyFilters();
+// REG timetable import panel: { status: "idle"|"working"|"done", step, previewUrl, fileName, courses, error }
+let scheduleImport = { status: "idle" };
 let employerId = Object.hasOwn(state.employers,state.demoEmployer) ? state.demoEmployer : "cafe";
 function applyServerState(serverState, user = null) {
   if (!serverState || typeof serverState !== "object") return;
@@ -80,7 +82,7 @@ const studentOwns = app => !!app && state.signedIn && role === "student" && app.
 const applicantName = app => app?.profile?.name || state.students[app?.student]?.name || "นิสิต";
 const canChat = app => studentOwns(app) || ownsApplication(app);
 const newId = prefix => prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,6);
-const icon = name => '<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24">' + icons[name] + '</svg></span>';
+const icon = name => '<span class="icon" aria-hidden="true"><svg viewBox="0 0 256 256">' + icons[name] + '</svg></span>';
 const statusIcons = {good:"check",wait:"clock",bad:"error",info:"info"};
 const tag = (label, kind="") => '<span class="tag ' + kind + '">' +
   (statusIcons[kind] ? icon(statusIcons[kind]) : "") + '<span>' + html(label) + '</span></span>';
@@ -1073,11 +1075,11 @@ function workplaceMap(job) {
 }
 
 const employerContactIcons = {
-  phone:'<path d="M8.5 4H5.9A1.9 1.9 0 0 0 4 6c.7 7.3 6.7 13.3 14 14a1.9 1.9 0 0 0 2-1.9v-2.6l-4-1.6-1.5 1.8a12.5 12.5 0 0 1-6.2-6.2L10.1 8 8.5 4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  phone:'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M223.94,174.08A48.33,48.33,0,0,1,176,216,136,136,0,0,1,40,80,48.33,48.33,0,0,1,81.92,32.06a8,8,0,0,1,8.3,4.8l21.13,47.2a8,8,0,0,1-.66,7.53L89.32,117a7.93,7.93,0,0,0-.54,7.81c8.27,16.93,25.77,34.22,42.75,42.41a7.92,7.92,0,0,0,7.83-.59l25-21.3a8,8,0,0,1,7.59-.69l47.16,21.13A8,8,0,0,1,223.94,174.08Z" opacity="0.2"/><path d="M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z"/></svg>',
   facebook:'<path fill="currentColor" d="M14 22v-8h2.7l.4-3H14V9.1c0-.9.25-1.5 1.55-1.5H17V4.9c-.45-.06-1.1-.15-2.35-.15-2.38 0-4 1.46-4 4.1V11H8v3h2.65v8z"/>',
   line:'<path fill="currentColor" d="M12 4C6.8 4 2.5 7.3 2.5 11.4c0 3.7 3.4 6.7 7.9 7.3.3.04.6.2.65.45.08.26-.02.68-.13 1.06-.12.5-.22 1.2.69.82 1.8-.77 9.9-5.68 9.9-9.63C21.5 7.3 17.2 4 12 4Z"/><text x="12" y="13.45" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.7" font-weight="800" fill="#067a35">LINE</text>',
   instagram:'<rect x="4.3" y="4.3" width="15.4" height="15.4" rx="4.3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="7.55" r="1" fill="currentColor"/>',
-  mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+  mail:'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,56l-96,88L32,56Z" opacity="0.2"/><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></svg>'
 };
 
 function employerContacts(id) {
@@ -1563,7 +1565,7 @@ function studentSchedule() {
     '<div class="schedule-tabs" role="group" aria-label="แสดงตาราง">' + tabs + '</div>' +
     '<div class="schedule-legend"><span><i class="study"></i> วิชาเรียน (ลากย้ายได้)</span><span><i class="job"></i> เวลาทำงานที่รับเข้าทำแล้ว</span></div>' +
     studentAgenda(student, work) +
-    HappiUTimetable2D.render2DTimetable(student, work, { mode }) +
+    HappiUTimetable2D.render2DTimetable(student, work, { mode, importState: scheduleImport }) +
     (work.length ? actions(navButton("ไปหน้าลงเวลาทำงานและรายได้","work","primary")) : callout("เวลาทำงานจะขึ้นบนตารางอัตโนมัติเมื่อผู้จ้างรับเข้าทำงานหรือคุณยืนยันข้อเสนอแล้ว","info"));
 }
 
@@ -1594,10 +1596,10 @@ function studentWork() {
       if (isResigned) {
         jobControls = tag("แจ้งลาออกแล้ว (เก็บประวัติรายได้ครบ)", "bad");
       } else if (activeSession) {
-        jobControls = '<button type="button" class="primary" data-action="photo-check-out" data-id="' + html(activeSession.id) + '"><img class="icon-3d-btn" src="img/icons-3d/camera-checkin.png" alt="">ถ่ายรูปเช็กเอาต์ (ออกงาน)</button>';
+        jobControls = '<button type="button" class="primary" data-action="photo-check-out" data-id="' + html(activeSession.id) + '">' + icon("camera") + 'ถ่ายรูปเช็กเอาต์ (ออกงาน)</button>';
       } else {
         jobControls =
-          '<button type="button" class="primary" data-action="photo-check-in" data-id="' + html(app.id) + '"><img class="icon-3d-btn" src="img/icons-3d/camera-checkin.png" alt="">ถ่ายรูปเช็กอินรอบใหม่ (เข้างาน)</button>' +
+          '<button type="button" class="primary" data-action="photo-check-in" data-id="' + html(app.id) + '">' + icon("camera") + 'ถ่ายรูปเช็กอินรอบใหม่ (เข้างาน)</button>' +
           button("แจ้งลาออก", "resign-job", "danger", app.id);
       }
 
@@ -1624,7 +1626,7 @@ function studentWork() {
               (ws.checkOutAt ? '<p class="helper">รวม ' + html(ws.hours) + ' ชม. · ยอดรอบนี้ <strong>' + html(currency(ws.amount)) + '</strong></p>' : '<p class="helper">เมื่อเลิกงานให้กดปุ่ม "ถ่ายรูปเช็กเอาต์" เพื่อสรุปชั่วโมงและส่งให้ผู้จ้างรับรอง</p>') +
               (ws.note ? '<p class="helper">หมายเหตุ: ' + html(ws.note) + '</p>' : '') +
               photoThumbs +
-              (hasSlip ? '<div class="actions"><button type="button" class="secondary" data-action="view-payment-slip" data-id="' + html(ws.paymentProof) + '"><img class="icon-3d-btn" src="img/icons-3d/pay-wallet.png" alt="">ดูสลิปโอนเงิน</button></div>' : '') +
+              (hasSlip ? '<div class="actions"><button type="button" class="secondary" data-action="view-payment-slip" data-id="' + html(ws.paymentProof) + '">' + icon("receipt") + 'ดูสลิปโอนเงิน</button></div>' : '') +
             '</article>';
           }).join("") + '</div>'
         : '<p class="helper">ยังไม่มีประวัติเช็กอิน กด "ถ่ายรูปเช็กอินรอบใหม่" เมื่อเริ่มงาน</p>';
@@ -1921,7 +1923,7 @@ function employerApps() {
     }).join("") : empty("ยังไม่มีผู้สมัคร","ใบสมัครจะปรากฏเมื่อมีนิสิตสมัครประกาศของร้านคุณ"));
 }
 const chatTimeFormat = new Intl.DateTimeFormat("th-TH", {hour:"2-digit", minute:"2-digit"});
-const chatGlyph = '<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.8 7.8 0 0 1-8 7.6H5l1.3-3.6A7 7 0 0 1 4 11.5a8 8 0 0 1 16 0Z"/><path d="M8.5 11.5h7"/></svg></span>';
+const chatGlyph = '<span class="icon" aria-hidden="true"><svg viewBox="0 0 256 256"><path d="M224,128A96,96,0,0,1,79.93,211.11h0L42.54,223.58a8,8,0,0,1-10.12-10.12l12.47-37.39h0A96,96,0,1,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-4-1.08,7.85,7.85,0,0,0-2.53.42L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Zm40-104a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,144Z"/></svg></span>';
 
 function chatContact(app) {
   if (role === "employer") {
@@ -2157,9 +2159,9 @@ function employerWork() {
             const roundNo = sessions.length - idx;
             const hasSlip = validPhoto(ws.paymentProof);
             let controls = "";
-            if (ws.status === "pending_approval") controls = '<button type="button" class="primary" data-action="approve-session" data-id="' + html(ws.id) + '"><img class="icon-3d-btn" src="img/icons-3d/step-verified.png" alt="">รับรองชั่วโมงรอบนี้</button>';
-            if (ws.status === "approved") controls = '<button type="button" class="secondary" data-action="pay-session" data-id="' + html(ws.id) + '"><img class="icon-3d-btn" src="img/icons-3d/pay-wallet.png" alt="">บันทึกการจ่ายรอบนี้</button>';
-            if (ws.status === "paid" && hasSlip) controls = '<button type="button" class="secondary" data-action="view-payment-slip" data-id="' + html(ws.paymentProof) + '"><img class="icon-3d-btn" src="img/icons-3d/pay-wallet.png" alt="">ดูสลิปโอนเงิน</button>';
+            if (ws.status === "pending_approval") controls = '<button type="button" class="primary" data-action="approve-session" data-id="' + html(ws.id) + '">' + icon("sealCheck") + 'รับรองชั่วโมงรอบนี้</button>';
+            if (ws.status === "approved") controls = '<button type="button" class="secondary" data-action="pay-session" data-id="' + html(ws.id) + '">' + icon("wallet") + 'บันทึกการจ่ายรอบนี้</button>';
+            if (ws.status === "paid" && hasSlip) controls = '<button type="button" class="secondary" data-action="view-payment-slip" data-id="' + html(ws.paymentProof) + '">' + icon("receipt") + 'ดูสลิปโอนเงิน</button>';
             return '<article class="work-session-item">' +
               '<div class="work-session-top"><strong>รอบที่ ' + roundNo + ' · เข้า ' + html(formatSessionClock(ws.checkInAt)) + (ws.checkOutAt ? ' → ออก ' + html(formatSessionClock(ws.checkOutAt)) : ' (กำลังทำงานอยู่)') + '</strong>' +
               badge(sessionStatusLabels[ws.status] || ["บันทึกแล้ว",""]) + '</div>' +
@@ -2402,7 +2404,7 @@ function privacyPage() {
     '</div>') + '<div class="actions">' + navButton("กลับ", state.signedIn ? "home" : "login") + '</div>';
 }
 function deleteAccountSection() {
-  return '<details class="profile-section panel"><summary>' + icon("x") +
+  return '<details class="profile-section panel"><summary>' + icon("trash") +
     '<span><strong>ลบบัญชี</strong><small>ลบบัญชีและข้อมูลทั้งหมดของคุณออกจากระบบถาวร</small></span></summary>' +
     callout("ลบแล้วกู้คืนไม่ได้ ใบสมัคร ประวัติงาน แชต และรูปที่อัปโหลดจะถูกลบทั้งหมด","bad") +
     form("delete-account",
@@ -2871,31 +2873,39 @@ const forms = {
   "tutor-editor": saveTutor,
   "tutor-contact": requestTutor,
   "tutor-review": submitTutorReview,
-  async "ai-schedule"(data, error, formEl) {
-    if (role !== "student" || !state.signedIn) return;
+  async "ai-schedule"(data, error) {
+    if (role !== "student" || !state.signedIn || scheduleImport.status === "working") return;
     const text = String(data.get("text") || "").trim();
     const mode = String(data.get("mode") || "merge");
     const imgFile = data.get("scheduleImage");
-    const submitBtn = formEl?.querySelector('button[type="submit"]');
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = imgFile?.name ? "AI กำลังอ่านรูป (ประมาณ 30 วินาที)..." : "AI กำลังวิเคราะห์..."; }
+    const hasImage = Boolean(imgFile?.name);
+    if (!hasImage && !text) return error("แนบรูปตารางเรียน หรือพิมพ์รหัสวิชาอย่างน้อย 1 วิชา");
+    let imageDataUrl = "";
     try {
-      const imageDataUrl = imgFile?.name ? await upscaleForOcr(await fileToDataUrl(imgFile, 6 * 1024 * 1024)) : "";
-      const res = await HappiUApi.aiParseSchedule({ text, imageDataUrl, mode });
-      applyServerState(res.state);
-      render(false);
-      const courses = Array.isArray(res.courses) ? res.courses : [];
-      if (courses.length) {
-        const review = courses.filter(c => c.needsReview).map(c => c.code + " (มี " + c.sections.length + " กลุ่ม ใส่กลุ่ม " + c.section + ")");
-        const missing = Array.isArray(res.notFound) && res.notFound.length ? " · ไม่พบใน REG: " + res.notFound.join(", ") : "";
-        announce("เพิ่ม " + courses.length + " วิชา (" + res.addedCount + " คาบ) ด้วยวันเวลาจริงจาก REG มน." +
-          (review.length ? " · โปรดตรวจกลุ่มเรียน: " + review.join(", ") : "") + missing);
-      } else {
-        announce("AI เพิ่ม " + res.addedCount + " วิชาลงตารางแล้ว (ลากวางจัดใหม่ได้)");
-      }
+      imageDataUrl = hasImage ? await fileToDataUrl(imgFile, 6 * 1024 * 1024) : "";
     } catch (err) {
-      error(err.message || "AI วิเคราะห์ตารางเรียนไม่สำเร็จ");
+      return error(err.message);
+    }
+    scheduleImport = { status: "working", hasImage, step: hasImage ? "read" : "reg", previewUrl: imageDataUrl,
+      fileName: imgFile?.name || "", fileSize: hasImage ? Math.max(1, Math.round(imgFile.size / 1024)) + " KB" : "" };
+    render(false);
+    // OCR is the slow part (~20–30 s); move to the REG step near the end so progress reflects the real pipeline.
+    const regTimer = hasImage ? setTimeout(() => {
+      if (scheduleImport.status === "working") { scheduleImport = { ...scheduleImport, step: "reg" }; if (page === "schedule") render(false); }
+    }, 18000) : null;
+    try {
+      const res = await HappiUApi.aiParseSchedule({ text, imageDataUrl: hasImage ? await upscaleForOcr(imageDataUrl) : "", mode });
+      applyServerState(res.state);
+      const courses = Array.isArray(res.courses) ? res.courses : [];
+      scheduleImport = { status: "done", courses: courses.length ? courses : [], addedCount: res.addedCount, notFound: res.notFound || [] };
+      if (!courses.length) scheduleImport = { status: "idle" };
+      render(false);
+      announce("เพิ่มลงตารางเรียนแล้ว " + (courses.length ? courses.length + " วิชา" : res.addedCount + " คาบ"));
+    } catch (err) {
+      scheduleImport = { status: "idle", error: err.message || "นำเข้าตารางเรียนไม่สำเร็จ ลองพิมพ์รหัสวิชาแทน" };
+      render(false);
     } finally {
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = '<img class="icon-3d-btn" src="img/icons-3d/ai-sparkle.png" alt="">ให้ AI สร้างตารางเรียน'; }
+      clearTimeout(regTimer);
     }
   },
   async "add-schedule-class"(data, error) {
@@ -3213,6 +3223,11 @@ const operations = {
   },
   "setup-step-back"() {
     go("recommendation-setup", { ...selected, setupStep: 1 });
+  },
+  "schedule-import-reset"() {
+    scheduleImport = { status: "idle" };
+    render(false);
+    main.querySelector('[data-tt-import-drop] input')?.focus();
   },
   async "dismiss-skills-banner"() {
     if (role !== "student" || !state.signedIn) return;
@@ -3735,6 +3750,11 @@ const operations = {
   "pause-report":id=>actionForm("ระงับประกาศ","ประกาศจะหายจากหน้าหางาน และผู้แจ้งเห็นผลการตรวจ","pause-report",id,"เหตุผลที่ระงับ"),
   "close-dialog":()=>dialog.close(),
 };
+// REG import drop zone lives outside the timetable grid, so listen at document level.
+document.addEventListener("change", event => {
+  const fileInput = event.target.closest?.("[data-tt-file-input]");
+  if (fileInput) window.HappiUTimetable2D?.updateDropPreview(fileInput);
+});
 document.addEventListener("click",event=>{
   if (page === "chat" && chatNavOpen && !event.target.closest("#nav") && !event.target.closest("#nav-toggle")) {
     chatNavOpen = false;

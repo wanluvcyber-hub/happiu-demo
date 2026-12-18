@@ -362,7 +362,7 @@
 
   /* ---------- Schedule: day agenda replaces the 7-column grid ---------- */
   .schedule-agenda { display: block; margin-bottom: 8px; }
-  body[data-page="schedule"] main > :is(.schedule-tabs, .schedule-legend, .tt2d-hint-bar, .tt2d-scroll) { display: none !important; }
+  body[data-page="schedule"] main > :is(.schedule-tabs, .schedule-legend, .tt2d-grid-head, .tt2d-scroll) { display: none !important; }
   .agenda-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   .agenda-day {
     display: flex; flex-direction: column; align-items: center; gap: 5px;

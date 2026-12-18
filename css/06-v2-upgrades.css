@@ -1233,8 +1233,7 @@ dialog#dialog:has(.photo-checkin-modal) {
 }
 
 .tt2d-ai-panel {
-  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-surface) 42%) !important;
-  border-color: rgba(234, 88, 12, 0.2) !important;
+  background: var(--color-surface) !important;
 }
 
 .tt2d-card-header {
@@ -1446,6 +1445,65 @@ dialog#dialog:has(.photo-checkin-modal) {
   border-radius: 13px !important;
 }
 
+/* ---- REG timetable import (drop zone → steps → result) ---- */
+.tt2d-drop {
+  position: relative;
+  display: block;
+  padding: 18px 16px;
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: 14px;
+  background: var(--color-surface-sunken);
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+@media (hover:hover) and (pointer:fine){.tt2d-drop:hover{ border-color: var(--color-primary); }}
+.tt2d-drop:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.tt2d-drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.tt2d-drop-empty { display: grid; gap: 4px; text-align: center; }
+.tt2d-drop-empty strong { font-size: .95rem; color: var(--color-text); }
+.tt2d-drop-empty span { font-size: .8rem; color: var(--color-text-subtle); }
+.tt2d-drop-filled { display: none; align-items: center; gap: 12px; }
+.tt2d-drop.has-file { border-style: solid; border-color: color-mix(in srgb, var(--sage-500) 55%, transparent); background: var(--sage-50); padding: 10px; }
+.tt2d-drop.has-file .tt2d-drop-empty { display: none; }
+.tt2d-drop.has-file .tt2d-drop-filled { display: flex; }
+.tt2d-import-thumb {
+  flex: none; width: 76px; height: 56px; object-fit: cover; object-position: top left;
+  border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-surface);
+}
+.tt2d-drop-meta { display: grid; gap: 2px; min-width: 0; }
+.tt2d-drop-meta strong { font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt2d-drop-ok { font-size: .8rem; font-weight: 700; color: var(--sage-700); }
+.tt2d-drop-ok::before { content: "✓ "; }
+.tt2d-drop-change { font-size: .78rem; color: var(--color-text-subtle); }
+.tt2d-import-error:not(:empty) { color: var(--color-danger, #b42318); font-size: .85rem; }
+
+.tt2d-import-working { display: grid; gap: 16px; }
+.tt2d-import-file { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; background: var(--color-surface-sunken); }
+.tt2d-import-file div { display: grid; gap: 2px; min-width: 0; }
+.tt2d-import-file strong { font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt2d-import-file span { font-size: .78rem; color: var(--color-text-subtle); }
+.tt2d-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.tt2d-steps li { display: flex; align-items: flex-start; gap: 10px; font-size: .9rem; color: var(--color-text-subtle); }
+.tt2d-steps li small { display: block; font-size: .78rem; color: var(--color-text-subtle); font-weight: 400; }
+.tt2d-step-dot { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--color-border-strong); }
+.tt2d-steps li.is-done { color: var(--color-text); }
+.tt2d-steps li.is-done .tt2d-step-dot { border-color: var(--sage-500); background: var(--sage-500) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/12px no-repeat; }
+.tt2d-steps li.is-active { color: var(--color-text); font-weight: 600; }
+.tt2d-steps li.is-active .tt2d-step-dot { border-color: var(--color-primary); border-right-color: transparent; animation: tt2d-spin .9s linear infinite; }
+@keyframes tt2d-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tt2d-steps li.is-active .tt2d-step-dot { animation: none; border-right-color: var(--color-primary); } }
+
+.tt2d-import-done { display: grid; gap: 12px; }
+.tt2d-import-summary { margin: 0; font-size: .92rem; }
+.tt2d-import-summary strong { color: var(--sage-700); }
+.tt2d-import-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden; }
+.tt2d-import-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; padding: 9px 12px; font-size: .85rem; }
+.tt2d-import-list li + li { border-top: 1px solid var(--color-border); }
+.tt2d-import-code { font-variant-numeric: tabular-nums; font-weight: 700; }
+.tt2d-import-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted); }
+.tt2d-import-sec { font-size: .78rem; color: var(--color-text-subtle); white-space: nowrap; }
+.tt2d-import-sec.needs-review { color: var(--color-warning); font-weight: 600; }
+
 .tt2d-hint-bar {
   padding: 10px 14px;
   border-radius: 12px;
@@ -1466,8 +1524,8 @@ dialog#dialog:has(.photo-checkin-modal) {
 
 .tt2d-grid {
   display: grid;
-  grid-template-columns: 72px repeat(7, minmax(128px, 1fr));
-  min-width: 960px;
+  grid-template-columns: 64px repeat(var(--tt-days, 7), minmax(132px, 1fr));
+  min-width: calc(64px + var(--tt-days, 7) * 132px);
 }
 
 .tt2d-day-header {
@@ -1502,22 +1560,26 @@ dialog#dialog:has(.photo-checkin-modal) {
 .tt2d-hour-label {
   display: flex;
   align-items: flex-start;
-  justify-content: center;
-  padding-top: 4px;
-  font-size: 0.76rem;
+  justify-content: flex-end;
+  padding: 0 10px 0 0;
+  font-size: 0.75rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-subtle);
-  border-bottom: 1px dashed rgba(15, 23, 42, 0.08);
   box-sizing: border-box;
+  transform: translateY(-0.6em);
 }
+.tt2d-hour-label:first-child { transform: none; padding-top: 4px; }
 
 .tt2d-day-body {
   position: relative;
-  border-right: 1px solid rgba(15, 23, 42, 0.06);
+  border-right: 1px solid var(--color-border);
 }
 
+/* hour lines solid, half-hour hairline dashed */
 .tt2d-cell {
-  border-bottom: 1px dashed rgba(15, 23, 42, 0.07);
+  border-bottom: 1px solid var(--color-border);
+  background-image: linear-gradient(to bottom, transparent calc(50% - 0.5px), color-mix(in srgb, var(--color-border) 55%, transparent) calc(50% - 0.5px), color-mix(in srgb, var(--color-border) 55%, transparent) calc(50% + 0.5px), transparent calc(50% + 0.5px));
   box-sizing: border-box;
   transition: background-color 140ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
@@ -1530,32 +1592,62 @@ dialog#dialog:has(.photo-checkin-modal) {
 
 .tt2d-block {
   position: absolute;
-  left: 4px;
-  right: 4px;
-  border-radius: 10px;
-  padding: 5px 7px;
+  left: 3px;
+  right: 3px;
+  border-radius: 8px;
+  padding: 6px 8px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   font-size: 0.76rem;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
   z-index: 2;
 }
 
+/* One hue per course (like highlighting a REG printout). Tint + full hairline border, dark text in the same hue. */
 .tt2d-block.is-study {
+  --h: 250;
   cursor: grab;
-  border-left: 4px solid var(--color-info);
-  background: var(--color-info-bg);
-  color: var(--color-info);
-  transition: transform 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), opacity 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  background: oklch(95.5% 0.035 var(--h));
+  border: 1px solid oklch(84% 0.07 var(--h));
+  color: oklch(34% 0.09 var(--h));
+  transition: transform 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), opacity 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 150ms ease;
 }
+.tt2d-block.is-study.tone-0 { --h: 255; }
+.tt2d-block.is-study.tone-1 { --h: 300; }
+.tt2d-block.is-study.tone-2 { --h: 155; }
+.tt2d-block.is-study.tone-3 { --h: 25; }
+.tt2d-block.is-study.tone-4 { --h: 85; }
+.tt2d-block.is-study.tone-5 { --h: 200; }
+.tt2d-block.is-study.tone-6 { --h: 345; }
+.tt2d-block.is-study.tone-7 { --h: 120; }
+@media (hover:hover) and (pointer:fine){.tt2d-block.is-study:hover{ box-shadow: 0 2px 8px oklch(40% 0.08 var(--h) / 0.18); }}
 
-.tt2d-block.is-study.tone-1 { background: var(--color-info-bg); border-left-color: var(--color-info); color: var(--color-info); }
-.tt2d-block.is-study.tone-2 { background: var(--color-bg); border-left-color: var(--color-info); color: var(--color-info); }
-.tt2d-block.is-study.tone-3 { background: var(--color-surface-sunken); border-left-color: var(--orange-700); color: var(--orange-900); }
-.tt2d-block.is-study.tone-4 { background: var(--color-bg); border-left-color: var(--orange-500); color: var(--color-warning); }
-.tt2d-block.is-study.tone-5 { background: var(--color-bg); border-left-color: var(--sage-500); color: var(--color-accent); }
+.tt2d-code {
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.tt2d-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: oklch(26% 0.07 var(--h, 250));
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tt2d-block.is-tall .tt2d-title { -webkit-line-clamp: 2; }
+.tt2d-meta {
+  margin-top: auto;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .tt2d-block.is-study.is-dragging {
   opacity: 0.45;
@@ -1569,22 +1661,19 @@ dialog#dialog:has(.photo-checkin-modal) {
 }
 
 .tt2d-block.is-study.is-just-placed {
-  animation: tt2d-land 280ms var(--ease-spring, cubic-bezier(0.34, 1.35, 0.64, 1)) both;
+  animation: tt2d-land 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tt2d-block.is-study.is-dragging {
-    transform: none;
-  }
-  .tt2d-block.is-study.is-just-placed {
-    animation: none;
-    outline: 2px solid var(--color-focus);
-  }
+  .tt2d-block.is-study.is-dragging { transform: none; }
+  .tt2d-block.is-study.is-just-placed { animation: none; outline: 2px solid var(--color-focus); }
 }
 
+.tt2d-block.is-job .tt2d-title { -webkit-line-clamp: 2; }
 .tt2d-block.is-job {
-  border-left: 4px solid var(--color-focus);
-  background: var(--color-bg);
+  --h: 45;
+  background: var(--color-primary-soft, var(--orange-100));
+  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
   color: var(--orange-900);
   z-index: 3;
 }
@@ -1599,53 +1688,55 @@ dialog#dialog:has(.photo-checkin-modal) {
 .tt2d-time {
   font-weight: 700;
   font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.tt2d-title {
-  font-size: 0.78rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tt2d-meta {
-  font-size: 0.68rem;
-  opacity: 0.8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
+/* Move / delete appear on hover or keyboard focus; always visible on touch screens. */
 .tt2d-block-actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
   display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease;
 }
+.tt2d-block:hover .tt2d-block-actions,
+.tt2d-block:focus-within .tt2d-block-actions { opacity: 1; }
+@media (hover: none) { .tt2d-block-actions { opacity: 1; } }
 
 .tt2d-move,
 .tt2d-del {
   border: 0;
-  background: rgba(15, 23, 42, 0.12);
+  background: oklch(99% 0.01 var(--h, 250) / 0.92);
   color: inherit;
   width: 24px;
   height: 24px;
   min-width: 24px;
   min-height: 24px !important;
-  border-radius: 50%;
+  border-radius: 6px;
   padding: 0;
-  font-size: 0.78rem;
-  line-height: 1;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 1px 2px oklch(30% 0.05 var(--h, 250) / 0.18);
 }
+.tt2d-move svg, .tt2d-del svg { width: 14px; height: 14px; }
+@media (hover:hover) and (pointer:fine){.tt2d-move:hover,.tt2d-del:hover{ background: var(--color-surface); }}
+.tt2d-del:hover { color: var(--color-danger); }
 
-@media (hover:hover) and (pointer:fine){.tt2d-move:hover,.tt2d-del:hover{
-  background: rgba(15, 23, 42, 0.22);
-}}
+/* Section head above the grid (replaces the old tip banner) */
+.tt2d-grid-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 28px 0 10px;
+}
+.tt2d-grid-head h2 { margin: 0; font-size: 1.05rem; }
+.tt2d-grid-head p { margin: 0; font-size: 0.82rem; color: var(--color-text-subtle); }
 
 .tt2d-file-picker:has(input:focus-visible),
 .photo-upload-btn:has(input:focus-visible) {

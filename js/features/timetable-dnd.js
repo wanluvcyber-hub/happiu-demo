@@ -3,8 +3,8 @@
   const DAYS = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
   const SHORT_DAYS = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
   const START_HOUR = 8;
-  const END_HOUR = 21; // 08:00 - 21:00
-  const ROW_HEIGHT = 48; // px per hour
+  const END_HOUR = 16; // default 08:00–17:00; grows to fit later classes/shifts
+  const ROW_HEIGHT = 60; // px per hour (a 2-hour class fits code, 2-line name and room)
   let lastPlaced = null;
 
   function toMin(hhmm) {
@@ -24,7 +24,90 @@
     return root.HappiUUtils.escapeHtml(v);
   }
 
-  function render2DTimetable(student, workList, { mode = "all" } = {}) {
+
+  // ---- REG import panel: idle form → working (steps) → done (courses added) ----
+  const IMPORT_STEPS = [
+    ["upload", "อัปโหลดรูปแล้ว"],
+    ["read", "อ่านรหัสวิชาจากรูป"],
+    ["reg", "ดึงวัน เวลา ห้อง จาก REG มน."]
+  ];
+  function importThumb(st) {
+    return st?.previewUrl
+      ? `<img class="tt2d-import-thumb" src="${esc(st.previewUrl)}" alt="รูปตารางเรียนที่แนบ">`
+      : "";
+  }
+  function importPanelBody(st) {
+    const state = st || { status: "idle" };
+    if (state.status === "working") {
+      const steps = IMPORT_STEPS.filter(([id]) => state.hasImage || id === "reg");
+      const order = steps.map(([id]) => id);
+      const current = order.indexOf(state.step || order[0]);
+      return `
+        <div class="tt2d-import-working" role="status" aria-live="polite">
+          ${state.hasImage ? `<div class="tt2d-import-file">${importThumb(state)}<div><strong>${esc(state.fileName || "รูปตารางเรียน")}</strong><span>${esc(state.fileSize || "")}</span></div></div>` : ""}
+          <ol class="tt2d-steps">
+            ${steps.map(([id, label], i) => `
+              <li class="${i < current ? "is-done" : i === current ? "is-active" : ""}">
+                <span class="tt2d-step-dot" aria-hidden="true"></span>
+                <span>${esc(label)}${i === current && id === "read" ? '<small>ใช้เวลาประมาณ 20–30 วินาที</small>' : ""}</span>
+              </li>`).join("")}
+          </ol>
+        </div>`;
+    }
+    if (state.status === "done") {
+      const courses = Array.isArray(state.courses) ? state.courses : [];
+      const notFound = Array.isArray(state.notFound) ? state.notFound : [];
+      return `
+        <div class="tt2d-import-done" role="status">
+          <p class="tt2d-import-summary"><strong>เพิ่มลงตารางแล้ว ${courses.length} วิชา</strong> · ${esc(state.addedCount || 0)} คาบ</p>
+          <ul class="tt2d-import-list">
+            ${courses.map(c => `
+              <li>
+                <span class="tt2d-import-code">${esc(c.code)}</span>
+                <span class="tt2d-import-name">${esc(c.name)}</span>
+                <span class="tt2d-import-sec${c.needsReview ? " needs-review" : ""}">กลุ่ม ${esc(c.section)}${c.needsReview ? " · โปรดตรวจ" : ""}</span>
+              </li>`).join("")}
+          </ul>
+          ${notFound.length ? `<p class="helper">ไม่พบใน REG: ${esc(notFound.join(", "))}</p>` : ""}
+          <button type="button" class="secondary" data-action="schedule-import-reset">นำเข้ารูปอื่น</button>
+        </div>`;
+    }
+    return `
+      <form class="tt2d-tool-form" data-form="ai-schedule">
+        <label class="tt2d-drop" data-tt-import-drop>
+          <input type="file" name="scheduleImage" accept="image/jpeg,image/png,image/webp" data-tt-file-input>
+          <span class="tt2d-drop-empty">
+            <strong>แนบรูปตารางเรียน</strong>
+            <span>ภาพหน้าจอจากหน้าตารางเรียน/สอบของ REG · PNG หรือ JPG</span>
+          </span>
+          <span class="tt2d-drop-filled">
+            <img class="tt2d-import-thumb" alt="" data-tt-file-thumb>
+            <span class="tt2d-drop-meta">
+              <span class="tt2d-drop-ok">แนบรูปแล้ว</span>
+              <strong data-tt-file-name></strong>
+              <span class="tt2d-drop-change">แตะเพื่อเปลี่ยนรูป</span>
+            </span>
+          </span>
+        </label>
+        <div class="tt2d-field-block">
+          <label class="tt2d-label" for="tt2d-ai-text">หรือพิมพ์รหัสวิชา (บรรทัดละวิชา)</label>
+          <textarea id="tt2d-ai-text" name="text" rows="3" maxlength="2000" placeholder="254351 กลุ่ม 1&#10;254361 กลุ่ม 1"></textarea>
+        </div>
+        <div class="tt2d-field-block">
+          <label class="tt2d-label" for="tt2d-ai-mode">เพิ่มลงตารางแบบ</label>
+          <select id="tt2d-ai-mode" name="mode">
+            <option value="merge">เพิ่มต่อจากตารางเดิม</option>
+            <option value="replace">แทนที่ตารางเรียนเดิมทั้งหมด</option>
+          </select>
+        </div>
+        <div class="tt2d-form-footer">
+          <button type="submit" class="primary tt2d-submit-btn">นำเข้าตารางเรียน</button>
+          <p class="helper tt2d-import-error" role="alert" data-form-error>${esc(state.error || "")}</p>
+        </div>
+      </form>`;
+  }
+
+  function render2DTimetable(student, workList, { mode = "all", importState = null } = {}) {
     const schedule = Array.isArray(student?.schedule) ? student.schedule : [];
     const courseCodes = [...new Set(schedule.map(l => l.code || l.course))];
     let startHour = START_HOUR;
@@ -51,7 +134,13 @@
 
     const activePlacedKey = lastPlaced && Date.now() - lastPlaced.at < 1500 ? lastPlaced.key : null;
 
-    const dayColumnsHtml = DAYS.map((day, dIdx) => {
+    const busyDays = new Set([
+      ...(mode !== "job" ? schedule.map(item => item.day) : []),
+      ...(mode !== "study" ? (workList || []).map(({ shift }) => shift?.day) : [])
+    ]);
+    const visibleDays = DAYS.filter((d, i) => i < 5 || busyDays.has(d));
+    const dayColumnsHtml = visibleDays.map(day => {
+      const dIdx = DAYS.indexOf(day);
       // Background drop cells per hour
       const cellsHtml = hoursRange
         .map(h => `<div class="tt2d-cell" data-tt-drop data-day="${esc(day)}" data-hour="${h}" style="height:${ROW_HEIGHT}px" title="วางวิชาลงวัน${esc(day)} เวลา ${String(h).padStart(2, "0")}:00"></div>`)
@@ -67,23 +156,22 @@
               const toM = Math.min((endHour + 1) * 60, Math.max(fromM + 30, toMin(item.end)));
               const top = ((fromM - startHour * 60) / 60) * ROW_HEIGHT;
               const height = Math.max(32, ((toM - fromM) / 60) * ROW_HEIGHT - 4);
-              const toneIdx = Math.max(0, courseCodes.indexOf(item.code || item.course)) % 6;
+              const toneIdx = Math.max(0, courseCodes.indexOf(item.code || item.course)) % 8;
               const blockKey = `${day}|${item.start}|${item.end}|${item.course}`;
               const placedCls = activePlacedKey && blockKey === activePlacedKey ? " is-just-placed" : "";
+              const tall = height >= 84;
               return `
-                <div class="tt2d-block is-study tone-${toneIdx}${placedCls}" draggable="true"
+                <div class="tt2d-block is-study tone-${toneIdx}${tall ? " is-tall" : ""}${placedCls}" draggable="true"
                      data-tt-drag-index="${idx}"
                      style="top:${top + 2}px;height:${height}px"
-                     title="ลากหรือกดปุ่มย้ายเพื่อเปลี่ยนวันหรือเวลาเรียน">
-                  <div class="tt2d-block-head">
-                    <span class="tt2d-time"><span class="sr-only">วัน${esc(day)} </span>${esc(item.start)}–${esc(item.end)}</span>
-                    <span class="tt2d-block-actions">
-                      <button type="button" class="tt2d-move" data-tt-move-index="${idx}" aria-label="ย้ายวันหรือเวลาวิชา ${esc(item.course)}" title="ย้ายวัน/เวลา (รองรับคีย์บอร์ด)">⇄</button>
-                      <button type="button" class="tt2d-del" data-tt-delete-index="${idx}" aria-label="ลบวิชา ${esc(item.course)}" title="ลบวิชานี้">×</button>
-                    </span>
-                  </div>
+                     title="${esc(item.course)} · ${esc(item.start)}–${esc(item.end)}${item.room ? " · " + esc(item.room) : ""}">
+                  <span class="tt2d-code"><span class="sr-only">วัน${esc(day)} </span>${esc(item.code && item.code !== "COURSE" ? item.code : item.start + "–" + item.end)}</span>
                   <strong class="tt2d-title">${esc(item.course)}</strong>
-                  ${item.room || item.code ? `<span class="tt2d-meta">${esc([item.code, item.room].filter(Boolean).join(" · "))}</span>` : ""}
+                  ${item.room ? `<span class="tt2d-meta">${esc(item.room)}</span>` : ""}
+                  <span class="tt2d-block-actions">
+                    <button type="button" class="tt2d-move" data-tt-move-index="${idx}" aria-label="ย้ายวันหรือเวลาวิชา ${esc(item.course)}" title="ย้ายวัน/เวลา"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3 2 6l3 3M2 6h9M11 7l3 3-3 3M14 10H5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    <button type="button" class="tt2d-del" data-tt-delete-index="${idx}" aria-label="ลบวิชา ${esc(item.course)}" title="ลบวิชานี้"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+                  </span>
                 </div>
               `;
             });
@@ -125,41 +213,12 @@
 
     const aiToolsHtml = `
       <div class="tt2d-tools-grid">
-        <section class="panel tt2d-tool-card tt2d-ai-panel">
+        <section class="panel tt2d-tool-card tt2d-ai-panel" aria-labelledby="tt2d-import-title">
           <div class="tt2d-card-header">
-            <h2 class="heading-with-3d"><img class="icon-3d-lg" src="img/icons-3d/ai-sparkle.png" alt="">สร้างตารางเรียนด้วย AI</h2>
-            <p class="helper">อัปโหลดรูปตารางเรียนจาก REG หรือพิมพ์รหัสวิชา ระบบจะดึงวันเวลาจริงจาก REG มน. ให้</p>
+            <h2 id="tt2d-import-title">นำเข้าตารางเรียนจาก REG</h2>
+            <p class="helper">แนบภาพหน้าจอตารางเรียนจาก REG ระบบจะอ่านรหัสวิชา แล้วใส่วัน เวลา และห้องตามข้อมูลของมหาวิทยาลัยให้</p>
           </div>
-          <form class="tt2d-tool-form" data-form="ai-schedule">
-            <div class="tt2d-field-block">
-              <div class="tt2d-label-row">
-                <label class="tt2d-label" for="tt2d-ai-text">ข้อความตารางเรียน</label>
-                <button type="button" class="tt2d-sample-btn" data-tt-fill-sample>ใส่ตัวอย่างข้อความ</button>
-              </div>
-              <textarea id="tt2d-ai-text" name="text" rows="4" maxlength="2000" placeholder="พิมพ์รหัสวิชา เช่น&#10;254351 กลุ่ม 1&#10;254361 กลุ่ม 1&#10;หรือ: จันทร์ 09:00-11:00 แคลคูลัส 1 ห้อง SC2101"></textarea>
-            </div>
-            <div class="tt2d-ai-row">
-              <div class="tt2d-field-block">
-                <span class="tt2d-label">รูปตารางเรียน (ถ้ามี)</span>
-                <label class="tt2d-file-picker">
-                  <input type="file" name="scheduleImage" accept="image/jpeg,image/png,image/webp" data-tt-file-input>
-                  <span class="tt2d-file-btn">เลือกรูป</span>
-                  <span class="tt2d-file-name" data-tt-file-name>ยังไม่ได้เลือกไฟล์</span>
-                </label>
-              </div>
-              <div class="tt2d-field-block">
-                <label class="tt2d-label" for="tt2d-ai-mode">รูปแบบการเพิ่ม</label>
-                <select id="tt2d-ai-mode" name="mode">
-                  <option value="merge">เพิ่มต่อจากตารางเดิม</option>
-                  <option value="replace">แทนที่ตารางเรียนเดิมทั้งหมด</option>
-                </select>
-              </div>
-            </div>
-            <div class="tt2d-form-footer">
-              <button type="submit" class="primary tt2d-submit-btn"><img class="icon-3d-btn" src="img/icons-3d/ai-sparkle.png" alt="">ให้ AI สร้างตารางเรียน</button>
-              <p class="helper" role="alert" data-form-error></p>
-            </div>
-          </form>
+          ${importPanelBody(importState)}
         </section>
 
         <section class="panel tt2d-tool-card tt2d-manual-panel">
@@ -189,7 +248,7 @@
               </label>
             </div>
             <div class="tt2d-form-footer">
-              <button type="submit" class="secondary tt2d-submit-btn"><img class="icon-3d-btn" src="img/icons-3d/add-class.png" alt="">เพิ่มลงตารางเรียน</button>
+              <button type="submit" class="secondary tt2d-submit-btn">${icon("calendarPlus")}เพิ่มลงตารางเรียน</button>
               <p class="helper" role="alert" data-form-error></p>
             </div>
           </form>
@@ -199,12 +258,12 @@
 
     return `
       ${aiToolsHtml}
-      <div class="tt2d-hint-bar">
-        <img class="icon-3d" src="img/icons-3d/tip-bulb.png" alt="">
-        <span><strong>เคล็ดลับ:</strong> ลากกล่องวิชาไปวางวันหรือเวลาที่ต้องการเพื่อย้ายตาราง (บันทึกให้อัตโนมัติ)</span>
+      <div class="tt2d-grid-head">
+        <h2>ตารางรายสัปดาห์</h2>
+        <p>ลากวิชาไปวางช่องอื่นเพื่อย้ายเวลา ระบบบันทึกให้ทันที</p>
       </div>
       <div class="tt2d-scroll" data-tt2d-root data-start-hour="${startHour}" data-end-hour="${endHour}">
-        <div class="tt2d-grid">
+        <div class="tt2d-grid" style="--tt-days:${visibleDays.length}">
           <div class="tt2d-time-col">
             <div class="tt2d-day-header"><strong>เวลา</strong><span>วัน</span></div>
             <div class="tt2d-time-body" style="height:${totalHeight}px">${timeAxisHtml}</div>
@@ -213,6 +272,23 @@
         </div>
       </div>
     `;
+  }
+
+
+  // Show the attached timetable image (thumbnail + name) in the REG import drop zone.
+  function updateDropPreview(fileInput) {
+    const drop = fileInput?.closest("[data-tt-import-drop]");
+    if (!drop) return;
+    const file = fileInput.files?.[0];
+    const nameEl = drop.querySelector("[data-tt-file-name]");
+    const thumb = drop.querySelector("[data-tt-file-thumb]");
+    if (thumb?.dataset.url) URL.revokeObjectURL(thumb.dataset.url);
+    if (file) {
+      const url = URL.createObjectURL(file);
+      if (thumb) { thumb.src = url; thumb.dataset.url = url; }
+      if (nameEl) nameEl.textContent = file.name + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB";
+    }
+    drop.classList.toggle("has-file", Boolean(file));
   }
 
   function bind2DEvents(containerEl, getSchedule, onSaveSchedule) {
@@ -296,18 +372,6 @@
       onSaveSchedule(next, `ย้ายวิชา ${item.course} ไปวัน${targetDay} ${toClock(newStartMin)}–${toClock(newEndMin)} น. แล้ว`);
     });
 
-    containerEl.addEventListener("change", event => {
-      const fileInput = event.target.closest("[data-tt-file-input]");
-      if (!fileInput) return;
-      const picker = fileInput.closest(".tt2d-file-picker");
-      const nameEl = picker?.querySelector("[data-tt-file-name]");
-      if (nameEl) {
-        const file = fileInput.files?.[0];
-        nameEl.textContent = file ? file.name : "ยังไม่ได้เลือกไฟล์";
-        picker?.classList.toggle("has-file", Boolean(file));
-      }
-    });
-
     containerEl.addEventListener("click", event => {
       const moveBtn = event.target.closest("[data-tt-move-index]");
       if (moveBtn) {
@@ -370,6 +434,7 @@
   root.HappiUTimetable2D = {
     render2DTimetable,
     bind2DEvents,
+    updateDropPreview,
     DAYS
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
