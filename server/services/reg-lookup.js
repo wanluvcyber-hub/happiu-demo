@@ -43,17 +43,18 @@ function parseClassInfoHtml(html) {
   for (const row of rows) {
     const codeM = row.match(/>\s*(\d{6})\s*-\s*(\d+)\s*<\/A>/i);
     if (!codeM) continue;
+    // คอลัมน์คงที่: [0] ว่าง, [1] รหัสวิชา, [2] ชื่อวิชา(+ผู้สอน), [3] หน่วยกิต, [4] เวลา/ห้อง, [5] กลุ่ม
     const cells = row.split(/<\/TD>/i);
-    const nameCell = cells.find(c => /<br>/i.test(c) && !/\d{2}:\d{2}-/.test(c)) || "";
-    const name = stripTags(nameCell.split(/<br>/i)[0]);
+    const codeIdx = cells.findIndex(c => /\d{6}\s*-\s*\d+\s*<\/A>/i.test(c));
+    const nameCell = cells[codeIdx + 1] || "";
+    const name = stripTags(nameCell.replace(/<FONT SIZE=1>/i, "").split(/<br>|<FONT|<LI>/i)[0]);
     const meetings = [];
     const re = />\s*(MO|TU|WE|TH|FR|SA|SU)\s*<\/FONT><\/B><FONT[^>]*>\s*(\d{1,2}:\d{2})-(\d{1,2}:\d{2})\s*(?:<U>([^<]*)<\/U>)?/gi;
     let m;
     while ((m = re.exec(row))) {
       meetings.push({ day: DAY_CODES[m[1].toUpperCase()], start: m[2].padStart(5, "0"), end: m[3].padStart(5, "0"), room: (m[4] || "").trim() });
     }
-    const timeIdx = cells.findIndex(c => /\d{2}:\d{2}-\d{2}:\d{2}/.test(c));
-    const secM = timeIdx >= 0 ? stripTags(cells[timeIdx + 1] || "").match(/^(\d+)/) : null;
+    const secM = stripTags(cells[codeIdx + 4] || "").match(/^(\d+)/);
     out.push({ code: codeM[1], version: codeM[2], name, section: secM ? secM[1] : "", meetings });
   }
   return out;
@@ -73,8 +74,27 @@ async function fetchCourse(code, term) {
   return parseClassInfoHtml(html).filter(c => c.code === code);
 }
 
-/** ทุกกลุ่มเรียนของรหัสวิชานี้ในภาคปัจจุบัน (ใช้ cache ก่อน; ถ้าเน็ตล่มแต่มี cache เก่าก็ใช้ของเก่า) */
+// รายวิชาทั้งภาคที่ดึงไว้ล่วงหน้าด้วย tools/reg-crawl.js → data/reg/<ปี>-<ภาค>.json (ค้นได้ทันที ไม่ต้องต่อเน็ต)
+const catalogs = new Map();
+function catalogFor(term) {
+  const key = `${term.acadyear}-${term.semester}`;
+  if (!catalogs.has(key)) {
+    try {
+      catalogs.set(key, JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/reg", key + ".json"), "utf8")));
+    } catch {
+      catalogs.set(key, null);
+    }
+  }
+  return catalogs.get(key);
+}
+
+/** ทุกกลุ่มเรียนของรหัสวิชานี้ในภาคปัจจุบัน: dataset ในเครื่อง → cache → REG ออนไลน์ (ถ้าเน็ตล่มใช้ cache เก่า) */
 async function lookupCourse(code, term = currentTerm()) {
+  const catalog = catalogFor(term);
+  const hit = catalog?.courses?.[code];
+  if (hit) {
+    return Object.entries(hit.sections).map(([section, meetings]) => ({ code, version: "", name: hit.name, section, meetings }));
+  }
   const key = `${term.acadyear}/${term.semester}/${code}`;
   const c = loadCache();
   if (c[key] && Date.now() - c[key].at < CACHE_TTL_MS) return c[key].sections;
@@ -89,4 +109,4 @@ async function lookupCourse(code, term = currentTerm()) {
   }
 }
 
-module.exports = { lookupCourse, parseClassInfoHtml, currentTerm, DAY_CODES };
+module.exports = { lookupCourse, parseClassInfoHtml, currentTerm, catalogFor, DAY_CODES };

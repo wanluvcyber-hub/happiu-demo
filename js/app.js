@@ -2665,6 +2665,30 @@ async function performUnifiedLogin(identifier, password, error) {
     error(err.message || "เข้าสู่ระบบไม่สำเร็จ");
   }
 }
+// Small timetable screenshots have tiny cell text; Typhoon OCR finds every course code only after a 2× upscale
+// (tested on a real REG grid: 1–3 of 6 codes at 1×, 6 of 6 at 2×). Upscale anything narrower than 1600 px.
+async function upscaleForOcr(dataUrl) {
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = dataUrl;
+    });
+    if (img.naturalWidth >= 1600) return dataUrl;
+    const scale = Math.min(2, 2400 / img.naturalWidth);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const out = canvas.toDataURL("image/png");
+    return out.length < 9 * 1024 * 1024 ? out : dataUrl;
+  } catch {
+    return dataUrl;
+  }
+}
 async function fileToDataUrl(file, maxBytes = 5 * 1024 * 1024) {
   if (!file || !file.name) return "";
   if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > maxBytes) {
@@ -2855,7 +2879,7 @@ const forms = {
     const submitBtn = formEl?.querySelector('button[type="submit"]');
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = imgFile?.name ? "AI กำลังอ่านรูป (ประมาณ 30 วินาที)..." : "AI กำลังวิเคราะห์..."; }
     try {
-      const imageDataUrl = imgFile?.name ? await fileToDataUrl(imgFile, 6 * 1024 * 1024) : "";
+      const imageDataUrl = imgFile?.name ? await upscaleForOcr(await fileToDataUrl(imgFile, 6 * 1024 * 1024)) : "";
       const res = await HappiUApi.aiParseSchedule({ text, imageDataUrl, mode });
       applyServerState(res.state);
       render(false);
