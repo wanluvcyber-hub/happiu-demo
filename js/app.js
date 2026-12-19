@@ -2972,6 +2972,9 @@ function render(focus) {
   stopLandingDock = attachLandingDock();
   observeAnimatedMascots();
   observePoseMascots();
+  if (window.HappiUScrollAnim) {
+    window.HappiUScrollAnim.mount(main, { page, isRouteChange: Boolean(focus) });
+  }
   if (page === "schedule" && state.signedIn && role === "student") {
     const ttRoot = main.querySelector("[data-tt2d-root]");
     if (ttRoot && window.HappiUTimetable2D) {
