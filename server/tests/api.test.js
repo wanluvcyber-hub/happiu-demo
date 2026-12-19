@@ -884,6 +884,21 @@ test("Auth: OTP locks after 5 wrong attempts; resend-code never reveals accounts
   assert.deepEqual(restA, restB, "same answer for existing and unknown emails");
 });
 
+test("Auth: non-string fields and over-long emails are rejected with 400 and never leak SQL errors", async () => {
+  const base = { accountType: "employer", email: "typecheck@example.com", password: "mypassword", name: "ทดสอบ", acceptPrivacy: true };
+  for (const bad of [{ password: {} }, { password: ["12345678"] }, { password: 12345678 }, { email: {} }, { name: {} }]) {
+    const r = await api("/api/auth/register", { method: "POST", body: { ...base, ...bad } });
+    assert.equal(r.status, 400, "register must reject " + JSON.stringify(bad));
+  }
+  const login = await api("/api/auth/login", { method: "POST", body: { identifier: "typecheck@example.com", password: {} } });
+  assert.equal(login.status, 400);
+  for (const accountType of ["student", "employer"]) {
+    const long = await api("/api/auth/register", { method: "POST", body: { ...base, accountType, email: "a".repeat(190) + "@" + (accountType === "student" ? "nu.ac.th" : "example.com") } });
+    assert.equal(long.status, 400, accountType + ": 200-char email is a 400");
+    assert.doesNotMatch(JSON.stringify(long.data), /column|Data too long|SQL|mysql/i);
+  }
+});
+
 test("Auth: delete account erases the user and their data (PDPA erasure)", async () => {
   await api("/api/auth/register", {
     method: "POST",

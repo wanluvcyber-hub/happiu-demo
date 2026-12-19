@@ -22,6 +22,10 @@ function formatUserResponse(user) {
 const NU_EMAIL = /^[a-z0-9._%+-]+@nu\.ac\.th$/i;
 const ANY_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+// Reject arrays/objects/numbers: String({}) would otherwise become "[object Object]" and pass length checks.
+const allStrings = (body, keys) => keys.every(k => body?.[k] === undefined || typeof body[k] === "string");
+const BAD_TYPES = { error: "ข้อมูลที่ส่งมามีรูปแบบไม่ถูกต้อง" };
+
 async function signIn(res, db, user, status = 200) {
   const formatted = formatUserResponse(user);
   const token = signToken(user);
@@ -48,6 +52,7 @@ async function sendVerification(db, email) {
 // Login: email (or legacy seeded code) + password. Unverified accounts get a fresh code.
 router.post("/login", async (req, res) => {
   const db = getDb();
+  if (!allStrings(req.body, ["identifier", "password"])) return res.status(400).json(BAD_TYPES);
   const rawId = String(req.body?.identifier || "").trim();
   const password = String(req.body?.password || "");
 
@@ -76,6 +81,7 @@ router.post("/login", async (req, res) => {
 // before they can publish jobs. Only what the service needs is collected (PDPA).
 router.post("/register", async (req, res) => {
   const db = getDb();
+  if (!allStrings(req.body, ["email", "identifier", "password", "name", "faculty", "major"])) return res.status(400).json(BAD_TYPES);
   const accountType = req.body?.accountType === "employer" ? "employer" : "student";
   const email = String(req.body?.email || req.body?.identifier || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
@@ -83,6 +89,10 @@ router.post("/register", async (req, res) => {
 
   if (!email || !password || !displayName) {
     return res.status(400).json({ error: "กรุณากรอกอีเมล ชื่อ และรหัสผ่านให้ครบ" });
+  }
+  // RFC 5321 limits: 254 chars overall, 64 before the @ (the student code is derived from it).
+  if (email.length > 254 || email.split("@")[0].length > 64) {
+    return res.status(400).json({ error: "อีเมลยาวเกินไป" });
   }
   if (accountType === "student" && !NU_EMAIL.test(email)) {
     return res.status(400).json({ error: "นิสิตต้องสมัครด้วยอีเมลมหาวิทยาลัย (@nu.ac.th)" });
