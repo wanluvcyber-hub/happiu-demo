@@ -1890,6 +1890,45 @@ function studentWork() {
       '</section>';
     }).join("") : empty("ยังไม่มีงานที่กำลังทำอยู่","เมื่อผู้จ้างรับเข้าทำงานหรือคุณยืนยันข้อเสนอแล้ว ถ่ายรูปเช็กอิน–เช็กเอาต์ได้ที่นี่",navButton("ไปที่ใบสมัคร","applications","primary")));
 }
+const PROFILE_COVER_PRESETS = {
+  orange: { label: "แสด มน. (เริ่มต้น)", css: "linear-gradient(135deg, #D95B0E 0%, #F58220 100%)" },
+  blue: { label: "ฟ้าสดใส", css: "linear-gradient(135deg, #1A548A 0%, #4EA3E3 100%)" },
+  sage: { label: "เขียวเสจ", css: "linear-gradient(135deg, #235A3E 0%, #4CA777 100%)" },
+  purple: { label: "ม่วงดอกเสลา", css: "linear-gradient(135deg, #5B3A8A 0%, #A06CD5 100%)" }
+};
+const cameraBtnSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+function getStudentCover(studentId) {
+  try {
+    const raw = localStorage.getItem("happiu:cover:" + String(studentId || ""));
+    if (!raw) return { kind: "preset", value: "orange" };
+    const parsed = JSON.parse(raw);
+    if (parsed?.kind === "url" && validPhoto(parsed.value)) return parsed;
+    if (parsed?.kind === "preset" && PROFILE_COVER_PRESETS[parsed.value]) return parsed;
+  } catch {}
+  return { kind: "preset", value: "orange" };
+}
+function saveStudentCover(studentId, cover) {
+  try {
+    localStorage.setItem("happiu:cover:" + String(studentId || ""), JSON.stringify(cover));
+  } catch {}
+}
+function renderCoverInner(cover) {
+  const hasPhoto = cover.kind === "url" && validPhoto(cover.value);
+  const bgStyle = hasPhoto
+    ? ""
+    : ' style="background:' + (PROFILE_COVER_PRESETS[cover.value]?.css || PROFILE_COVER_PRESETS.orange.css) + '"';
+  const imgHtml = hasPhoto
+    ? '<img class="profile-cover-photo" src="' + html(cover.value) + '" alt="ภาพปกโปรไฟล์">'
+    : '<svg class="profile-cover-wave" viewBox="0 0 400 136" preserveAspectRatio="none" aria-hidden="true"><path d="M160,136 C235,45 315,95 400,15 L400,136 Z" fill="#FFFFFF" opacity="0.14"/><path d="M250,136 C315,75 360,95 400,55 L400,136 Z" fill="#FFFFFF" opacity="0.12"/></svg>';
+  return {
+    bgStyle,
+    hasPhotoClass: hasPhoto ? " has-photo" : "",
+    innerHtml: imgHtml +
+      '<button type="button" class="cover-cam-btn" data-action="open-cover-picker" aria-label="แก้ไขภาพปกโปรไฟล์" title="แก้ไขภาพปกโปรไฟล์">' +
+        cameraBtnSvg +
+      '</button>'
+  };
+}
 function profileForm() {
   if (!state.signedIn) return login();
   const p = currentStudent();
@@ -1970,16 +2009,24 @@ function profileForm() {
     ? [...skillList, ...interestList].slice(0, 3).join(", ") + (totalSkillTags > 3 ? "..." : "")
     : "ยังไม่ได้เพิ่มทักษะ";
   const chevSvg = '<svg class="fb-acc-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  const coverState = getStudentCover(state.studentId);
+  const coverView = renderCoverInner(coverState);
+  const avatarCamBtn = '<button type="button" class="avatar-cam-btn" data-action="quick-avatar-pick" aria-label="เปลี่ยนรูปโปรไฟล์" title="เปลี่ยนรูปโปรไฟล์">' + cameraBtnSvg + '</button>';
+  const hiddenInputsHtml =
+    '<input type="file" data-quick-cover-file accept="image/png,image/jpeg,image/webp" hidden>' +
+    '<input type="file" data-quick-avatar-file accept="image/png,image/jpeg,image/webp" hidden>';
   const fbMobileHtml =
     '<div class="mob-fb-profile">' +
       '<section class="fb-card" aria-label="ข้อมูลโปรไฟล์นิสิต">' +
-        '<div class="fb-cover">' +
-          '<svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M180,90 C250,30 320,70 400,10 L400,90 Z" fill="#FFFFFF" opacity="0.14"/></svg>' +
-          '<small>NARESUAN UNIVERSITY · HAPPIU</small>' +
+        '<div class="fb-cover' + coverView.hasPhotoClass + '"' + coverView.bgStyle + '>' +
+          coverView.innerHtml +
         '</div>' +
         '<div class="fb-head-body">' +
           '<div class="fb-avatar-row">' +
-            '<div class="fb-avatar">' + studentAvatar(p, "รูปโปรไฟล์ของ " + p.name) + '</div>' +
+            '<div class="fb-avatar-box">' +
+              '<div class="fb-avatar">' + studentAvatar(p, "รูปโปรไฟล์ของ " + p.name) + '</div>' +
+              avatarCamBtn +
+            '</div>' +
             '<div class="fb-name-col">' +
               '<h2>' + html(p.name) + '</h2>' +
               '<p>' + (hasNick ? html(p.nick) + ' · ' : '') + html(p.major || "นิสิต มน.") + ' ปี ' + html(p.year) + ' · ' + html(p.code) + '</p>' +
@@ -2063,11 +2110,13 @@ function profileForm() {
 
   const sidebarHtml =
     '<aside class="ed-sidebar" aria-label="บัตรพอร์ตโฟลิโอนิสิต">' +
-      '<div class="ed-id-top">' +
-        '<small>NARESUAN UNIVERSITY · HAPPIU</small>' +
-        '<span>บัตรพอร์ตโฟลิโอนิสิต</span>' +
+      '<div class="ed-id-top' + coverView.hasPhotoClass + '"' + coverView.bgStyle + '>' +
+        coverView.innerHtml +
       '</div>' +
-      '<div class="ed-avatar-wrap">' + studentAvatar(p, "รูปโปรไฟล์ของ " + p.name) + '</div>' +
+      '<div class="ed-avatar-box">' +
+        '<div class="ed-avatar-wrap">' + studentAvatar(p, "รูปโปรไฟล์ของ " + p.name) + '</div>' +
+        avatarCamBtn +
+      '</div>' +
       '<div class="ed-side-body">' +
         '<div class="ed-name-block">' +
           '<h1>' + html(p.name) + '</h1>' +
@@ -2134,7 +2183,7 @@ function profileForm() {
       '</div>' +
     '</div>';
 
-  return '<div class="ed-profile-layout">' + fbMobileHtml + sidebarHtml + mainColHtml + '</div>';
+  return '<div class="ed-profile-layout">' + hiddenInputsHtml + fbMobileHtml + sidebarHtml + mainColHtml + '</div>';
 }
 function dashBars(rows) {
   const maxVal = Math.max(1, ...rows.map(r => r.value));
@@ -3913,6 +3962,39 @@ const operations = {
     panel?.querySelector("select, input")?.focus({ preventScroll: true });
   },
   "open-profile-edit"() { openProfileSection(0); },
+  "open-cover-picker"() {
+    if (role !== "student" || !state.signedIn) return;
+    const presetBtns = Object.entries(PROFILE_COVER_PRESETS).map(([key, item]) =>
+      '<button type="button" class="cover-preset-chip" data-action="set-cover-preset" data-id="' + html(key) + '">' +
+        '<span class="cover-preset-swatch" style="background:' + item.css + '" aria-hidden="true"></span>' +
+        '<span>' + html(item.label) + '</span>' +
+      '</button>'
+    ).join("");
+    dialog.innerHTML =
+      '<h2 id="dialog-title">แก้ไขภาพปกโปรไฟล์</h2>' +
+      '<p class="helper">อัปโหลดรูปภาพปกจากเครื่อง หรือเลือกโทนสีที่ชอบได้ทันที</p>' +
+      '<div class="cover-dialog-actions">' +
+        '<button type="button" class="primary" data-action="pick-cover-file">อัปโหลดรูปภาพจากเครื่อง (JPG / PNG / WebP)</button>' +
+        '<div class="cover-preset-grid">' + presetBtns + '</div>' +
+        '<button type="button" class="secondary" data-action="close-dialog">ปิด</button>' +
+      '</div>';
+    HappiUUtils.openModal(dialog);
+  },
+  "pick-cover-file"() {
+    dialog.close();
+    main.querySelector("[data-quick-cover-file]")?.click();
+  },
+  "set-cover-preset"(presetKey) {
+    if (!PROFILE_COVER_PRESETS[presetKey]) return;
+    saveStudentCover(state.studentId, { kind: "preset", value: presetKey });
+    dialog.close();
+    render(false);
+    announce("เปลี่ยนสีภาพปกโปรไฟล์แล้ว");
+  },
+  "quick-avatar-pick"() {
+    if (role !== "student" || !state.signedIn) return;
+    main.querySelector("[data-quick-avatar-file]")?.click();
+  },
   "open-portfolio"() {
     const timeline = main.querySelector("#profile-portfolio-timeline");
     if (timeline) {
@@ -4253,7 +4335,43 @@ document.addEventListener("submit",event=>{
   }
   handler(new FormData(event.target),error,event.target);
 });
-document.addEventListener("change",event=>{
+document.addEventListener("change",async event=>{
+  if (event.target.matches("[data-quick-cover-file]")) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || role !== "student" || !state.signedIn) return;
+    try {
+      announce("กำลังอัปโหลดภาพปก...");
+      const dataUrl = await fileToDataUrl(file, 5 * 1024 * 1024);
+      const res = await HappiUApi.uploadBannerPhoto(dataUrl);
+      if (res?.url && validPhoto(res.url)) {
+        saveStudentCover(state.studentId, { kind: "url", value: res.url });
+        render(false);
+        announce("เปลี่ยนภาพปกโปรไฟล์เรียบร้อยแล้ว");
+      } else {
+        announce("อัปโหลดภาพปกไม่สำเร็จ");
+      }
+    } catch (err) {
+      announce(err.message || "อัปโหลดภาพปกไม่สำเร็จ (รองรับ JPG, PNG, WebP ไม่เกิน 5 MB)");
+    }
+    return;
+  }
+  if (event.target.matches("[data-quick-avatar-file]")) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || role !== "student" || !state.signedIn) return;
+    try {
+      announce("กำลังบันทึกรูปโปรไฟล์...");
+      const photoDataUrl = await fileToDataUrl(file, 5 * 1024 * 1024);
+      const res = await HappiUApi.updateStudentProfile({ photoDataUrl });
+      applyServerState(res.state);
+      render(false);
+      announce("เปลี่ยนรูปโปรไฟล์เรียบร้อยแล้ว");
+    } catch (err) {
+      announce(err.message || "เปลี่ยนรูปโปรไฟล์ไม่สำเร็จ (รองรับ JPG, PNG, WebP ไม่เกิน 5 MB)");
+    }
+    return;
+  }
   if (event.target.closest('form[data-form="update-hiring"]') && ["stage","meetingMode"].includes(event.target.name)) syncInterviewFields();
   if (event.target.matches('form[data-form="pay-session"] input[name="slip"]')) {
     const input = event.target;
