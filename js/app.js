@@ -178,7 +178,7 @@ function bannerSummaryCard() {
       const sessions = myApps.flatMap(a => a.workSessions || []);
       const paid = sessions.filter(s => s.status === "paid").reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
       const hrs = sessions.filter(s => s.status === "approved" || s.status === "paid").reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
-      label = "รายได้สะสมที่จ่ายแล้ว";
+      label = "รายได้สะสมที่ได้รับเงินแล้ว";
       mainText = currency(paid);
       subText = "รับรองแล้ว " + hrs.toLocaleString("th-TH", { maximumFractionDigits: 1 }) + " ชั่วโมง";
       pct = Math.min(100, Math.max(22, Math.round((hrs / 30) * 100)));
