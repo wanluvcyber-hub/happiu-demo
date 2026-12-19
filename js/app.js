@@ -1820,6 +1820,10 @@ function studentSchedule() {
     '<button type="button" class="tt2d-edit-toggle' + (editMode ? ' is-editing' : '') + '" data-action="toggle-schedule-edit" aria-pressed="' + editMode + '">' +
       editBtnIcon + '<span>' + (editMode ? 'เสร็จสิ้น<span class="tt2d-desk-only">การแก้ไข</span>' : 'แก้ไขตาราง') + '</span>' +
     '</button>';
+  // Cancel = discard everything changed since "แก้ไขตาราง" was pressed (edits save immediately, so this restores the snapshot).
+  const cancelEditHtml = editMode
+    ? '<button type="button" class="tt2d-cancel-edit" data-action="cancel-schedule-edit" title="ย้อนตารางกลับเป็นเหมือนตอนเริ่มแก้ไข">ยกเลิก<span class="tt2d-desk-only">การแก้ไข</span></button>'
+    : '';
   const controlsHtml =
     '<div class="tt2d-u-head">' +
       '<div class="schedule-tabs tt2d-u-tabs" role="group" aria-label="แสดงตาราง">' + tabs + '</div>' +
@@ -1828,7 +1832,7 @@ function studentSchedule() {
           '<span class="tt2d-leg-pill is-study"><i class="tt2d-leg-dot" aria-hidden="true"></i>วิชาเรียน' + (editMode ? '<span class="tt2d-desk-only"> (ลากย้ายได้)</span>' : '') + '</span>' +
           '<span class="tt2d-leg-pill is-job"><i class="tt2d-leg-dot" aria-hidden="true"></i>เวลาทำงาน</span>' +
         '</div>' +
-        editBtnHtml +
+        cancelEditHtml + editBtnHtml +
       '</div>' +
     '</div>';
   return header("ตารางเรียนและงาน") +
@@ -3886,9 +3890,32 @@ const operations = {
   "toggle-schedule-edit"() {
     if (page !== "schedule") return;
     selected.scheduleEditMode = !selected.scheduleEditMode;
-    if (selected.scheduleEditMode) selected.hideScheduleHint = false;
+    if (selected.scheduleEditMode) {
+      selected.hideScheduleHint = false;
+      selected.scheduleEditBackup = JSON.parse(JSON.stringify(currentStudent()?.schedule || []));
+    } else {
+      selected.scheduleEditBackup = null; // "เสร็จสิ้น" keeps the changes
+    }
     render(false);
     announce(selected.scheduleEditMode ? "เปิดโหมดแก้ไขตารางเรียนแล้ว — ลากย้ายหรือลบวิชาได้" : "ล็อกตารางเรียนกลับสู่โหมดดูปกติแล้ว");
+  },
+  async "cancel-schedule-edit"() {
+    if (page !== "schedule" || !selected.scheduleEditMode) return;
+    const backup = selected.scheduleEditBackup;
+    const current = currentStudent()?.schedule || [];
+    const changed = Array.isArray(backup) && JSON.stringify(backup) !== JSON.stringify(current);
+    if (changed) {
+      try {
+        const res = await HappiUApi.saveStudentSchedule(backup);
+        applyServerState(res.state);
+      } catch (err) {
+        return announce("ยกเลิกการแก้ไขไม่สำเร็จ: " + (err.message || "ลองใหม่อีกครั้ง"));
+      }
+    }
+    selected.scheduleEditMode = false;
+    selected.scheduleEditBackup = null;
+    render(false);
+    announce(changed ? "ยกเลิกการแก้ไขแล้ว ตารางกลับเป็นเหมือนก่อนแก้ไข" : "ไม่มีการแก้ไขให้ยกเลิก ออกจากโหมดแก้ไขแล้ว");
   },
   "schedule-day"(day) {
     if (page !== "schedule" || !weekDays.includes(day)) return;

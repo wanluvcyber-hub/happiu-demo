@@ -3143,3 +3143,5 @@ dialog#dialog:has(.pay-slip-modal) {
 .tt2d-demo-picker .tt2d-label-row{align-items:center;gap:8px}
 .tt2d-demo-toggle{margin-left:auto;min-height:36px;padding:4px 12px;font-size:.85rem}
 [data-demo-picker-body][hidden]{display:none}
+.tt2d-cancel-edit{min-height:40px;padding:6px 14px;border:1.5px solid var(--bad,#b42318);border-radius:999px;background:transparent;color:var(--bad,#b42318);font-weight:700;font-size:.88rem;cursor:pointer}
+.tt2d-cancel-edit:hover,.tt2d-cancel-edit:focus-visible{background:var(--bad-bg,#fdecea)}
