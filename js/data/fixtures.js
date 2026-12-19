@@ -54,7 +54,7 @@ const studentFixtures = {
     ]
   },
   baitong: {
-    photo:"/img/extracted/js-799879935bfd.webp",
+    photo:"/img/students/baitong.webp",
     code:"NU-DEMO-001", nick:"ใบตอง", name:"ใบตอง วัฒนกิจ", year:2, faculty:"คณะบริหารธุรกิจ เศรษฐศาสตร์และการสื่อสาร",
     major:"การตลาด", skills:"บริการลูกค้า, งานเอกสาร", interests:[...HappiUM1.SEED_STUDENT_INTERESTS.baitong], availability:"จันทร์ 16:30–21:00, พุธ 16:30–21:00", contact:"baitong@nu.example",
     schedule:[
@@ -71,7 +71,7 @@ const studentFixtures = {
     ]
   },
   thanwa: {
-    photo:"/img/extracted/js-d82a0ffbb893.webp",
+    photo:"/img/students/thanwa.webp",
     code:"NU-DEMO-002", nick:"ธันวา", name:"ธันวา พราวพงศ์", year:3, faculty:"คณะวิทยาศาสตร์",
     major:"วิทยาการคอมพิวเตอร์", skills:"บริการลูกค้า, จัดการข้อมูล, Google Sheets, คีย์ข้อมูล, พิมพ์เอกสาร, แก้ปัญหาคอมพิวเตอร์", interests:[...HappiUM1.SEED_STUDENT_INTERESTS.thanwa], availability:"จันทร์ 15:00–21:00, เสาร์ 08:00–20:00", contact:"thanwa@nu.example",
     schedule:[
@@ -88,7 +88,7 @@ const studentFixtures = {
     ]
   },
   pim: {
-    photo:"/img/extracted/js-3fd06d12d714.webp",
+    photo:"/img/students/pim.webp",
     code:"NU-DEMO-003", nick:"พิม", name:"พิมพ์ พิชญกุล", year:1, faculty:"คณะมนุษยศาสตร์",
     major:"ภาษาอังกฤษ", skills:"ภาษาอังกฤษ, จัดหนังสือ", interests:[...HappiUM1.SEED_STUDENT_INTERESTS.pim], availability:"อังคาร 15:00–21:00, พุธ 11:00–21:00", contact:"pim@nu.example",
     schedule:[

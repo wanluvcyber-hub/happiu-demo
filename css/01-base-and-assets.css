@@ -996,7 +996,7 @@ main a { text-underline-offset:3px; }
   .job-card { padding-inline:12px; }
 
 }
-:root{--campus-line-art:url("../img/extracted/css-6dbfa1ae86c1.webp");--search-elephant:url("../img/extracted/css-bd6b43f2c3ed.webp")}
+:root{--campus-line-art:url("../img/landing/campus-line-art.webp");--search-elephant:url("../img/landing/search-elephant.webp")}
 /* Campus illustrations and supporting colors */
 :root {
   --peach:var(--orange-100);
@@ -1282,48 +1282,48 @@ body[data-page="tutors"] .pagehead h1 { color:var(--color-info); }
 .recommendation-link { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; min-height:44px; }
 #all-jobs { scroll-margin-top:18px; }
 @media(min-width:1100px) { .recommendation-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-:root {--campus-street:url("../img/extracted/css-727a1bfef3e9.webp")}
+:root {--campus-street:url("../img/landing/campus-street.webp")}
 /* Campus illustrations belong to discovery; work screens use a quieter palette. */
 body[data-role] {color:var(--color-text);font-family:var(--font-sans)}
 .mast .account {margin-inline-start:auto}
 
 .job-photo { position:absolute; inset:0; background-size:200% 300%; background-repeat:no-repeat; }
-.job-photo[data-photo="photo"] { background-image:url("../img/extracted/css-354727b54a15.webp"); }
-.job-photo[data-photo="pets"] { background-image:url("../img/extracted/css-75f155a3db1a.webp"); }
-.job-photo[data-photo="video"] { background-image:url("../img/extracted/css-e4c4f35de759.webp"); }
-.job-photo[data-photo="cafe"] { background-image:url("../img/extracted/css-311f66a04af5.webp"); }
-.job-photo[data-photo="library"] { background-image:url("../img/extracted/css-55afc357043f.webp"); }
-.job-photo[data-photo="retail"] { background-image:url("../img/extracted/css-92319257bbf3.webp"); }
-.job-photo[data-photo="office"] { background-image:url("../img/extracted/css-4d8417b04dfd.webp"); }
-.job-photo[data-photo="it"] { background-image:url("../img/extracted/css-3c2b6b3d3a1e.webp"); }
-.job-photo[data-photo="sports-desk"] { background-image:url("../img/extracted/css-816eaa10a3aa.webp"); }
-.job-photo[data-photo="sports-equipment"] { background-image:url("../img/extracted/css-ea739d9e9736.webp"); }
-.job-photo[data-photo="check-in"] { background-image:url("../img/extracted/css-25b19f04c123.webp"); }
-.job-photo[data-photo="exhibition"] { background-image:url("../img/extracted/css-3bdfc15d9e12.webp"); }
-.job-photo[data-photo="pet-sitter"] { background-image:url("../img/extracted/css-1adf11855574.webp"); }
-.job-photo[data-photo="pet-supplies"] { background-image:url("../img/extracted/css-5480849b71ee.webp"); }
-.job-photo[data-photo="pet-media"] { background-image:url("../img/extracted/css-5a2f9b4161a0.webp"); }
-.job-photo[data-photo="shelf-stock"] { background-image:url("../img/extracted/css-d15133ca5ca3.webp"); }
-.job-photo[data-photo="mart-cashier"] { background-image:url("../img/extracted/css-aa2797d10305.webp"); }
-.job-photo[data-photo="cafe-prep"] { background-image:url("../img/extracted/css-138fa9b5629b.webp"); }
-.job-photo[data-photo="cafe-stock"] { background-image:url("../img/extracted/css-ccb8806cd747.webp"); }
-.job-photo[data-photo="coffee-orders"] { background-image:url("../img/extracted/css-0e4b86405c04.webp"); }
-.job-photo[data-photo="copyshop-binding"] { background-image:url("../img/extracted/css-2e24c63fd7ad.webp"); }
-.job-photo[data-photo="copyshop-packing"] { background-image:url("../img/extracted/css-513e4de69e64.webp"); }
-.job-photo[data-photo="copyshop-counter"] { background-image:url("../img/extracted/css-34b562e1ae4a.webp"); }
-.job-photo[data-photo="drink-booth"] { background-image:url("../img/extracted/css-1462953bb7ca.webp"); }
-.job-photo[data-photo="homework"] { background-image:url("../img/extracted/css-b4ef95c8ddb0.webp"); }
-.job-photo[data-photo="learning-materials"] { background-image:url("../img/extracted/css-c7d16b0771d6.webp"); }
-.job-photo[data-photo="sports-race"] { background-image:url("../img/extracted/css-99410d32aeab.webp"); }
-.job-photo[data-photo="library-welcome"] { background-image:url("../img/extracted/css-fd9f8185fd14.webp"); }
-.job-photo[data-photo="library-returns"] { background-image:url("../img/extracted/css-0dd6098119b7.webp"); }
-.job-photo[data-photo="worksheet"] { background-image:url("../img/extracted/css-fdc27419b795.webp"); }
-.job-photo[data-photo="library-data"] { background-image:url("../img/extracted/css-d1a8a9f80107.webp"); }
-.job-photo[data-photo="sports-design"] { background-image:url("../img/extracted/css-d5b342253fce.webp"); }
-.job-photo[data-photo="cafe-menu"] { background-image:url("../img/extracted/css-616e997c04fe.webp"); }
-.job-photo[data-photo="copyshop-check"] { background-image:url("../img/extracted/css-45f558db84c2.webp"); }
-.job-photo[data-photo="library-media"] { background-image:url("../img/extracted/css-544b2fb5e742.webp"); }
-.job-photo[data-photo="clip-edit"] { background-image:url("../img/extracted/css-b4615bf2f8e8.webp"); }
+.job-photo[data-photo="photo"] { background-image:url("../img/jobs/photo.webp"); }
+.job-photo[data-photo="pets"] { background-image:url("../img/jobs/pets.webp"); }
+.job-photo[data-photo="video"] { background-image:url("../img/jobs/video.webp"); }
+.job-photo[data-photo="cafe"] { background-image:url("../img/jobs/cafe.webp"); }
+.job-photo[data-photo="library"] { background-image:url("../img/jobs/library.webp"); }
+.job-photo[data-photo="retail"] { background-image:url("../img/jobs/retail.webp"); }
+.job-photo[data-photo="office"] { background-image:url("../img/jobs/office.webp"); }
+.job-photo[data-photo="it"] { background-image:url("../img/jobs/it.webp"); }
+.job-photo[data-photo="sports-desk"] { background-image:url("../img/jobs/sports-desk.webp"); }
+.job-photo[data-photo="sports-equipment"] { background-image:url("../img/jobs/sports-equipment.webp"); }
+.job-photo[data-photo="check-in"] { background-image:url("../img/jobs/check-in.webp"); }
+.job-photo[data-photo="exhibition"] { background-image:url("../img/jobs/exhibition.webp"); }
+.job-photo[data-photo="pet-sitter"] { background-image:url("../img/jobs/pet-sitter.webp"); }
+.job-photo[data-photo="pet-supplies"] { background-image:url("../img/jobs/pet-supplies.webp"); }
+.job-photo[data-photo="pet-media"] { background-image:url("../img/jobs/pet-media.webp"); }
+.job-photo[data-photo="shelf-stock"] { background-image:url("../img/jobs/shelf-stock.webp"); }
+.job-photo[data-photo="mart-cashier"] { background-image:url("../img/jobs/mart-cashier.webp"); }
+.job-photo[data-photo="cafe-prep"] { background-image:url("../img/jobs/cafe-prep.webp"); }
+.job-photo[data-photo="cafe-stock"] { background-image:url("../img/jobs/cafe-stock.webp"); }
+.job-photo[data-photo="coffee-orders"] { background-image:url("../img/jobs/coffee-orders.webp"); }
+.job-photo[data-photo="copyshop-binding"] { background-image:url("../img/jobs/copyshop-binding.webp"); }
+.job-photo[data-photo="copyshop-packing"] { background-image:url("../img/jobs/copyshop-packing.webp"); }
+.job-photo[data-photo="copyshop-counter"] { background-image:url("../img/jobs/copyshop-counter.webp"); }
+.job-photo[data-photo="drink-booth"] { background-image:url("../img/jobs/drink-booth.webp"); }
+.job-photo[data-photo="homework"] { background-image:url("../img/jobs/homework.webp"); }
+.job-photo[data-photo="learning-materials"] { background-image:url("../img/jobs/learning-materials.webp"); }
+.job-photo[data-photo="sports-race"] { background-image:url("../img/jobs/sports-race.webp"); }
+.job-photo[data-photo="library-welcome"] { background-image:url("../img/jobs/library-welcome.webp"); }
+.job-photo[data-photo="library-returns"] { background-image:url("../img/jobs/library-returns.webp"); }
+.job-photo[data-photo="worksheet"] { background-image:url("../img/jobs/worksheet.webp"); }
+.job-photo[data-photo="library-data"] { background-image:url("../img/jobs/library-data.webp"); }
+.job-photo[data-photo="sports-design"] { background-image:url("../img/jobs/sports-design.webp"); }
+.job-photo[data-photo="cafe-menu"] { background-image:url("../img/jobs/cafe-menu.webp"); }
+.job-photo[data-photo="copyshop-check"] { background-image:url("../img/jobs/copyshop-check.webp"); }
+.job-photo[data-photo="library-media"] { background-image:url("../img/jobs/library-media.webp"); }
+.job-photo[data-photo="clip-edit"] { background-image:url("../img/jobs/clip-edit.webp"); }
 .job-card-photo,.job-detail-photo {
   position:relative;overflow:hidden;border-radius:10px;background:var(--color-surface-hover);
 }
@@ -1371,20 +1371,20 @@ body[data-role] {color:var(--color-text);font-family:var(--font-sans)}
 .tutor-detail-photo { height:clamp(156px,27vw,248px); margin-bottom:14px; border-radius:14px; }
 .tutor-photo { position:absolute; inset:0; background-repeat:no-repeat; }
 .tutor-detail-photo .tutor-photo { inset:50% 0 auto; aspect-ratio:3/2; min-height:100%; transform:translateY(-50%); }
-.tutor-photo[data-tutor-photo="tutor-demo-code"] { background-image:url("../img/extracted/css-6521667d10b0.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-english"] { background-image:url("../img/extracted/css-a3484a895dfa.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-math"] { background-image:url("../img/extracted/css-76c15c6a3f04.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-math-primary"] { background-image:url("../img/extracted/css-bc0c2c0366a3.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-science"] { background-image:url("../img/extracted/css-29e10e8567b6.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-physics"] { background-image:url("../img/extracted/css-b7e90da863ad.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-english-reading"] { background-image:url("../img/extracted/css-61688fa23750.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-thai-writing"] { background-image:url("../img/extracted/css-bb297c567706.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-excel"] { background-image:url("../img/extracted/css-239965d1f475.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-web"] { background-image:url("../img/extracted/css-2f469fffd0f1.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-canva"] { background-image:url("../img/extracted/css-50dd343908de.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-poster"] { background-image:url("../img/extracted/css-cd31ebd7571a.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-tgat"] { background-image:url("../img/extracted/css-0566c92d87ca.webp"); }
-.tutor-photo[data-tutor-photo="tutor-demo-presentation"] { background-image:url("../img/extracted/css-54797d419c5a.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-code"] { background-image:url("../img/tutors/code.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-english"] { background-image:url("../img/tutors/english.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-math"] { background-image:url("../img/tutors/math.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-math-primary"] { background-image:url("../img/tutors/math-primary.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-science"] { background-image:url("../img/tutors/science.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-physics"] { background-image:url("../img/tutors/physics.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-english-reading"] { background-image:url("../img/tutors/english-reading.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-thai-writing"] { background-image:url("../img/tutors/thai-writing.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-excel"] { background-image:url("../img/tutors/excel.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-web"] { background-image:url("../img/tutors/web.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-canva"] { background-image:url("../img/tutors/canva.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-poster"] { background-image:url("../img/tutors/poster.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-tgat"] { background-image:url("../img/tutors/tgat.webp"); }
+.tutor-photo[data-tutor-photo="tutor-demo-presentation"] { background-image:url("../img/tutors/presentation.webp"); }
 /* Employer brand logo & decorative mascot banner enhancements */
 .job-emblem[data-art], .chat-avatar[data-art], .job-card[data-kind] .job-emblem {
   background:var(--color-surface) !important; border:1px solid var(--color-border); padding:2px;
@@ -1558,3 +1558,13 @@ dialog[open]::backdrop{transition:background-color 120ms linear,overlay 120ms li
  .first-application-panel,
 .first-application-panel h2 .icon{animation:first-app-fade 160ms linear both}
 }
+
+/* Password show/hide toggle */
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{width:100%;padding-right:46px}
+.pw-toggle{position:absolute;top:50%;right:4px;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+.pw-toggle:hover{color:inherit}
+.pw-toggle:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.pw-toggle .pw-eye-off{display:none}
+.pw-toggle.is-shown .pw-eye{display:none}
+.pw-toggle.is-shown .pw-eye-off{display:block}

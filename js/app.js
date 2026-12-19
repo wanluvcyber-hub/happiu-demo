@@ -164,7 +164,14 @@ const mascot = (pose, size, opts) => window.HappiUMascot ? HappiUMascot.html(pos
 const empty = (title, detail, next="", pose="confused") => '<div class="empty">' + mascot(pose, 112) + '<h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
 const callout = (message, kind="") => '<p class="callout ' + kind + '">' + html(message) + '</p>';
 const dataList = rows => '<dl>' + rows.map(([k,v]) => '<dt>' + html(k) + '</dt><dd>' + html(v) + '</dd>').join("") + '</dl>';
-const field = (label,name,value="",type="text",extra="") => '<label class="field">' + html(label) + '<input type="' + type + '" name="' + name + '" value="' + html(value) + '" ' + extra + '></label>';
+const pwEye = '<svg class="pw-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>' +
+  '<svg class="pw-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22"/></svg>';
+const field = (label,name,value="",type="text",extra="") => {
+  const input = '<input type="' + type + '" name="' + name + '" value="' + html(value) + '" ' + extra + '>';
+  if (type !== "password") return '<label class="field">' + html(label) + input + '</label>';
+  return '<label class="field">' + html(label) + '<span class="pw-wrap">' + input +
+    '<button type="button" class="pw-toggle" data-pw-toggle aria-label="แสดงรหัสผ่าน" aria-pressed="false">' + pwEye + '</button></span></label>';
+};
 const area = (label,name,value="",required=true) => '<label class="field">' + html(label) + '<textarea name="' + name + '" maxlength="600"' + (required ? " required" : "") + '>' + html(value) + '</textarea></label>';
 const selectField = (label,name,options,value) => '<label class="field">' + html(label) + '<select name="' + name + '">' + options.map(([v,l]) => '<option value="' + html(v) + '"' + (v === value ? ' selected' : '') + '>' + html(l) + '</option>').join("") + '</select></label>';
 const row = (body, controls="") => '<article class="work-row"><div>' + body + '</div>' + (controls ? actions(controls) : "") + '</article>';
@@ -443,17 +450,17 @@ function jobFacts(job, shift) {
 }
 
 const jobArt = {
-  "coffee": "/img/extracted/js-5df78e618667.webp",
-  "books": "/img/extracted/js-1c7d892450cf.webp",
-  "event": "/img/extracted/js-aa56de60f0ab.webp",
-  "pawstay": "/img/extracted/js-pawstay.webp",
-  "petcorner": "/img/extracted/js-ae05305d1b1f.webp",
-  "campusmart": "/img/extracted/js-56e798d02d03.webp",
-  "campusstudio": "/img/extracted/js-5d8e4a84a4a3.webp",
-  "learnroom": "/img/extracted/js-learnroom.webp",
-  "sport": "/img/extracted/js-0d4fa4f5bc4b.webp",
-  "print": "/img/extracted/js-print.webp",
-  "remote": "/img/extracted/js-fbedd83ed011.webp"
+  "coffee": "/img/employers/coffee.webp",
+  "books": "/img/employers/books.webp",
+  "event": "/img/employers/event.webp",
+  "pawstay": "/img/employers/pawstay.webp",
+  "petcorner": "/img/employers/petcorner.webp",
+  "campusmart": "/img/employers/campusmart.webp",
+  "campusstudio": "/img/employers/campusstudio.webp",
+  "learnroom": "/img/employers/learnroom.webp",
+  "sport": "/img/employers/sport.webp",
+  "print": "/img/employers/print.webp",
+  "remote": "/img/employers/remote.webp"
 };
 
 const employerArtMap = {
@@ -730,7 +737,7 @@ function emptyJobSearch(title,detail,next) {
   return '<div class="empty empty-search">' + mascot("search", 112) + '<h3>' + html(title) + '</h3><p>' + html(detail) + '</p>' + next + '</div>';
 }
 
-// Wide clay art ships a 768px variant for phones (see img/extracted/*-768w.webp).
+// Wide clay art ships a 768px variant for phones (see img/landing/*-768w.webp).
 const artSrcset = src => src.replace(/\.webp$/, "-768w.webp") + " 768w, " + src + " 1376w";
 function attachLazyPhotos(track) {
   const lazy = track ? track.querySelectorAll("[data-lazy-photo]") : [];
@@ -1301,7 +1308,7 @@ function login() {
     next +
     '</div></div>' +
     '<div class="entry-brand"><div class="entry-art" aria-hidden="true"><img src="' + campusClayArt + '" alt="" width="120" height="120" decoding="async"></div>' +
-    '<div class="entry-intro"><img class="entry-logo" src="/img/extracted/js-28f7066962a2.webp" alt=""><h2>งานพาร์ตไทม์สำหรับนิสิต มน.</h2></div></div>' +
+    '<div class="entry-intro"><img class="entry-logo" src="/img/brand/wordmark.webp" alt=""><h2>งานพาร์ตไทม์สำหรับนิสิต มน.</h2></div></div>' +
     '</section>';
 }
 function apply() {
@@ -2443,6 +2450,12 @@ function privacyPage() {
         "ดูและแก้ไขข้อมูลได้ที่หน้าโปรไฟล์",
         "ลบบัญชีและข้อมูลทั้งหมดได้เองที่หน้าโปรไฟล์ › ลบบัญชี",
         "สอบถามหรือร้องเรียนผ่านเมนูแจ้งเรื่อง หรือติดต่อเจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคลของมหาวิทยาลัย"]) +
+      sec("ข้อตกลงการใช้งานโดยย่อ", [
+        "HappiU เป็นพื้นที่กลางให้ผู้จ้างกับนิสิตติดต่อกัน ไม่ใช่นายจ้างหรือตัวแทนของฝ่ายใด",
+        "ผู้จ้างกับนิสิตตกลงงาน เวลา และค่าจ้างกันโดยตรง ผู้จ้างเป็นผู้จ่ายค่าจ้างและต้องทำตามกฎหมายแรงงาน",
+        "ระบบจับคู่เป็นเพียงคำแนะนำ ทั้งสองฝ่ายตัดสินใจเอง",
+        "นิสิตใช้งานฟรี และห้ามผู้จ้างเรียกเก็บเงินจากผู้สมัคร",
+        "พบประกาศหลอกลวงหรือไม่ปลอดภัย แจ้งได้ที่เมนูแจ้งเรื่อง"]) +
     '</div>') + '<div class="actions">' + navButton("กลับ", state.signedIn ? "home" : "login") + '</div>';
 }
 function deleteAccountSection() {
@@ -3752,6 +3765,18 @@ const operations = {
   "close-dialog":()=>dialog.close(),
 };
 document.addEventListener("click",event=>{
+  const pwBtn = event.target.closest("[data-pw-toggle]");
+  if (pwBtn) {
+    event.preventDefault();
+    const input = pwBtn.parentElement.querySelector("input");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    pwBtn.setAttribute("aria-pressed", String(show));
+    pwBtn.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน");
+    pwBtn.classList.toggle("is-shown", show);
+    input.focus();
+    return;
+  }
   if (page === "chat" && chatNavOpen && !event.target.closest("#nav") && !event.target.closest("#nav-toggle")) {
     chatNavOpen = false;
     mainNav();

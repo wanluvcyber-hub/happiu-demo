@@ -42,13 +42,24 @@ past-time/
 ├── CONSTRAINTS.md                    # ข้อกำหนดด้านความปลอดภัย ประสิทธิภาพ และ UX ของระบบ
 ├── README.md                         # เอกสารแนะนำโปรเจกต์ภาษาไทย (ไฟล์นี้)
 │
-├── docs/                             # เอกสารฐานข้อมูลและงานมือถือ (ERD.md, DATABASE.md, MOBILE-HANDOFF.md)
-├── img/                              # ภาพและไอคอนในแอป
-│   └── mascot/                       # ภาพมาสคอตช้าง 3D ดินน้ำมันแยก 7 ท่าทาง (elephant-<pose>.webp)
+├── docs/                             # เอกสารโครงการ (ERD.md, DATABASE.md, MOBILE-HANDOFF.md)
+├── img/                              # ภาพและไอคอนในแอป แยกตามหน้าที่การใช้งาน
+│   ├── brand/                        # โลโก้ Wordmark และตรามหาวิทยาลัยนเรศวร
+│   ├── illustrations/                # มาสคอตและภาพประกอบหัวข้อ (mascot, header-*)
+│   ├── landing/                      # ภาพหน้าแรก/หน้าเข้าสู่ระบบ (รวมไฟล์ -768w สำหรับมือถือ)
+│   ├── jobs/                         # ภาพตัวอย่างงานตามหมวด (data-photo)
+│   ├── tutors/                       # ภาพติวเตอร์ตัวอย่างตามวิชา (tutor-photo)
+│   ├── employers/                    # ภาพผู้จ้าง/ประกาศตัวอย่าง
+│   ├── students/                     # รูปโปรไฟล์นิสิตตัวอย่าง
+│   ├── mascot/                       # ภาพมาสคอตช้าง 3D ดินน้ำมันแยก 7 ท่าทาง (elephant-<pose>.webp)
+│   └── icons-3d/                     # ไอคอน 3D ประกอบปุ่มและขั้นตอนการใช้งาน
 ├── fonts/                            # ฟอนต์ที่ใช้ในแอป
 ├── data/                             # ข้อมูลตัวอย่างสำหรับ ML และไฟล์ export JSON (ฐานข้อมูลจริงอยู่ใน MySQL)
 ├── uploads/                          # ไฟล์อัปโหลดจริง (โปรไฟล์, เช็กอิน, สลิป, แชท, ตารางเรียน)
-├── tools/mascot3d/                   # สคริปต์ Blender เรนเดอร์มาสคอต (build_mascot.py, render_poses.sh, render_all.sh, encode.sh) และ prototype/ แกลเลอรีท่าทาง
+├── tools/
+│   ├── mascot3d/                     # สคริปต์ Blender เรนเดอร์มาสคอต (build_mascot.py, render_poses.sh, render_all.sh, encode.sh) และ prototype/ แกลเลอรีท่าทาง (out/ สร้างใหม่ตอนเรนเดอร์และถูก ignore)
+│   ├── ml/                           # สคริปต์สร้างข้อมูล เทรน และโมเดล AI จัดอันดับงาน (models/, artifacts/)
+│   └── perf-workload.js              # สคริปต์ทดสอบโหลดสำหรับงาน performance
 │
 ├── css/
 │   ├── 00-tokens.css                 # Design Tokens กลาง (สี แสด–เทา–เขียวเสจ, ฟอนต์, ระยะห่าง, motion)

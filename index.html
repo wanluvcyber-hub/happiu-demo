@@ -12,19 +12,19 @@
   <link rel="preload" href="fonts/ibm-plex-sans-thai/plex-thai-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-ui-400-700.woff" as="font" type="font/woff" crossorigin>
   <!-- Landing hero art (LCP). JS renders the page, so without this it waits for app.js + /api/state. -->
-  <link rel="preload" as="image" href="/img/extracted/js-4637ca27e2b7.webp" imagesrcset="/img/extracted/js-4637ca27e2b7-768w.webp 768w, /img/extracted/js-4637ca27e2b7.webp 1376w" imagesizes="(max-width: 899px) 100vw, 640px" fetchpriority="high">
+  <link rel="preload" as="image" href="/img/landing/campus-clay.webp" imagesrcset="/img/landing/campus-clay-768w.webp 768w, /img/landing/campus-clay.webp 1376w" imagesizes="(max-width: 899px) 100vw, 640px" fetchpriority="high">
   <!-- Modular Stylesheets -->
   <link rel="stylesheet" href="css/00-tokens.css?v=orange1">
-  <link rel="stylesheet" href="css/01-base-and-assets.css?v=orange1">
+  <link rel="stylesheet" href="css/01-base-and-assets.css?v=orange2">
   <link rel="stylesheet" href="css/02-theme-foundation.css?v=orange1">
   <link rel="stylesheet" href="css/03-theme-ios-monor.css?v=orange1">
   <link rel="stylesheet" href="css/04-profile-and-hero.css?v=orange1">
   <link rel="stylesheet" href="css/05-chat-emojis.css?v=orange1">
-  <link rel="stylesheet" href="css/06-v2-upgrades.css?v=orange2">
+  <link rel="stylesheet" href="css/06-v2-upgrades.css?v=orange3">
   <link rel="stylesheet" href="css/07-mobile-native.css?v=orange1">
   <link rel="stylesheet" href="css/08-mascot.css?v=orange1">
   <link rel="stylesheet" href="css/09-landing.css?v=orange1">
-  <link rel="stylesheet" href="css/11-mobile-layout.css?v=orange1">
+  <link rel="stylesheet" href="css/11-mobile-layout.css?v=orange2">
 </head>
 <body>
 <a href="#main" class="skip">ข้ามไปยังเนื้อหา</a>
@@ -34,9 +34,9 @@
       <span class="hamburger-icon" aria-hidden="true"><span></span><span></span><span></span></span>
     </button>
     <button class="logo" type="button" data-route="home" aria-label="HappiU หน้าแรก">
-      <span class="wordmark"><img src="/img/extracted/html-28f7066962a2.webp" alt="" width="112" height="32" decoding="async"></span>
+      <span class="wordmark"><img src="/img/brand/wordmark.webp" alt="" width="112" height="32" decoding="async"></span>
     </button>
-    <span class="university"><img src="/img/extracted/html-4f8ab4613a06.webp" alt="ตรามหาวิทยาลัยนเรศวร" width="28" height="28" decoding="async"><span aria-hidden="true">มหาวิทยาลัยนเรศวร</span></span>
+    <span class="university"><img src="/img/brand/nu-crest.webp" alt="ตรามหาวิทยาลัยนเรศวร" width="28" height="28" decoding="async"><span aria-hidden="true">มหาวิทยาลัยนเรศวร</span></span>
     <button class="quiet account" id="account" type="button" data-route="profile"></button>
     <button class="quiet sign-out" id="sign-out" type="button" data-action="sign-out" hidden>ออกจากระบบ</button>
   </div>
@@ -62,12 +62,12 @@
   <!-- Interactive Features & Data -->
   <script defer src="js/services/api.js?v=3.1"></script>
   <script defer src="js/features/chat-emojis.js?v=3.0"></script>
-  <script defer src="js/features/photo-checkin.js?v=3.1"></script>
-  <script defer src="js/features/timetable-dnd.js?v=3.2"></script>
+  <script defer src="js/features/photo-checkin.js?v=3.2"></script>
+  <script defer src="js/features/timetable-dnd.js?v=3.3"></script>
   <script defer src="js/features/mascot.js?v=2.0"></script>
-  <script defer src="js/data/assets-art.js?v=3.2"></script>
+  <script defer src="js/data/assets-art.js?v=3.3"></script>
   <script defer src="js/data/nu-faculties.js?v=3.0"></script>
-  <script defer src="js/data/fixtures.js?v=3.3"></script>
+  <script defer src="js/data/fixtures.js?v=3.6"></script>
 
   <!-- Main Application Controller -->
   <script defer src="js/app.js?v=5.3"></script>

@@ -2812,13 +2812,15 @@ dialog#dialog:has(.pay-slip-modal) {
   position: absolute;
   inset: 0;
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
-  gap: 1px;
-  font-size: calc(var(--ring-size, 56px) * 0.29);
+  align-content: center;
+  padding-top: 1px;
+  gap: 0;
+  font-size: calc(var(--ring-size, 56px) * 0.235);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  line-height: var(--ring-size, 56px);
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   color: var(--orange-800);
 }
@@ -2829,7 +2831,7 @@ dialog#dialog:has(.pay-slip-modal) {
   color: var(--gray-800);
 }
 .match-ring-value small {
-  font-size: 0.62em;
+  font-size: 0.58em;
   font-weight: 600;
   opacity: 0.85;
 }
@@ -2937,7 +2939,7 @@ dialog#dialog:has(.pay-slip-modal) {
   content: "✓";
   position: absolute;
   inset-inline-start: 0;
-  top: 2px;
+  top: 0.28em;
   width: 16px;
   height: 16px;
   border-radius: var(--radius-full, 999px);

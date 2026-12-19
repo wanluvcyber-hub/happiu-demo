@@ -233,7 +233,7 @@ def tube(name, pts, radii, mat, parent=None, sides=24, cap_start=True, cap_end=T
 # ===================================================================== BUILD
 root = empty("Root", (0, 0, 0))
 
-# Proportions follow the clay landing art (img/extracted/js-4637ca27e2b7.webp):
+# Proportions follow the clay landing art (img/landing/campus-clay.webp):
 # big round head, compact pear-shaped hoodie torso, short thick legs close
 # together, phone in the screen-left hand, other hand on the backpack strap.
 # Blender: -Y faces the camera, +X is screen-right.
