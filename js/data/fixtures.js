@@ -373,6 +373,10 @@ const knownTutorPhotos = new Set([
   "tutor-demo-excel","tutor-demo-web","tutor-demo-canva","tutor-demo-poster",
   "tutor-demo-tgat","tutor-demo-presentation"
 ]);
+// rate 0 = free tutoring (ติวฟรี): shown as a label instead of "0 บาท / ชม."
+const isFreeTutor = tutor => Number(tutor?.rate) === 0;
+const tutorPrice = (rate, suffix = " / ชม.") => Number(rate) === 0 ? "ติวฟรี" : currency(rate) + suffix;
+
 function tutorPhoto(tutor) {
   if (!knownTutorPhotos.has(tutor.id)) return "";
   return '<span class="tutor-photo" data-tutor-photo="' + html(tutor.id) + '" aria-hidden="true"></span>';
@@ -397,7 +401,7 @@ function tutorCard(tutor) {
       (reviewCount > 0 ? tag("★ " + (tutor.reviews.reduce((s, r) => s + Number(r.rating || 0), 0) / reviewCount).toFixed(1) + " (" + reviewCount + ")", "info") : "") +
     '</div>' +
     '<p class="tutor-card-time">' + icon("clock") + html(tutor.availability) + '</p>' +
-    '<div class="tutor-card-footer"><p class="pay">' + html(currency(tutor.rate)) + ' / ชม.</p>' +
+    '<div class="tutor-card-footer"><p class="pay' + (isFreeTutor(tutor) ? ' is-free' : '') + '">' + html(tutorPrice(tutor.rate)) + '</p>' +
       (isMine
         ? '<div class="tutor-card-own-actions">' +
             button("จัดการ/ดูคำขอ","tutor-detail","secondary",tutor.id) +
@@ -436,7 +440,9 @@ function tutorDirectory() {
         const bOwn = canPostTutor() && b.owner === state.studentId ? 0 : 1;
         return aOwn - bOwn;
       }));
-  const minRate = state.tutors.length ? Math.min(...state.tutors.map(t => Number(t.rate) || 0).filter(Boolean)) : 120;
+  const paidRates = state.tutors.map(t => Number(t.rate) || 0).filter(Boolean);
+  const hasFree = state.tutors.some(t => Number(t.rate) === 0);
+  const minRate = paidRates.length ? Math.min(...paidRates) : 120;
   const activeFilterCount = ["category", "level", "format", "max"].filter(k => Boolean(criteria[k])).length;
   const heroArt = headerMascotSrc();
   const myTutorSpotlight = own.length
@@ -459,7 +465,7 @@ function tutorDirectory() {
               '<div class="my-tutor-row-info">' +
                 '<div class="my-tutor-row-top">' +
                   '<strong>' + html(tutor.subject) + '</strong>' +
-                  tag(currency(tutor.rate) + " / ชม.", "info") +
+                  tag(tutorPrice(tutor.rate), isFreeTutor(tutor) ? "good" : "info") +
                   tag(reqs + " คำขอติดต่อ", reqs > 0 ? "good" : "") +
                   (revs > 0 ? tag(revs + " รีวิว") : "") +
                 '</div>' +
@@ -490,7 +496,7 @@ function tutorDirectory() {
         '<p>เรียนตัวต่อตัวหรือกลุ่มเล็กกับรุ่นพี่และนิสิต มน. เลือกได้ทั้งออนไลน์และในมหาวิทยาลัย</p>' +
         '<div class="tutor-hero-stats">' +
           '<span><strong>' + state.tutors.length + '</strong> ติวเตอร์พร้อมสอน</span>' +
-          '<span>เริ่มต้น <strong>' + minRate + '</strong> บาท/ชม.</span>' +
+          (hasFree ? '<span><strong>ติวฟรี</strong> มีให้เลือก</span>' : '<span>เริ่มต้น <strong>' + minRate + '</strong> บาท/ชม.</span>') +
           (own.length ? '<span class="is-own-stat">ของคุณ <strong>' + own.length + '</strong> ประกาศ</span>' : '<span>ออนไลน์ &amp; ในมอ</span>') +
         '</div>' +
         (canPostTutor() || !state.signedIn
@@ -544,7 +550,7 @@ function tutorDetail() {
           (owns ? '<span class="tutor-own-chip">ประกาศรับสอนของคุณ</span>' : '') +
         '</div>' +
         '<h2>' + html(tutor.subject) + '</h2>' +
-        '<p>' + html(tutor.bannerText || ('สอนโดย ' + tutorOwner(tutor) + ' · ' + tutorFormats[tutor.format] + ' · ' + currency(tutor.rate) + '/ชม.')) + '</p>' +
+        '<p>' + html(tutor.bannerText || ('สอนโดย ' + tutorOwner(tutor) + ' · ' + tutorFormats[tutor.format] + ' · ' + tutorPrice(tutor.rate, '/ชม.'))) + '</p>' +
       '</div>' +
     '</section>';
 
@@ -579,7 +585,7 @@ function tutorDetail() {
         '<p class="helper">' + html(ownerProfile ? (ownerProfile.faculty + ' · ' + ownerProfile.major + ' ปี ' + ownerProfile.year) : 'ติวเตอร์นิสิต มน.') + '</p></div>' +
       '</div>' +
       '<h2>รายละเอียดการสอน</h2>' + dataList([
-        ["หมวดวิชา",tutorSubjects[tutorCategory(tutor)].label],["ระดับผู้เรียน",tutor.level],["ราคา",currency(tutor.rate) + " / ชม."],
+        ["หมวดวิชา",tutorSubjects[tutorCategory(tutor)].label],["ระดับผู้เรียน",tutor.level],["ราคา",tutorPrice(tutor.rate)],
         ["รูปแบบ",tutorFormats[tutor.format]],["วันและเวลาว่าง",tutor.availability]
       ]) +
       '<div class="tutor-exp-box"><h3>ประสบการณ์และแนวการสอน</h3><p class="tutor-note">' + html(tutor.experience) + '</p></div>' +
@@ -611,7 +617,7 @@ function tutorEditor() {
       field("วิชาหรือหัวข้อที่สอน","subject",tutor?.subject,"text","required maxlength=80") +
       selectField("หมวดวิชา","category",Object.entries(tutorSubjects).map(([id,subject])=>[id,subject.label]),tutorCategory(tutor || {})) +
       selectField("ระดับผู้เรียน","level",tutorLevels.map(level=>[level,level]),tutor?.level || tutorLevels[1]) +
-      field("ราคา (บาท/ชม.)","rate",tutor?.rate || 150,"number","required min=0 max=10000") +
+      field("ราคา (บาท/ชม.) · กรอก 0 = ติวฟรี","rate",tutor ? tutor.rate : 150,"number","required min=0 max=10000 step=1") +
       selectField("รูปแบบ","format",Object.entries(tutorFormats),tutor?.format || "online") +
       '</div>' +
       HappiUM1.availabilityField(tutor?.availability, { legend: "วันและเวลาว่างที่สะดวกสอน", helper: "เลือกวันและช่วงเวลาที่รับสอนได้หลายช่วง (ใช้ตัวเลือกวันและเวลาเท่านั้น)", required: true }) +

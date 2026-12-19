@@ -18,7 +18,9 @@ router.post("/", requireRole("student"), async (req, res) => {
     const subject = String(req.body?.subject || "").trim().slice(0, 80);
     const category = VALID_CATEGORIES.has(req.body?.category) ? req.body.category : "other";
     const level = String(req.body?.level || "").trim();
-    const rate = Number(req.body?.rate);
+    // Only a number (or numeric string) counts: null, "", false and [] must not silently become 0. 0 = free tutoring.
+    const rawRate = req.body?.rate;
+    const rate = (typeof rawRate === "number" || (typeof rawRate === "string" && rawRate.trim() !== "")) ? Number(rawRate) : NaN;
     const format = String(req.body?.format || "").trim();
     const availCheck = validateAndNormalizeAvailability(req.body?.availability, { allowEmpty: false });
     if (!availCheck.ok) {
@@ -32,7 +34,7 @@ router.post("/", requireRole("student"), async (req, res) => {
       return res.status(400).json({ error: "พาธรูปแบนเนอร์ไม่ถูกต้อง" });
     }
 
-    if (!subject || !VALID_LEVELS.has(level) || !VALID_FORMATS.has(format) || !availability || !experience || !Number.isFinite(rate) || rate < 0 || rate > 10000) {
+    if (!subject || !VALID_LEVELS.has(level) || !VALID_FORMATS.has(format) || !availability || !experience || !Number.isInteger(rate) || rate < 0 || rate > 10000) {
       return res.status(400).json({ error: "กรอกข้อมูลการสอนและราคาต่อชั่วโมงให้ครบถ้วน" });
     }
 

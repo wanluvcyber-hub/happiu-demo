@@ -214,7 +214,9 @@ async function createApp({ dbName } = {}) {
       return res.status(413).json({ error: "ไฟล์รูปภาพใหญ่เกินกำหนด (สูงสุด 8 MB)" });
     }
     const status = err.status || (err.type === "entity.too.large" ? 413 : 400);
-    const isSafeClientMsg = status >= 400 && status < 500 && err.message && !/ER_|SQLSTATE|FOREIGN KEY|CHECK constraint|Unknown column|doesn't exist|Duplicate entry/i.test(err.message);
+    // Any database-driver error (has an ER_* code / SQL state) or SQL-flavoured text is never shown to the client.
+    const isDbError = Boolean(err.sqlState || err.sqlMessage || /^ER_/.test(String(err.code || "")));
+    const isSafeClientMsg = !isDbError && status >= 400 && status < 500 && err.message && !/ER_|SQLSTATE|Data too long|for column|Incorrect \w+ value|Out of range|Data truncated|MySQL|SQL syntax|FOREIGN KEY|CHECK constraint|Unknown column|doesn't exist|Duplicate entry/i.test(err.message);
     if (!isSafeClientMsg) console.error("[HappiU Error]", err);
     res.status(status).json({ error: isSafeClientMsg ? err.message : "คำขอไม่ถูกต้องหรือไม่สามารถดำเนินการได้" });
   });

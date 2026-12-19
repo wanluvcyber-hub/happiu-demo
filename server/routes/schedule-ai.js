@@ -1,6 +1,7 @@
 const express = require("express");
 const { getDb, makeId, parseJson, getScopedState } = require("../db");
 const { requireRole } = require("../middleware/auth");
+const { getDemoTimetable } = require("../services/demo-timetables");
 
 const router = express.Router();
 
@@ -158,15 +159,29 @@ router.post("/ai-parse", requireRole("student"), async (req, res) => {
     const text = String(req.body?.text || "").trim();
     const imageDataUrl = String(req.body?.imageDataUrl || "").trim();
     const mergeMode = req.body?.mode === "replace" ? "replace" : "merge";
+    const demoIdRaw = req.body?.demoId;
+    if (demoIdRaw !== undefined && typeof demoIdRaw !== "string") {
+      return res.status(400).json({ error: "ข้อมูลที่ส่งมามีรูปแบบไม่ถูกต้อง" });
+    }
+    const demo = demoIdRaw ? getDemoTimetable(demoIdRaw) : null;
+    if (demoIdRaw && !demo) {
+      return res.status(400).json({ error: "ไม่พบตารางเรียนตัวอย่างที่เลือก" });
+    }
 
-    if (!text && !imageDataUrl) {
+    if (!text && !imageDataUrl && !demo) {
       return res.status(400).json({ error: "กรุณาวางข้อความตารางเรียน หรืออัปโหลดรูปภาพตารางเรียน" });
     }
 
     let entries = [];
     let engine = "smart-parser";
 
-    if (imageDataUrl && process.env.GEMINI_API_KEY) {
+    // Demo mode: the user clicked one of the sample timetable pictures.
+    if (demo) {
+      entries = demo.classes.map(c => ({ id: makeId("cls"), ...c, section: "1" }));
+      engine = "demo-image";
+    }
+
+    if (!demo && imageDataUrl && process.env.GEMINI_API_KEY) {
       try {
         const aiEntries = await parseWithGeminiVision(imageDataUrl, text);
         if (aiEntries && aiEntries.length) {
@@ -178,7 +193,7 @@ router.post("/ai-parse", requireRole("student"), async (req, res) => {
       }
     }
 
-    if (!entries.length && text) {
+    if (!entries.length && text && !demo) {
       entries = parseThaiScheduleText(text);
     }
 
@@ -200,6 +215,9 @@ router.post("/ai-parse", requireRole("student"), async (req, res) => {
     const db = getDb();
     const student = await db.prepare("SELECT schedule_json FROM students WHERE id = ?").get(req.user.entityId);
     const existing = parseJson(student?.schedule_json, []);
+    // Picking the same sample twice must not duplicate classes.
+    const sameClass = (a, b) => a.day === b.day && a.start === b.start && a.end === b.end && a.code === b.code;
+    if (demo && mergeMode === "merge") entries = entries.filter(e => !existing.some(x => sameClass(x, e)));
     const nextSchedule = mergeMode === "replace" ? entries : [...existing, ...entries];
 
     await db.prepare("UPDATE students SET schedule_json = ? WHERE id = ?")
@@ -207,6 +225,7 @@ router.post("/ai-parse", requireRole("student"), async (req, res) => {
 
     res.json({
       engine,
+      demo: demo ? demo.id : undefined,
       addedCount: entries.length,
       entries,
       state: await getScopedState(db, req.user)

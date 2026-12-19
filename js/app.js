@@ -176,12 +176,13 @@ function bannerSummaryCard() {
     } else if (page === "work") {
       const myApps = state.applications.filter(a => a.student === state.studentId && (a.status === "accepted" || a.status === "resigned"));
       const sessions = myApps.flatMap(a => a.workSessions || []);
+      const paid = sessions.filter(s => s.status === "paid").reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
       const approvedHrs = sessions.filter(s => s.status === "approved" || s.status === "paid").reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
       const totalHrs = sessions.filter(s => ["pending_approval", "approved", "paid"].includes(s.status)).reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
       const fmtHrs = v => v.toLocaleString("th-TH", { maximumFractionDigits: 1 });
-      label = "ชั่วโมงที่รับรองแล้ว";
-      mainText = fmtHrs(approvedHrs) + " ชั่วโมง";
-      subText = totalHrs > 0 ? ("จากทั้งหมด " + fmtHrs(totalHrs) + " ชั่วโมง") : "ยังไม่มีรอบที่บันทึกเวลา";
+      label = "รายได้สะสมที่ได้รับเงินแล้ว";
+      mainText = currency(paid);
+      subText = totalHrs > 0 ? ("รับรองแล้ว " + fmtHrs(approvedHrs) + " จากทั้งหมด " + fmtHrs(totalHrs) + " ชั่วโมง") : "ยังไม่มีรอบที่บันทึกเวลา";
       pct = totalHrs > 0 ? Math.min(100, Math.round((approvedHrs / totalHrs) * 100)) : 0;
       pctLabel = totalHrs > 0 ? (pct + "%") : "";
     } else if (page === "profile") {
@@ -2142,7 +2143,7 @@ function profileForm() {
       '<div class="ed-side-body">' +
         '<div class="ed-name-block">' +
           '<h1>' + html(p.name) + '</h1>' +
-          '<p>' + html(p.major || "นิสิต มน.") + ' · ปี ' + html(p.year) + ' · ' + html(p.code) + '</p>' +
+          '<p class="nu-id-sub">' + html(p.major || "นิสิต มน.") + ' · ชั้นปีที่ ' + html(p.year) + ' · ' + html(p.code) + '</p>' +
         '</div>' +
         '<div class="ed-info-rows">' +
           sideInfoRows +
@@ -3634,6 +3635,30 @@ const operations = {
     if (type !== "student" && type !== "employer") return;
     registerType = type;
     render(false);
+  },
+  async "demo-timetable"(id) {
+    if (role !== "student" || !state.signedIn) return announce("เข้าสู่ระบบเป็นนิสิตก่อนใช้งานตารางเรียน");
+    const mode = document.querySelector('form[data-form="ai-schedule"] select[name="mode"]')?.value === "replace" ? "replace" : "merge";
+    const buttons = [...document.querySelectorAll('[data-action="demo-timetable"]')];
+    buttons.forEach(b => { b.disabled = true; });
+    try {
+      const res = await HappiUApi.aiParseSchedule({ demoId: id, mode });
+      applyServerState(res.state);
+      render(false);
+      // The schedule is already saved to the account; bring the grid into view so the result is visible.
+      const board = document.querySelector("[data-tt2d-root]");
+      if (board) {
+        board.scrollIntoView({ behavior: "smooth", block: "start" });
+        board.classList.add("is-flash");
+        setTimeout(() => board.classList.remove("is-flash"), 1800);
+      }
+      announce(res.addedCount
+        ? "สร้างตารางเรียนในบัญชีของคุณตามรูปที่เลือกแล้ว เพิ่ม " + res.addedCount + " วิชา (ลากวางจัดใหม่ได้)"
+        : "ตารางนี้มีอยู่ในบัญชีของคุณครบแล้ว ไม่มีวิชาเพิ่ม");
+    } catch (err) {
+      buttons.forEach(b => { b.disabled = false; });
+      announce("สร้างตารางจากรูปตัวอย่างไม่สำเร็จ: " + (err.message || "ลองใหม่อีกครั้ง"));
+    }
   },
   async "resend-code"() {
     if (!pendingEmail) return;

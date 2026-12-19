@@ -884,6 +884,51 @@ test("Auth: OTP locks after 5 wrong attempts; resend-code never reveals accounts
   assert.deepEqual(restA, restB, "same answer for existing and unknown emails");
 });
 
+test("Auth: non-string fields and over-long emails are rejected with 400 and never leak SQL errors", async () => {
+  const base = { accountType: "employer", email: "typecheck@example.com", password: "mypassword", name: "ทดสอบ", acceptPrivacy: true };
+  for (const bad of [{ password: {} }, { password: ["12345678"] }, { password: 12345678 }, { email: {} }, { name: {} }]) {
+    const r = await api("/api/auth/register", { method: "POST", body: { ...base, ...bad } });
+    assert.equal(r.status, 400, "register must reject " + JSON.stringify(bad));
+  }
+  const login = await api("/api/auth/login", { method: "POST", body: { identifier: "typecheck@example.com", password: {} } });
+  assert.equal(login.status, 400);
+  for (const accountType of ["student", "employer"]) {
+    const long = await api("/api/auth/register", { method: "POST", body: { ...base, accountType, email: "a".repeat(190) + "@" + (accountType === "student" ? "nu.ac.th" : "example.com") } });
+    assert.equal(long.status, 400, accountType + ": 200-char email is a 400");
+    assert.doesNotMatch(JSON.stringify(long.data), /column|Data too long|SQL|mysql/i);
+  }
+});
+
+test("Schedule: choosing a demo timetable picture lays its classes into the schedule", async () => {
+  const { DEMO_TIMETABLES } = require("../services/demo-timetables");
+  await api("/api/auth/register", { method: "POST", body: { accountType: "student", email: "demo.tt@nu.ac.th", password: "password123", name: "ตารางเดโม", acceptPrivacy: true } });
+  const v = await api("/api/auth/verify-email", { method: "POST", body: { email: "demo.tt@nu.ac.th", code: lastOtp() } });
+  assert.equal(v.status, 200);
+  const stuId = v.data.user.entityId;
+  const token = v.data.token;
+  const schedule = async () => (await api("/api/state", { token })).data.state.students[stuId]?.schedule || [];
+  const pick = (body) => api("/api/schedule/ai-parse", { method: "POST", token, body });
+
+  const first = DEMO_TIMETABLES[0];
+  const r1 = await pick({ demoId: first.id, mode: "replace" });
+  assert.equal(r1.status, 200);
+  assert.equal(r1.data.engine, "demo-image");
+  assert.equal(r1.data.addedCount, first.classes.length);
+  assert.deepEqual((await schedule()).map(c => c.code).sort(), first.classes.map(c => c.code).sort());
+
+  const again = await pick({ demoId: first.id, mode: "merge" });
+  assert.equal(again.data.addedCount, 0, "same picture twice must not duplicate");
+  assert.equal((await schedule()).length, first.classes.length);
+
+  const second = DEMO_TIMETABLES[1];
+  await pick({ demoId: second.id, mode: "replace" });
+  assert.deepEqual((await schedule()).map(c => c.code).sort(), second.classes.map(c => c.code).sort(), "replace swaps the whole schedule");
+
+  for (const bad of ["nope", {}, ["eng-y2"], 5]) {
+    assert.equal((await pick({ demoId: bad })).status, 400, "bad demoId " + JSON.stringify(bad));
+  }
+});
+
 test("Auth: delete account erases the user and their data (PDPA erasure)", async () => {
   await api("/api/auth/register", {
     method: "POST",
