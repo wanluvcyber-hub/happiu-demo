@@ -1803,13 +1803,35 @@ function studentSchedule() {
   const mode = selected.mode || "all";
   const student = currentStudent();
   const work = confirmedWork();
-  const tabs = Object.entries(scheduleViews).map(([id,label]) => '<button type="button" class="chip" data-action="schedule-view" data-id="' +
-    id + '" aria-pressed="' + (mode === id) + '">' + html(label) + '</button>').join("");
+  const studyCnt = Array.isArray(student?.schedule) ? student.schedule.length : 0;
+  const jobCnt = work.length;
+  const editMode = Boolean(selected.scheduleEditMode);
+  const tabCounts = { all: studyCnt + jobCnt, study: studyCnt, job: jobCnt };
+  const tabs = Object.entries(scheduleViews).map(([id,label]) =>
+    '<button type="button" class="tt2d-u-tab" data-action="schedule-view" data-id="' +
+    id + '" aria-pressed="' + (mode === id) + '">' + html(label) +
+    '<span class="tt2d-u-cnt">' + tabCounts[id] + '</span></button>'
+  ).join("");
+  const editBtnIcon = editMode
+    ? '<svg class="tt2d-edit-svg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+    : '<svg class="tt2d-edit-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+  const editBtnHtml =
+    '<button type="button" class="tt2d-edit-toggle' + (editMode ? ' is-editing' : '') + '" data-action="toggle-schedule-edit" aria-pressed="' + editMode + '">' +
+      editBtnIcon + '<span>' + (editMode ? 'เสร็จสิ้น<span class="tt2d-desk-only">การแก้ไข</span>' : 'แก้ไขตาราง') + '</span>' +
+    '</button>';
+  const controlsHtml =
+    '<div class="tt2d-u-head">' +
+      '<div class="schedule-tabs tt2d-u-tabs" role="group" aria-label="แสดงตาราง">' + tabs + '</div>' +
+      '<div class="tt2d-u-right">' +
+        '<div class="tt2d-u-legend">' +
+          '<span class="tt2d-leg-pill is-study"><i class="tt2d-leg-dot" aria-hidden="true"></i>วิชาเรียน' + (editMode ? '<span class="tt2d-desk-only"> (ลากย้ายได้)</span>' : '') + '</span>' +
+          '<span class="tt2d-leg-pill is-job"><i class="tt2d-leg-dot" aria-hidden="true"></i>เวลาทำงาน</span>' +
+        '</div>' +
+        editBtnHtml +
+      '</div>' +
+    '</div>';
   return header("ตารางเรียนและงาน") +
-    '<div class="schedule-tabs" role="group" aria-label="แสดงตาราง">' + tabs + '</div>' +
-    '<div class="schedule-legend"><span><i class="study"></i> วิชาเรียน (ลากย้ายได้)</span><span><i class="job"></i> เวลาทำงานที่รับเข้าทำแล้ว</span></div>' +
-    studentAgenda(student, work) +
-    HappiUTimetable2D.render2DTimetable(student, work, { mode }) +
+    HappiUTimetable2D.render2DTimetable(student, work, { mode, controlsHtml, hideHint: Boolean(selected.hideScheduleHint), editMode, activeDay: selected.day || "" }) +
     (work.length ? actions(navButton("ไปหน้าลงเวลาทำงานและรายได้","work","primary")) : callout("เวลาทำงานจะขึ้นบนตารางอัตโนมัติเมื่อผู้จ้างรับเข้าทำงานหรือคุณยืนยันข้อเสนอแล้ว","info"));
 }
 
@@ -3821,11 +3843,23 @@ const operations = {
     render(false);
     main.querySelector(".schedule-tabs [aria-pressed=true]")?.focus();
   },
+  "dismiss-schedule-hint"() {
+    if (page !== "schedule") return;
+    selected.hideScheduleHint = true;
+    render(false);
+  },
+  "toggle-schedule-edit"() {
+    if (page !== "schedule") return;
+    selected.scheduleEditMode = !selected.scheduleEditMode;
+    if (selected.scheduleEditMode) selected.hideScheduleHint = false;
+    render(false);
+    announce(selected.scheduleEditMode ? "เปิดโหมดแก้ไขตารางเรียนแล้ว — ลากย้ายหรือลบวิชาได้" : "ล็อกตารางเรียนกลับสู่โหมดดูปกติแล้ว");
+  },
   "schedule-day"(day) {
     if (page !== "schedule" || !weekDays.includes(day)) return;
     selected.day = day;
     render(false);
-    main.querySelector(".schedule-days [aria-pressed=true]")?.focus();
+    main.querySelector(".schedule-days [aria-pressed=true]")?.focus({ preventScroll: true });
   },
   "return-to-apply"() {
     if (selected.returnTo) go("apply",selected.returnTo);
