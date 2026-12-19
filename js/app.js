@@ -87,30 +87,134 @@ const tag = (label, kind="") => '<span class="tag ' + kind + '">' +
 const badge = values => tag(...values);
 const button = (label, action, kind="primary", id="", disabled=false) => '<button type="button" class="' + kind + '" data-action="' + action + '" data-id="' + html(id) + '"' + (disabled ? " disabled" : "") + '>' + html(label) + '</button>';
 const navButton = (label, to, kind="secondary") => '<button type="button" class="' + kind + '" data-route="' + to + '">' + html(label) + '</button>';
+const showPasswordToggle = () =>
+  '<label class="show-password-toggle"><input type="checkbox" data-toggle-password><span>แสดงรหัสผ่าน</span></label>';
 function headerMascotSrc() {
   if (page === "tutors") return tutorClayArt;
   return "";
 }
 function headerMascotPose() {
-  if (page === "work") return "wave";
-  if (page === "reports" || page === "report" || role === "admin") return "search";
   return "";
 }
 const pageHeaderMeta = {
-  "student:profile": { icon: "person", desc: "จัดการข้อมูลนิสิต ทักษะ และพอร์ตฟอลิโอสมัครงานของคุณ" },
-  "employer:profile": { icon: "person", desc: "จัดการข้อมูลร้านค้า หน่วยงาน และสถานะการรับรองผู้จ้าง" },
-  "admin:home": { icon: "briefcase", desc: "สรุปคิวงานที่ต้องตรวจ สถิติผู้ใช้งาน และมูลค่าการจ้างงานในระบบ" },
-  "admin:jobs": { icon: "list", desc: "ประกาศจะปรากฏในหน้าหางานหลังเจ้าหน้าที่อนุมัติ" },
-  "admin:profile": { icon: "check", desc: "ตรวจสอบและรับรองสถานะผู้จ้างในระบบมหาวิทยาลัยนเรศวร" },
-  "student:schedule": { icon: "calendar", desc: "" },
-  "student:applications": { icon: "list", desc: "ติดตามสถานะใบสมัครและข้อความนัดหมายจากผู้จ้าง" },
-  "employer:applications": { icon: "person", desc: "ตรวจรายชื่อผู้สมัคร นัดสัมภาษณ์ และส่งข้อเสนอกะงาน" },
-  "student:work": { icon: "wallet", desc: "เช็กกะงานที่กำลังจะมาถึง ชั่วโมงที่รับรอง และรายได้ทั้งหมด" },
-  "employer:work": { icon: "clock", desc: "ตรวจรายการวันที่และเวลาที่นิสิตบันทึกในกะเดียวกัน" },
-  "student:reports": { icon: "flag", desc: "แจ้งปัญหาการทำงานหรือติดตามความคืบหน้ากับเจ้าหน้าที่ มน." },
-  "employer:reports": { icon: "flag", desc: "ส่งคำชี้แจงและข้อมูลประกอบการตรวจสอบจากเจ้าหน้าที่ มน." },
-  "admin:reports": { icon: "flag", desc: "ตรวจสอบข้อร้องเรียนและติดตามคำชี้แจงจากนิสิตและผู้จ้าง" }
+  "student:profile": { icon: "person", tag: "ข้อมูลนิสิต ม.นเรศวร", desc: "จัดการข้อมูลนิสิต ทักษะ และพอร์ตฟอลิโอสมัครงานของคุณ" },
+  "employer:profile": { icon: "person", tag: "สำหรับผู้จ้าง มน.", desc: "จัดการข้อมูลร้านค้า หน่วยงาน และสถานะการรับรองผู้จ้าง" },
+  "employer:home": { icon: "briefcase", tag: "สำหรับผู้จ้าง มน.", desc: "สร้างและจัดการประกาศรับสมัครนิสิตพาร์ตไทม์ของคุณ" },
+  "admin:home": { icon: "briefcase", tag: "เจ้าหน้าที่ มน.", desc: "สรุปคิวงานที่ต้องตรวจ สถิติผู้ใช้งาน และมูลค่าการจ้างงานในระบบ" },
+  "admin:jobs": { icon: "list", tag: "ตรวจประกาศงาน", desc: "ประกาศจะปรากฏในหน้าหางานหลังเจ้าหน้าที่อนุมัติ" },
+  "admin:profile": { icon: "check", tag: "รับรองผู้จ้าง", desc: "ตรวจสอบและรับรองสถานะผู้จ้างในระบบมหาวิทยาลัยนเรศวร" },
+  "student:schedule": { icon: "calendar", tag: "จัดการเวลาเรียน", desc: "เพิ่มวิชาเรียนหรือกะทำงาน ระบบจะคัดงานที่ไม่ชนเวลาเรียนให้อัตโนมัติ" },
+  "student:applications": { icon: "list", tag: "สถานะใบสมัคร", desc: "ติดตามสถานะใบสมัครและข้อความนัดหมายจากผู้จ้าง" },
+  "employer:applications": { icon: "person", tag: "คัดเลือกผู้สมัคร", desc: "ตรวจรายชื่อผู้สมัคร นัดสัมภาษณ์ และส่งข้อเสนอกะงาน" },
+  "student:work": { icon: "wallet", tag: "บันทึกเวลา & รายได้", desc: "เช็กกะงานที่กำลังจะมาถึง ชั่วโมงที่รับรอง และรายได้ทั้งหมด" },
+  "employer:work": { icon: "clock", tag: "ตรวจสอบเวลางาน", desc: "ตรวจรายการวันที่และเวลาที่นิสิตบันทึกในกะเดียวกัน" },
+  "student:reports": { icon: "flag", tag: "ศูนย์ช่วยเหลือ มน.", desc: "แจ้งปัญหาการทำงานหรือติดตามความคืบหน้ากับเจ้าหน้าที่ มน." },
+  "employer:reports": { icon: "flag", tag: "ศูนย์ช่วยเหลือ มน.", desc: "ส่งคำชี้แจงและข้อมูลประกอบการตรวจสอบจากเจ้าหน้าที่ มน." },
+  "admin:reports": { icon: "flag", tag: "ศูนย์รับเรื่องร้องเรียน", desc: "ตรวจสอบข้อร้องเรียนและติดตามคำชี้แจงจากนิสิตและผู้จ้าง" }
 };
+const bannerWaveSvg = () =>
+  '<svg class="banner-wave-bg" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">' +
+    '<path d="M470,220 C590,95 750,155 1000,15 L1000,220 Z" fill="var(--bg3, #FFD3AD)" opacity="0.85"/>' +
+    '<path d="M640,220 C760,120 880,155 1000,72 L1000,220 Z" fill="var(--c2, #F58220)" opacity="0.22"/>' +
+    '<path d="M510,220 C640,108 785,160 1000,32" fill="none" stroke="var(--c2, #F58220)" stroke-width="2" opacity="0.45"/>' +
+  '</svg>';
+function bannerSummaryCard() {
+  if (!state.signedIn) return "";
+  let label = "", mainText = "", subText = "", pct = 64;
+  if (role === "student") {
+    const stu = currentStudent();
+    if (page === "schedule") {
+      const classes = Array.isArray(stu?.schedule) ? stu.schedule.length : 0;
+      const busyDays = new Set((stu?.schedule || []).map(x => x.day));
+      const freeWk = !busyDays.has("เสาร์") && !busyDays.has("อาทิตย์");
+      label = "ตารางเรียนปัจจุบัน";
+      mainText = classes + " วิชาในตาราง";
+      subText = freeWk ? "เสาร์–อาทิตย์ว่างทั้งวัน · จับคู่กะอัตโนมัติ" : "จับคู่กะงานว่างอัตโนมัติ";
+      pct = Math.min(100, Math.max(20, Math.round((classes / 10) * 100)));
+    } else if (page === "applications") {
+      const myApps = state.applications.filter(a => a.student === state.studentId);
+      const pending = myApps.filter(a => a.status === "pending").length;
+      const activeCnt = myApps.filter(a => a.status === "accepted").length;
+      const offered = myApps.filter(a => a.status === "offered").length;
+      label = "ความคืบหน้าล่าสุด";
+      mainText = offered ? ("ข้อเสนอใหม่ " + offered + " · รอผล " + pending) : ("รอผล " + pending + " · รับเข้าทำ " + activeCnt);
+      subText = "ใบสมัครทั้งหมด " + myApps.length + " รายการ";
+      pct = myApps.length ? Math.min(100, Math.max(25, Math.round(((activeCnt + offered) / myApps.length) * 100))) : 20;
+    } else if (page === "work") {
+      const myApps = state.applications.filter(a => a.student === state.studentId && (a.status === "accepted" || a.status === "resigned"));
+      const sessions = myApps.flatMap(a => a.workSessions || []);
+      const paid = sessions.filter(s => s.status === "paid").reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+      const hrs = sessions.filter(s => s.status === "approved" || s.status === "paid").reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
+      label = "รายได้สะสมที่จ่ายแล้ว";
+      mainText = currency(paid);
+      subText = "รับรองแล้ว " + hrs.toLocaleString("th-TH", { maximumFractionDigits: 1 }) + " ชั่วโมง";
+      pct = Math.min(100, Math.max(22, Math.round((hrs / 30) * 100)));
+    } else if (page === "profile") {
+      const skillCount = typeof HappiUM1?.skillList === "function" ? HappiUM1.skillList(stu?.skills).length : 0;
+      label = "ความพร้อมโปรไฟล์";
+      mainText = skillCount ? (skillCount + " ทักษะที่เลือก") : "ยังไม่ได้เพิ่มทักษะ";
+      subText = (stu?.faculty || "มหาวิทยาลัยนเรศวร");
+      pct = Math.min(100, Math.max(25, Math.round((skillCount / 6) * 100)));
+    } else if (page === "reports") {
+      const myReports = state.reports.filter(r => r.student === state.studentId);
+      label = "สถานะเรื่องที่แจ้ง";
+      mainText = myReports.length ? (myReports.length + " เรื่องในระบบ") : "ยังไม่มีเรื่องร้องเรียน";
+      subText = "ติดตามผลจากเจ้าหน้าที่ มน.";
+      pct = myReports.length ? 60 : 100;
+    }
+  } else if (role === "employer") {
+    const myJobs = state.jobs.filter(j => j.employer === employerId);
+    const myApps = state.applications.filter(a => ownsApplication(a));
+    if (page === "home") {
+      const liveCount = myJobs.filter(j => j.status === "live").length;
+      label = "ภาพรวมประกาศงาน";
+      mainText = "เปิดรับอยู่ " + liveCount + " งาน";
+      subText = "ประกาศทั้งหมด " + myJobs.length + " รายการ";
+      pct = myJobs.length ? Math.min(100, Math.max(24, Math.round((liveCount / myJobs.length) * 100))) : 25;
+    } else if (page === "applications") {
+      const waiting = myApps.filter(a => a.status === "pending").length;
+      label = "ผู้สมัครรอดำเนินการ";
+      mainText = "รอพิจารณา " + waiting + " คน";
+      subText = "ผู้สมัครทั้งหมด " + myApps.length + " คน";
+      pct = myApps.length ? Math.min(100, Math.max(25, Math.round(((myApps.length - waiting) / myApps.length) * 100))) : 25;
+    } else if (page === "work") {
+      const sessions = myApps.flatMap(a => a.workSessions || []);
+      const waitApprove = sessions.filter(s => s.status === "pending_approval").length;
+      const waitPay = sessions.filter(s => s.status === "approved").length;
+      label = "รายการรอดำเนินการ";
+      mainText = "รอรับรอง " + waitApprove + " รอบ";
+      subText = "รอโอนเงิน " + waitPay + " รอบ";
+      pct = sessions.length ? Math.min(100, Math.max(25, Math.round(((sessions.length - waitApprove) / sessions.length) * 100))) : 50;
+    } else if (page === "profile") {
+      const emp = state.employers[employerId];
+      label = "สถานะผู้จ้าง";
+      mainText = emp?.status === "verified" ? "ผ่านการรับรองแล้ว" : "รอเจ้าหน้าที่ตรวจสอบ";
+      subText = emp?.name || "ผู้จ้าง มน.";
+      pct = emp?.status === "verified" ? 100 : 50;
+    } else if (page === "reports") {
+      const empReports = state.reports.filter(r => r.employer === employerId);
+      label = "เรื่องที่เกี่ยวข้อง";
+      mainText = empReports.length ? (empReports.length + " เรื่องในระบบ") : "ยังไม่มีเรื่องร้องเรียน";
+      subText = "ประสานงานกับเจ้าหน้าที่ มน.";
+      pct = empReports.length ? 60 : 100;
+    }
+  } else if (role === "admin") {
+    const pendingJobs = state.jobs.filter(j => j.status === "review").length;
+    const pendingEmps = Object.values(state.employers).filter(e => e.status !== "verified").length;
+    const openReports = state.reports.filter(r => r.status !== "closed").length;
+    label = "คิวงานเจ้าหน้าที่ มน.";
+    mainText = "ประกาศ " + pendingJobs + " · ผู้จ้าง " + pendingEmps;
+    subText = "เรื่องร้องเรียนรอตรวจ " + openReports + " เรื่อง";
+    pct = (pendingJobs + pendingEmps + openReports) ? 58 : 100;
+  }
+  if (!mainText) return "";
+  return '<div class="banner-mini-stat">' +
+    '<div class="banner-stat-head"><small>' + html(label) + '</small><span class="banner-live-dot" aria-hidden="true"></span></div>' +
+    '<strong>' + html(mainText) + '</strong>' +
+    '<span>' + html(subText) + '</span>' +
+    '<div class="banner-mini-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+  '</div>';
+}
 const header = (title, desc="") => {
   const m = headerMascotSrc();
   const pose = m ? "" : headerMascotPose();
@@ -120,10 +224,13 @@ const header = (title, desc="") => {
   const meta = pageHeaderMeta[role + ":" + page] || {};
   const finalDesc = desc || meta.desc || "";
   const glyph = (meta.icon && icons[meta.icon]) ? '<span class="pagehead-badge" aria-hidden="true">' + icon(meta.icon) + '</span>' : '';
-  return '<header class="pagehead' + (artHtml ? ' pagehead-illustrated' : '') + '" data-page="' + html(page) + '">' +
-    '<div class="pagehead-main">' + glyph + '<div><h1>' + html(title) + '</h1>' +
+  const tagHtml = meta.tag ? '<span class="banner-tag"><span class="banner-tag-dot" aria-hidden="true"></span>' + html(meta.tag) + '</span>' : '';
+  const rightHtml = artHtml || bannerSummaryCard();
+  return '<header class="pagehead' + (artHtml ? ' pagehead-illustrated' : '') + (rightHtml && !artHtml ? ' pagehead-with-stat' : '') + '" data-page="' + html(page) + '">' +
+    bannerWaveSvg() +
+    '<div class="pagehead-main">' + glyph + '<div>' + tagHtml + '<h1>' + html(title) + '</h1>' +
     (finalDesc ? '<p>' + html(finalDesc) + '</p>' : '') + '</div></div>' +
-    artHtml + '</header>';
+    rightHtml + '</header>';
 };
 const panel = body => '<section class="panel">' + body + '</section>';
 const actions = body => '<div class="actions">' + body + '</div>';
@@ -978,8 +1085,15 @@ function studentHome() {
 
   const homeHero = student ? (
     '<header class="pagehead pagehead-illustrated home-hero-rich" data-page="home">' +
+      bannerWaveSvg() +
       '<div class="home-hero-copy">' +
-        '<h1>หางานพาร์ตไทม์</h1>' +
+        '<div class="home-hero-heading-row">' +
+          '<span class="pagehead-badge" aria-hidden="true">' + icon("briefcase") + '</span>' +
+          '<div>' +
+            '<span class="banner-tag"><span class="banner-tag-dot" aria-hidden="true"></span>นิสิต ม.นเรศวร</span>' +
+            '<h1>หางานพาร์ตไทม์</h1>' +
+          '</div>' +
+        '</div>' +
         '<p>' + heroLine + '</p>' +
         '<div class="home-hero-actions">' + heroActions + '</div>' +
         heroMetrics +
@@ -1196,7 +1310,8 @@ function login() {
 
   const loginFormHtml = form("unified-login",
     field("อีเมล","identifier",demo.identifier,"text",'required maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="เช่น yourname@nu.ac.th"') +
-    field("รหัสผ่าน","password",demo.password,"password",'required maxlength="80" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"'),
+    field("รหัสผ่าน","password",demo.password,"password",'required maxlength="80" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"') +
+    showPasswordToggle(),
     "เข้าสู่ระบบ");
 
   const quickLoginHtml = !demoLogin ? "" :
@@ -1235,6 +1350,7 @@ function login() {
       : '<div class="field-grid">' + selectField("ประเภทสถานที่","type",[["near","รอบมหาวิทยาลัย"],["campus","ในมหาวิทยาลัย"],["online","ออนไลน์"]],"near") + '</div>' +
         callout("บัญชีผู้จ้างต้องให้เจ้าหน้าที่มหาวิทยาลัยตรวจสอบก่อน จึงจะเผยแพร่ประกาศงานได้","info")) +
     field("รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)","password","","password",'required minlength="8" maxlength="72" autocomplete="new-password"') +
+    showPasswordToggle() +
     '<label class="share-option"><input type="checkbox" name="acceptPrivacy" required><span>ฉันได้อ่าน <a href="#privacy" target="_blank" rel="noopener">ประกาศความเป็นส่วนตัว</a> แล้ว</span></label>',
     "สมัครและรับรหัสยืนยันทางอีเมล");
 
@@ -2407,6 +2523,7 @@ function deleteAccountSection() {
     callout("ลบแล้วกู้คืนไม่ได้ ใบสมัคร ประวัติงาน แชต และรูปที่อัปโหลดจะถูกลบทั้งหมด","bad") +
     form("delete-account",
       field("ยืนยันด้วยรหัสผ่าน","password","","password",'required autocomplete="current-password"') +
+      showPasswordToggle() +
       '<label class="share-option"><input type="checkbox" name="confirm" required> ฉันเข้าใจว่าการลบบัญชีกู้คืนไม่ได้</label>',
       "ลบบัญชีถาวร") +
   '</details>';
@@ -3794,6 +3911,14 @@ document.addEventListener("submit",event=>{
   handler(new FormData(event.target),error,event.target);
 });
 document.addEventListener("change",event=>{
+  const pwToggle = event.target.closest("[data-toggle-password]");
+  if (pwToggle) {
+    const formEl = pwToggle.closest("form");
+    formEl?.querySelectorAll('input[name="password"]').forEach(input => {
+      input.type = pwToggle.checked ? "text" : "password";
+    });
+    return;
+  }
   if (event.target.closest('form[data-form="update-hiring"]') && ["stage","meetingMode"].includes(event.target.name)) syncInterviewFields();
   if (event.target.matches('form[data-form="pay-session"] input[name="slip"]')) {
     const input = event.target;
