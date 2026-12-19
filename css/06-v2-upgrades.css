@@ -3118,3 +3118,6 @@ dialog#dialog:has(.pay-slip-modal) {
   .match-ring-arc { stroke: Highlight; }
 }
 
+/* Demo OTP: shown above the code field when SMTP is not configured (dev/demo only) */
+.demo-otp{margin:0 0 8px;font-size:.9rem;color:var(--muted,#555)}
+.demo-otp strong{font-size:1.15rem;letter-spacing:.2em;font-variant-numeric:tabular-nums;color:var(--accent,#e8590c);user-select:all}

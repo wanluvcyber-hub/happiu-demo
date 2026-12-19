@@ -5,6 +5,7 @@ let loginRole = role;
 let loginMode = "login"; // "login" | "register" | "verify"
 let registerType = "student"; // "student" | "employer"
 let pendingEmail = "";
+let demoMail = null; // demo inbox message (dev/demo mode only; the server omits it in production)
 let demoLogin = false; // server flag ENABLE_DEMO_LOGIN
 let navCollapsed = false;
 let chatNavOpen = false;
@@ -1273,7 +1274,11 @@ function login() {
   const verifyHtml = !isVerify ? "" :
     callout("ส่งรหัสยืนยัน 6 หลักไปที่ " + pendingEmail + " แล้ว รหัสใช้ได้ 10 นาที","info") +
     form("verify-email",
+      (demoMail && demoMail.to === pendingEmail
+        ? '<p class="demo-otp" role="status">รหัสเดโม (ไม่ได้ส่งอีเมลจริง): <strong>' + html(demoMail.code) + '</strong></p>'
+        : "") +
       field("รหัสยืนยัน","code","","text",'required inputmode="numeric" pattern="\\d{6}" maxlength="6" autocomplete="one-time-code" enterkeyhint="done"'),
+
       "ยืนยันและเข้าสู่ระบบ") +
     '<div class="actions">' + button("ส่งรหัสใหม่","resend-code","text-button") + button("ใช้อีเมลอื่น","auth-mode","text-button","register") + '</div>';
 
@@ -2690,6 +2695,7 @@ async function performUnifiedLogin(identifier, password, error) {
   } catch (err) {
     if (err.data?.verificationRequired) {
       pendingEmail = err.data.email || identifier;
+      demoMail = err.data.devMail || null;
       loginMode = "verify";
       render(false);
       return announce(err.message);
@@ -2819,6 +2825,7 @@ const forms = {
     try {
       const res = await HappiUApi.register(payload);
       pendingEmail = res.email || payload.email;
+      demoMail = res.devMail || null;
       loginMode = "verify";
       render(false);
       announce("ส่งรหัสยืนยันไปที่อีเมลแล้ว");
@@ -2833,6 +2840,7 @@ const forms = {
       const res = await HappiUApi.verifyEmail(pendingEmail, code);
       HappiUApi.setToken(res.token);
       pendingEmail = "";
+      demoMail = null;
       loginMode = "login";
       applyServerState(res.state, res.user);
       filters = emptyFilters();
@@ -3182,6 +3190,7 @@ const operations = {
     if (!pendingEmail) return;
     try {
       const res = await HappiUApi.resendCode(pendingEmail);
+      if (res.devMail) { demoMail = res.devMail; render(false); }
       announce(res.message || "ส่งรหัสใหม่แล้ว");
     } catch (err) {
       announce(err.message || "ส่งรหัสใหม่ไม่สำเร็จ");
