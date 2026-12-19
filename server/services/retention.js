@@ -13,9 +13,9 @@ function removeUpload(url) {
   fs.rm(file, { force: true }, () => {});
 }
 
-function purgePaidWorkPhotos(db, days = Number(process.env.RETENTION_DAYS || 90)) {
+async function purgePaidWorkPhotos(db, days = Number(process.env.RETENTION_DAYS || 90)) {
   const cutoff = new Date(Date.now() - days * DAY_MS).toISOString();
-  const rows = db.prepare(`
+  const rows = await db.prepare(`
     SELECT id, check_in_photo_url, check_out_photo_url, payment_proof FROM work_sessions
     WHERE status = 'paid' AND updated_at < ?
       AND (check_in_photo_url != '' OR IFNULL(check_out_photo_url, '') != '' OR IFNULL(payment_proof, '') != '')
@@ -23,16 +23,16 @@ function purgePaidWorkPhotos(db, days = Number(process.env.RETENTION_DAYS || 90)
   const clear = db.prepare("UPDATE work_sessions SET check_in_photo_url = '', check_out_photo_url = '', payment_proof = '' WHERE id = ?");
   for (const r of rows) {
     [r.check_in_photo_url, r.check_out_photo_url, r.payment_proof].forEach(removeUpload);
-    clear.run(r.id);
+    await clear.run(r.id);
   }
   return rows.length;
 }
 
 function startRetentionJob(db) {
   if (process.env.NODE_ENV === "test") return;
-  const run = () => {
+  const run = async () => {
     try {
-      const n = purgePaidWorkPhotos(db);
+      const n = await purgePaidWorkPhotos(db);
       if (n) console.log(`[retention] cleared photos/slips of ${n} paid work session(s)`);
     } catch (err) {
       console.warn("[retention] failed:", err.message);

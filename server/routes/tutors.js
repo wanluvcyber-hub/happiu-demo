@@ -11,7 +11,7 @@ const VALID_LEVELS = new Set(["ประถมศึกษา", "มัธยม
 const VALID_FORMATS = new Set(["online", "inPerson", "both"]);
 
 // Create or Update tutor post (supports banner image & banner description)
-router.post("/", requireRole("student"), (req, res) => {
+router.post("/", requireRole("student"), async (req, res) => {
   try {
     const db = getDb();
     const id = String(req.body?.id || "").trim();
@@ -41,50 +41,50 @@ router.post("/", requireRole("student"), (req, res) => {
     }
 
     if (id) {
-      const existing = db.prepare("SELECT * FROM tutors WHERE id = ?").get(id);
+      const existing = await db.prepare("SELECT * FROM tutors WHERE id = ?").get(id);
       if (!existing) return res.status(404).json({ error: "ไม่พบประกาศรับสอน" });
       if (existing.owner_id !== req.user.entityId) {
         return res.status(403).json({ error: "แก้ไขได้เฉพาะประกาศของตัวเองเท่านั้น" });
       }
       const nextBannerUrl = req.body?.removeBanner ? "" : (bannerUrl || existing.banner_url || "");
-      db.prepare(`
+      await db.prepare(`
         UPDATE tutors
         SET category = ?, subject = ?, level = ?, rate = ?, format = ?, availability = ?, experience = ?, banner_url = ?, banner_text = ?
         WHERE id = ?
       `).run(category, subject, level, rate, format, availability, experience, nextBannerUrl, bannerText, id);
-      return res.json({ tutorId: id, state: getScopedState(db, req.user) });
+      return res.json({ tutorId: id, state: await getScopedState(db, req.user) });
     }
 
     const newId = makeId("tutor");
-    db.prepare(`
-      INSERT INTO tutors (id, owner_id, category, subject, level, rate, format, availability, experience, banner_url, banner_text)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(newId, req.user.entityId, category, subject, level, rate, format, availability, experience, bannerUrl, bannerText);
+    await db.prepare(`
+      INSERT INTO tutors (id, owner_id, category, subject, level, rate, format, availability, experience, banner_url, banner_text, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(newId, req.user.entityId, category, subject, level, rate, format, availability, experience, bannerUrl, bannerText, new Date().toISOString());
 
-    res.status(201).json({ tutorId: newId, state: getScopedState(db, req.user) });
+    res.status(201).json({ tutorId: newId, state: await getScopedState(db, req.user) });
   } catch (err) {
     res.status(400).json({ error: err.message || "บันทึกประกาศติวเตอร์ไม่สำเร็จ" });
   }
 });
 
 // DELETE tutor post (solves น้องข้าว ข้อ 3!)
-router.delete("/:id", requireRole("student"), (req, res) => {
+router.delete("/:id", requireRole("student"), async (req, res) => {
   const db = getDb();
-  const tutor = db.prepare("SELECT * FROM tutors WHERE id = ?").get(req.params.id);
+  const tutor = await db.prepare("SELECT * FROM tutors WHERE id = ?").get(req.params.id);
   if (!tutor) return res.status(404).json({ error: "ไม่พบประกาศรับสอน" });
   if (tutor.owner_id !== req.user.entityId) {
     return res.status(403).json({ error: "ลบได้เฉพาะประกาศรับสอนของตัวเองเท่านั้น" });
   }
-  db.prepare("DELETE FROM tutor_requests WHERE tutor_id = ?").run(tutor.id);
-  db.prepare("DELETE FROM tutor_reviews WHERE tutor_id = ?").run(tutor.id);
-  db.prepare("DELETE FROM tutors WHERE id = ?").run(tutor.id);
-  res.json({ deleted: true, state: getScopedState(db, req.user) });
+  await db.prepare("DELETE FROM tutor_requests WHERE tutor_id = ?").run(tutor.id);
+  await db.prepare("DELETE FROM tutor_reviews WHERE tutor_id = ?").run(tutor.id);
+  await db.prepare("DELETE FROM tutors WHERE id = ?").run(tutor.id);
+  res.json({ deleted: true, state: await getScopedState(db, req.user) });
 });
 
 // Send contact request to a tutor
-router.post("/:id/requests", optionalAuth, (req, res) => {
+router.post("/:id/requests", optionalAuth, async (req, res) => {
   const db = getDb();
-  const tutor = db.prepare("SELECT * FROM tutors WHERE id = ?").get(req.params.id);
+  const tutor = await db.prepare("SELECT * FROM tutors WHERE id = ?").get(req.params.id);
   if (!tutor) return res.status(404).json({ error: "ไม่พบประกาศติวเตอร์" });
 
   const name = String(req.body?.name || "").trim().slice(0, 80);
@@ -94,18 +94,18 @@ router.post("/:id/requests", optionalAuth, (req, res) => {
     return res.status(400).json({ error: "กรอกชื่อ ช่องทางติดต่อ และข้อความให้ครบ" });
   }
 
-  db.prepare(`
-    INSERT INTO tutor_requests (id, tutor_id, name, contact, message)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(makeId("treq"), tutor.id, name, contact, message);
+  await db.prepare(`
+    INSERT INTO tutor_requests (id, tutor_id, name, contact, message, created_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(makeId("treq"), tutor.id, name, contact, message, new Date().toISOString());
 
-  res.status(201).json({ state: getScopedState(db, req.user) });
+  res.status(201).json({ state: await getScopedState(db, req.user) });
 });
 
 // Add a review for a tutor
-router.post("/:id/reviews", optionalAuth, (req, res) => {
+router.post("/:id/reviews", optionalAuth, async (req, res) => {
   const db = getDb();
-  const tutor = db.prepare("SELECT * FROM tutors WHERE id = ?").get(req.params.id);
+  const tutor = await db.prepare("SELECT * FROM tutors WHERE id = ?").get(req.params.id);
   if (!tutor) return res.status(404).json({ error: "ไม่พบประกาศติวเตอร์" });
 
   const reviewerName = String(req.body?.reviewerName || req.user?.displayName || "").trim().slice(0, 80);
@@ -115,12 +115,12 @@ router.post("/:id/reviews", optionalAuth, (req, res) => {
     return res.status(400).json({ error: "กรอกชื่อ คะแนน (1–5 ดาว) และรีวิวให้ครบ" });
   }
 
-  db.prepare(`
-    INSERT INTO tutor_reviews (id, tutor_id, reviewer_name, rating, comment)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(makeId("trev"), tutor.id, reviewerName, rating, comment);
+  await db.prepare(`
+    INSERT INTO tutor_reviews (id, tutor_id, reviewer_name, rating, comment, created_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(makeId("trev"), tutor.id, reviewerName, rating, comment, new Date().toISOString());
 
-  res.status(201).json({ state: getScopedState(db, req.user) });
+  res.status(201).json({ state: await getScopedState(db, req.user) });
 });
 
 module.exports = router;

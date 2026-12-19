@@ -12,17 +12,17 @@ const hash = (salt, code) => crypto.createHash("sha256").update(salt + ":" + cod
 /** Issue (or re-issue) a code. Returns false when still in cooldown. */
 async function issueCode(db, email) {
   const key = email.toLowerCase();
-  const row = db.prepare("SELECT last_sent_at FROM email_otps WHERE email = ?").get(key);
+  const row = await db.prepare("SELECT last_sent_at FROM email_otps WHERE email = ?").get(key);
   if (row && Date.now() - Date.parse(row.last_sent_at) < COOLDOWN_MS) return false;
 
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
   const salt = crypto.randomBytes(16).toString("hex");
   const now = new Date();
-  db.prepare(`
+  await db.prepare(`
     INSERT INTO email_otps (email, code_hash, salt, expires_at, attempts, last_sent_at)
-    VALUES (?, ?, ?, ?, 0, ?)
-    ON CONFLICT(email) DO UPDATE SET code_hash = excluded.code_hash, salt = excluded.salt,
-      expires_at = excluded.expires_at, attempts = 0, last_sent_at = excluded.last_sent_at
+    VALUES (?, ?, ?, ?, 0, ?) AS new
+    ON DUPLICATE KEY UPDATE code_hash = new.code_hash, salt = new.salt,
+      expires_at = new.expires_at, attempts = 0, last_sent_at = new.last_sent_at
   `).run(key, hash(salt, code), salt, new Date(now.getTime() + TTL_MS).toISOString(), now.toISOString());
 
   await sendMail({
@@ -34,19 +34,19 @@ async function issueCode(db, email) {
 }
 
 /** Returns "ok" | "invalid" | "expired" | "locked". Consumes the code on success. */
-function checkCode(db, email, code) {
+async function checkCode(db, email, code) {
   const key = email.toLowerCase();
-  const row = db.prepare("SELECT * FROM email_otps WHERE email = ?").get(key);
+  const row = await db.prepare("SELECT * FROM email_otps WHERE email = ?").get(key);
   if (!row) return "invalid";
   if (row.attempts >= MAX_ATTEMPTS) return "locked";
   if (Date.now() > Date.parse(row.expires_at)) return "expired";
   const given = Buffer.from(hash(row.salt, String(code || "").trim()), "hex");
   const want = Buffer.from(row.code_hash, "hex");
   if (given.length !== want.length || !crypto.timingSafeEqual(given, want)) {
-    db.prepare("UPDATE email_otps SET attempts = attempts + 1 WHERE email = ?").run(key);
+    await db.prepare("UPDATE email_otps SET attempts = attempts + 1 WHERE email = ?").run(key);
     return "invalid";
   }
-  db.prepare("DELETE FROM email_otps WHERE email = ?").run(key);
+  await db.prepare("DELETE FROM email_otps WHERE email = ?").run(key);
   return "ok";
 }
 

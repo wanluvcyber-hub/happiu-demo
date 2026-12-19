@@ -1,9 +1,10 @@
-# ฐานข้อมูล HappiU (SQLite Database Guide)
+# ฐานข้อมูล HappiU (MySQL Database Guide)
 
-- **ไฟล์ฐานข้อมูลจริง:** `data/happiu.db` (สร้างและ seed อัตโนมัติเมื่อรันเซิร์ฟเวอร์)
-- **ไฟล์โครงสร้าง SQL (แก้ไขง่ายจุดเดียว):** [server/schema.sql](../server/schema.sql) (มี `FOREIGN KEY ... ON DELETE CASCADE`, `CHECK` constraints, 17 Indexes และ 3 SQL Views)
+- **ฐานข้อมูลจริง:** MySQL 8.0+ ชื่อ `happiu` (ตั้งได้ด้วย `DB_NAME`) ตารางถูกสร้างและ seed อัตโนมัติเมื่อรันเซิร์ฟเวอร์ ค่าการเชื่อมต่ออยู่ใน `.env` (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL`)
+- **ไฟล์โครงสร้าง SQL (แก้ไขง่ายจุดเดียว):** [server/schema.sql](../server/schema.sql) (มี `FOREIGN KEY ... ON DELETE CASCADE`, `CHECK` constraints, Indexes และ 3 SQL Views; ใช้ `UNIQUE KEY` บน `applications.active_key` แทน partial index ของ SQLite)
 - **ตัวโหลดและสร้างข้อมูลเริ่มต้น:** [server/db.js](../server/db.js) และ [server/seed.js](../server/seed.js)
 - **เครื่องมือตรวจดูข้อมูลด่วน:** [server/db-tools.js](../server/db-tools.js) (`npm run db:inspect`)
+- **การตั้งค่า MySQL ในเครื่อง:** เปิดเซิร์ฟเวอร์ MySQL แล้วสร้างผู้ใช้ เช่น `CREATE USER 'happiu'@'localhost' IDENTIFIED BY '...'; GRANT ALL PRIVILEGES ON happiu.* TO 'happiu'@'localhost';` จากนั้นใส่ค่าลงใน `.env`
 
 ---
 
@@ -44,7 +45,7 @@
 
 ---
 
-## 2. โครงสร้างตารางทั้งหมดใน `data/happiu.db` (13 ตาราง + 3 Views)
+## 2. โครงสร้างตารางทั้งหมดในฐานข้อมูล `happiu` (13 ตาราง + 3 Views)
 
 | ตาราง (Table) | จำนวนข้อมูลเริ่มต้น | หน้าที่หลัก |
 |---|---:|---|

@@ -1,4 +1,5 @@
 require("dotenv").config();
+require("express-async-errors"); // lets async route handlers pass errors to the error handler
 const express = require("express");
 const compression = require("compression");
 const helmet = require("helmet");
@@ -19,74 +20,74 @@ const scheduleAiRoutes = require("./routes/schedule-ai");
 const recommendationRoutes = require("./routes/recommendations");
 
 function authorizeUploadAccess(folder) {
-  return (req, res, next) => {
-    requireAuth(req, res, () => {
-      if (req.user.role === "admin") return next();
-      const entityId = req.user.entityId;
-      if (!entityId) {
-        return res.status(403).json({ error: "บัญชีนี้ไม่มีสิทธิ์เข้าถึงไฟล์นี้" });
-      }
+  return async (req, res, next) => {
+    await requireAuth(req, res, () => {});
+    if (!req.user) return;
+    if (req.user.role === "admin") return next();
+    const entityId = req.user.entityId;
+    if (!entityId) {
+      return res.status(403).json({ error: "บัญชีนี้ไม่มีสิทธิ์เข้าถึงไฟล์นี้" });
+    }
 
-      let relPath = "";
-      try {
-        relPath = decodeURIComponent(req.path || "").replace(/^\/+/, "");
-      } catch {
-        return res.status(400).json({ error: "พาธไฟล์ไม่ถูกต้อง" });
-      }
-      if (!relPath || relPath.includes("..") || relPath.includes("/") || relPath.includes("\\")) {
-        return res.status(403).json({ error: "ไม่มีสิทธิ์เข้าถึงไฟล์นี้" });
-      }
+    let relPath = "";
+    try {
+      relPath = decodeURIComponent(req.path || "").replace(/^\/+/, "");
+    } catch {
+      return res.status(400).json({ error: "พาธไฟล์ไม่ถูกต้อง" });
+    }
+    if (!relPath || relPath.includes("..") || relPath.includes("/") || relPath.includes("\\")) {
+      return res.status(403).json({ error: "ไม่มีสิทธิ์เข้าถึงไฟล์นี้" });
+    }
 
-      const targetUrl = `/uploads/${folder}/${relPath}`;
-      const db = getDb();
-      let allowed = false;
+    const targetUrl = `/uploads/${folder}/${relPath}`;
+    const db = getDb();
+    let allowed = false;
 
-      if (folder === "slips") {
-        allowed = Boolean(
-          db.prepare(
-            "SELECT 1 FROM work_sessions WHERE payment_proof = ? AND (student_id = ? OR employer_id = ?) LIMIT 1"
-          ).get(targetUrl, entityId, entityId) ||
-          db.prepare(
-            "SELECT 1 FROM applications WHERE work_proof = ? AND (student_id = ? OR employer_id = ?) LIMIT 1"
-          ).get(targetUrl, entityId, entityId)
-        );
-      } else if (folder === "checkins") {
-        allowed = Boolean(
-          db.prepare(
-            "SELECT 1 FROM work_sessions WHERE (check_in_photo_url = ? OR check_out_photo_url = ?) AND (student_id = ? OR employer_id = ?) LIMIT 1"
-          ).get(targetUrl, targetUrl, entityId, entityId)
-        );
-      } else if (folder === "chat") {
-        allowed = Boolean(
-          db.prepare(
-            "SELECT 1 FROM chat_messages WHERE photo_url = ? AND (student_id = ? OR employer_id = ?) LIMIT 1"
-          ).get(targetUrl, entityId, entityId)
-        );
-      }
+    if (folder === "slips") {
+      allowed = Boolean(
+        await db.prepare(
+          "SELECT 1 FROM work_sessions WHERE payment_proof = ? AND (student_id = ? OR employer_id = ?) LIMIT 1"
+        ).get(targetUrl, entityId, entityId) ||
+        await db.prepare(
+          "SELECT 1 FROM applications WHERE work_proof = ? AND (student_id = ? OR employer_id = ?) LIMIT 1"
+        ).get(targetUrl, entityId, entityId)
+      );
+    } else if (folder === "checkins") {
+      allowed = Boolean(
+        await db.prepare(
+          "SELECT 1 FROM work_sessions WHERE (check_in_photo_url = ? OR check_out_photo_url = ?) AND (student_id = ? OR employer_id = ?) LIMIT 1"
+        ).get(targetUrl, targetUrl, entityId, entityId)
+      );
+    } else if (folder === "chat") {
+      allowed = Boolean(
+        await db.prepare(
+          "SELECT 1 FROM chat_messages WHERE photo_url = ? AND (student_id = ? OR employer_id = ?) LIMIT 1"
+        ).get(targetUrl, entityId, entityId)
+      );
+    }
 
-      if (!allowed) {
-        allowed = Boolean(
-          db.prepare(
-            `SELECT 1 FROM reports r
-             LEFT JOIN jobs j ON j.id = r.job_id
-             WHERE r.attachment = ? AND (r.student_id = ? OR j.employer_id = ?)
-             LIMIT 1`
-          ).get(targetUrl, entityId, entityId)
-        );
-      }
+    if (!allowed) {
+      allowed = Boolean(
+        await db.prepare(
+          `SELECT 1 FROM reports r
+           LEFT JOIN jobs j ON j.id = r.job_id
+           WHERE r.attachment = ? AND (r.student_id = ? OR j.employer_id = ?)
+           LIMIT 1`
+        ).get(targetUrl, entityId, entityId)
+      );
+    }
 
-      if (!allowed) {
-        return res.status(403).json({ error: "ไม่มีสิทธิ์เข้าถึงไฟล์นี้" });
-      }
-      next();
-    });
+    if (!allowed) {
+      return res.status(403).json({ error: "ไม่มีสิทธิ์เข้าถึงไฟล์นี้" });
+    }
+    next();
   };
 }
 
-function createApp({ dbPath } = {}) {
-  const db = initDb(dbPath);
+async function createApp({ dbName } = {}) {
+  const db = await initDb(dbName);
   if (process.env.AUTO_SEED !== "false") {
-    seedDatabase(db); // seeded demo accounts are inserted pre-verified
+    await seedDatabase(db); // seeded demo accounts are inserted pre-verified
   }
   startRetentionJob(db);
 
@@ -185,8 +186,12 @@ function createApp({ dbPath } = {}) {
   app.use("/api", stateRoutes);
 
   // Serve Frontend Static Assets with proper caching (keeps bfcache working on HTML)
-  app.use("/css", express.static(path.join(ROOT_DIR, "css"), { maxAge: "7d" }));
-  app.use("/js", express.static(path.join(ROOT_DIR, "js"), { maxAge: "7d" }));
+  // Dev: always revalidate (ETag -> 304 when unchanged) so edits show on a normal refresh.
+  // Production keeps the 7d cache; bump the ?v= query in index.html when releasing.
+  const isDevServe = !(process.env.RENDER || process.env.NODE_ENV === "production");
+  const codeAssetOpts = isDevServe ? { maxAge: 0, etag: true, setHeaders: res => res.setHeader("Cache-Control", "no-cache") } : { maxAge: "7d" };
+  app.use("/css", express.static(path.join(ROOT_DIR, "css"), codeAssetOpts));
+  app.use("/js", express.static(path.join(ROOT_DIR, "js"), codeAssetOpts));
   app.use("/img", express.static(path.join(ROOT_DIR, "img"), { maxAge: "30d" }));
   app.use("/fonts", express.static(path.join(ROOT_DIR, "fonts"), { maxAge: "365d", immutable: true }));
   const htmlHeaders = res => res.setHeader("Cache-Control", "no-cache");
@@ -206,7 +211,7 @@ function createApp({ dbPath } = {}) {
       return res.status(413).json({ error: "ไฟล์รูปภาพใหญ่เกินกำหนด (สูงสุด 8 MB)" });
     }
     const status = err.status || (err.type === "entity.too.large" ? 413 : 400);
-    const isSafeClientMsg = status >= 400 && status < 500 && err.message && !/SQLITE_|FOREIGN KEY|CHECK constraint|no such/i.test(err.message);
+    const isSafeClientMsg = status >= 400 && status < 500 && err.message && !/ER_|SQLSTATE|FOREIGN KEY|CHECK constraint|Unknown column|doesn't exist|Duplicate entry/i.test(err.message);
     if (!isSafeClientMsg) console.error("[HappiU Error]", err);
     res.status(status).json({ error: isSafeClientMsg ? err.message : "คำขอไม่ถูกต้องหรือไม่สามารถดำเนินการได้" });
   });
@@ -217,10 +222,16 @@ function createApp({ dbPath } = {}) {
 if (require.main === module) {
   const PORT = Number(process.env.PORT || 8081);
   const HOST = process.env.HOST || (process.env.RENDER || process.env.PORT ? "0.0.0.0" : "127.0.0.1");
-  const app = createApp();
-  app.listen(PORT, HOST, () => {
-    console.log(`HappiU Full-Stack Server running at http://${HOST}:${PORT}`);
-  });
+  createApp()
+    .then(app => {
+      app.listen(PORT, HOST, () => {
+        console.log(`HappiU Full-Stack Server running at http://${HOST}:${PORT}`);
+      });
+    })
+    .catch(err => {
+      console.error("[HappiU] ไม่สามารถเริ่มเซิร์ฟเวอร์ได้ (ตรวจสอบการเชื่อมต่อ MySQL ใน .env):", err.message);
+      process.exit(1);
+    });
 }
 
 module.exports = { createApp };

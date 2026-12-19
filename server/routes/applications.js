@@ -1,5 +1,5 @@
 const express = require("express");
-const { getDb, makeId, parseJson, getScopedState, isSafeLocalUploadUrl } = require("../db");
+const { getDb, makeId, parseJson, getScopedState, isSafeLocalUploadUrl, tx, isDuplicateError } = require("../db");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { saveDataUrlImage } = require("./uploads");
 
@@ -10,14 +10,14 @@ function isClosed(status) {
 }
 
 // Student applies to a job (prevents duplicate active application AND reuses single chat thread per shop)
-router.post("/", requireRole("student"), (req, res) => {
+router.post("/", requireRole("student"), async (req, res) => {
   const db = getDb();
   const jobId = String(req.body?.jobId || "").trim();
   const doc = String(req.body?.doc || "").trim();
   const shared = Array.isArray(req.body?.shared) ? req.body.shared : [];
   const studentId = req.user.entityId;
 
-  const job = db.prepare("SELECT * FROM jobs WHERE id = ?").get(jobId);
+  const job = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(jobId);
   if (!job || job.status !== "live") {
     return res.status(400).json({ error: "ประกาศนี้ไม่เปิดรับสมัครแล้ว" });
   }
@@ -25,7 +25,7 @@ router.post("/", requireRole("student"), (req, res) => {
     return res.status(400).json({ error: "กรุณาแนบเอกสารประกอบก่อนส่งใบสมัคร" });
   }
 
-  const student = db.prepare("SELECT * FROM students WHERE id = ?").get(studentId);
+  const student = await db.prepare("SELECT * FROM students WHERE id = ?").get(studentId);
   const profile = {
     name: student.name,
     major: student.major,
@@ -40,35 +40,34 @@ router.post("/", requireRole("student"), (req, res) => {
   const appId = makeId("app");
   const nowIso = new Date().toISOString();
 
-  // Prevent duplicate active applications atomically
-  db.exec("BEGIN IMMEDIATE");
+  // Prevent duplicate active applications atomically (DB unique key on active_key also guards this)
   let existing = null;
   try {
-    existing = db
-      .prepare("SELECT id, status FROM applications WHERE student_id = ? AND job_id = ?")
-      .all(studentId, jobId)
-      .find(a => !isClosed(a.status));
-
-    if (!existing) {
-      db.prepare(`
-        INSERT INTO applications
-          (id, student_id, job_id, employer_id, status, hiring_stage, profile_json, doc, created_at, updated_at)
-        VALUES (?, ?, ?, ?, 'pending', 'review', ?, ?, ?, ?)
-      `).run(appId, studentId, jobId, job.employer_id, JSON.stringify(profile), doc, nowIso, nowIso);
-    }
-    db.exec("COMMIT");
-  } catch (txErr) {
-    db.exec("ROLLBACK");
-    if (/UNIQUE constraint/i.test(txErr?.message || "")) {
-      const conflictApp = db
+    await tx(async () => {
+      existing = (await db
         .prepare("SELECT id, status FROM applications WHERE student_id = ? AND job_id = ?")
-        .all(studentId, jobId)
+        .all(studentId, jobId))
+        .find(a => !isClosed(a.status)) || null;
+
+      if (!existing) {
+        await db.prepare(`
+          INSERT INTO applications
+            (id, student_id, job_id, employer_id, status, hiring_stage, profile_json, doc, created_at, updated_at)
+          VALUES (?, ?, ?, ?, 'pending', 'review', ?, ?, ?, ?)
+        `).run(appId, studentId, jobId, job.employer_id, JSON.stringify(profile), doc, nowIso, nowIso);
+      }
+    });
+  } catch (txErr) {
+    if (isDuplicateError(txErr)) {
+      const conflictApp = (await db
+        .prepare("SELECT id, status FROM applications WHERE student_id = ? AND job_id = ?")
+        .all(studentId, jobId))
         .find(a => !isClosed(a.status));
       if (conflictApp) {
         return res.status(200).json({
           duplicate: true,
           applicationId: conflictApp.id,
-          state: getScopedState(db, req.user)
+          state: await getScopedState(db, req.user)
         });
       }
     }
@@ -80,20 +79,20 @@ router.post("/", requireRole("student"), (req, res) => {
     return res.status(200).json({
       duplicate: true,
       applicationId: existing.id,
-      state: getScopedState(db, req.user)
+      state: await getScopedState(db, req.user)
     });
   }
 
   res.status(201).json({
     applicationId: appId,
-    state: getScopedState(db, req.user)
+    state: await getScopedState(db, req.user)
   });
 });
 
 // Employer updates hiring stage (FIXED: setting 'hired' immediately promotes status -> 'accepted' & assigns shift!)
-router.patch("/:id/hiring", requireRole("employer"), (req, res) => {
+router.patch("/:id/hiring", requireRole("employer"), async (req, res) => {
   const db = getDb();
-  const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
+  const app = await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
   if (!app || app.employer_id !== req.user.entityId) {
     return res.status(404).json({ error: "ไม่พบใบสมัครของร้านคุณ" });
   }
@@ -116,7 +115,7 @@ router.patch("/:id/hiring", requireRole("employer"), (req, res) => {
   let nextWork = app.work_status;
 
   if (stage === "hired") {
-    const job = db.prepare("SELECT * FROM jobs WHERE id = ?").get(app.job_id);
+    const job = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(app.job_id);
     const shifts = parseJson(job?.shifts_json, []);
     if (requestedShiftId && shifts.some(s => s.id === requestedShiftId)) {
       nextShift = requestedShiftId;
@@ -127,7 +126,7 @@ router.patch("/:id/hiring", requireRole("employer"), (req, res) => {
     if (!nextWork) nextWork = "ready";
   }
 
-  db.prepare(`
+  await db.prepare(`
     UPDATE applications
     SET hiring_stage = ?, hiring_note = ?, interview_json = ?, status = ?, shift_id = ?, work_status = ?, updated_at = ?
     WHERE id = ?
@@ -142,13 +141,13 @@ router.patch("/:id/hiring", requireRole("employer"), (req, res) => {
     app.id
   );
 
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Employer sends shift offer
-router.patch("/:id/offer", requireRole("employer"), (req, res) => {
+router.patch("/:id/offer", requireRole("employer"), async (req, res) => {
   const db = getDb();
-  const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
+  const app = await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
   if (!app || app.employer_id !== req.user.entityId) {
     return res.status(404).json({ error: "ไม่พบใบสมัคร" });
   }
@@ -156,35 +155,35 @@ router.patch("/:id/offer", requireRole("employer"), (req, res) => {
     return res.status(400).json({ error: "ส่งข้อเสนอได้เฉพาะใบสมัครที่รอพิจารณาหรือเสนอแล้ว" });
   }
   const shiftId = String(req.body?.shiftId || "").trim();
-  const job = db.prepare("SELECT * FROM jobs WHERE id = ?").get(app.job_id);
+  const job = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(app.job_id);
   const shifts = parseJson(job?.shifts_json, []);
   if (!shifts.some(s => s.id === shiftId)) {
     return res.status(400).json({ error: "ไม่พบเวลาทำงานที่เลือกในประกาศ" });
   }
 
-  db.prepare("UPDATE applications SET shift_id = ?, status = 'offered', updated_at = ? WHERE id = ?")
+  await db.prepare("UPDATE applications SET shift_id = ?, status = 'offered', updated_at = ? WHERE id = ?")
     .run(shiftId, new Date().toISOString(), app.id);
 
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Employer declines applicant
-router.patch("/:id/decline", requireRole("employer"), (req, res) => {
+router.patch("/:id/decline", requireRole("employer"), async (req, res) => {
   const db = getDb();
-  const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
+  const app = await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
   if (!app || app.employer_id !== req.user.entityId) {
     return res.status(404).json({ error: "ไม่พบใบสมัคร" });
   }
   const nowIso = new Date().toISOString();
-  db.prepare("UPDATE applications SET status = 'declined', closed_at = ?, updated_at = ? WHERE id = ?")
+  await db.prepare("UPDATE applications SET status = 'declined', closed_at = ?, updated_at = ? WHERE id = ?")
     .run(nowIso, nowIso, app.id);
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Student accepts shift offer
-router.patch("/:id/accept", requireRole("student"), (req, res) => {
+router.patch("/:id/accept", requireRole("student"), async (req, res) => {
   const db = getDb();
-  const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
+  const app = await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
   if (!app || app.student_id !== req.user.entityId) {
     return res.status(404).json({ error: "ไม่พบใบสมัคร" });
   }
@@ -192,15 +191,15 @@ router.patch("/:id/accept", requireRole("student"), (req, res) => {
     return res.status(400).json({ error: "ข้อเสนอนี้ไม่อยู่ในสถานะรอการยืนยัน" });
   }
   const nowIso = new Date().toISOString();
-  db.prepare("UPDATE applications SET status = 'accepted', hiring_stage = 'hired', work_status = 'ready', updated_at = ? WHERE id = ?")
+  await db.prepare("UPDATE applications SET status = 'accepted', hiring_stage = 'hired', work_status = 'ready', updated_at = ? WHERE id = ?")
     .run(nowIso, app.id);
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Student withdraws pending application
-router.patch("/:id/withdraw", requireRole("student"), (req, res) => {
+router.patch("/:id/withdraw", requireRole("student"), async (req, res) => {
   const db = getDb();
-  const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
+  const app = await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
   if (!app || app.student_id !== req.user.entityId) {
     return res.status(404).json({ error: "ไม่พบใบสมัคร" });
   }
@@ -208,15 +207,15 @@ router.patch("/:id/withdraw", requireRole("student"), (req, res) => {
     return res.status(400).json({ error: "ถอนใบสมัครได้เฉพาะสถานะรอผลเท่านั้น" });
   }
   const nowIso = new Date().toISOString();
-  db.prepare("UPDATE applications SET status = 'withdrawn', shift_id = NULL, closed_at = ?, updated_at = ? WHERE id = ?")
+  await db.prepare("UPDATE applications SET status = 'withdrawn', shift_id = NULL, closed_at = ?, updated_at = ? WHERE id = ?")
     .run(nowIso, nowIso, app.id);
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Student declines shift offer
-router.patch("/:id/decline-offer", requireRole("student"), (req, res) => {
+router.patch("/:id/decline-offer", requireRole("student"), async (req, res) => {
   const db = getDb();
-  const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
+  const app = await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
   if (!app || app.student_id !== req.user.entityId) {
     return res.status(404).json({ error: "ไม่พบใบสมัคร" });
   }
@@ -224,15 +223,15 @@ router.patch("/:id/decline-offer", requireRole("student"), (req, res) => {
     return res.status(400).json({ error: "ปฏิเสธข้อเสนอได้เฉพาะเมื่อได้รับข้อเสนอเท่านั้น" });
   }
   const nowIso = new Date().toISOString();
-  db.prepare("UPDATE applications SET status = 'offer_declined', shift_id = NULL, closed_at = ?, updated_at = ? WHERE id = ?")
+  await db.prepare("UPDATE applications SET status = 'offer_declined', shift_id = NULL, closed_at = ?, updated_at = ? WHERE id = ?")
     .run(nowIso, nowIso, app.id);
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Student RESIGNS from an accepted job (stops new check-ins, preserves all past sessions & earnings)
-router.post("/:id/resign", requireRole("student"), (req, res) => {
+router.post("/:id/resign", requireRole("student"), async (req, res) => {
   const db = getDb();
-  const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
+  const app = await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
   if (!app || app.student_id !== req.user.entityId) {
     return res.status(404).json({ error: "ไม่พบงานของคุณ" });
   }
@@ -240,7 +239,7 @@ router.post("/:id/resign", requireRole("student"), (req, res) => {
     return res.status(400).json({ error: "สามารถแจ้งลาออกได้เฉพาะงานที่กำลังทำอยู่เท่านั้น" });
   }
 
-  const openSession = db
+  const openSession = await db
     .prepare("SELECT id FROM work_sessions WHERE application_id = ? AND status = 'checked_in'")
     .get(app.id);
   if (openSession) {
@@ -250,35 +249,37 @@ router.post("/:id/resign", requireRole("student"), (req, res) => {
   const reason = String(req.body?.reason || "").trim().slice(0, 400);
   const nowIso = new Date().toISOString();
 
-  db.prepare(`
-    UPDATE applications
-    SET status = 'resigned', resigned_at = ?, resign_reason = ?, closed_at = ?, updated_at = ?
-    WHERE id = ?
-  `).run(nowIso, reason, nowIso, nowIso, app.id);
+  await tx(async () => {
+    await db.prepare(`
+      UPDATE applications
+      SET status = 'resigned', resigned_at = ?, resign_reason = ?, closed_at = ?, updated_at = ?
+      WHERE id = ?
+    `).run(nowIso, reason, nowIso, nowIso, app.id);
 
-  // Post a system notice message into the shop chat thread
-  const threadKey = `${app.student_id}::${app.employer_id}`;
-  db.prepare(`
-    INSERT INTO chat_messages (id, thread_key, application_id, student_id, employer_id, sender_role, text, status, created_at)
-    VALUES (?, ?, ?, ?, ?, 'student', ?, 'read', ?)
-  `).run(
-    makeId("msg"),
-    threadKey,
-    app.id,
-    app.student_id,
-    app.employer_id,
-    `[แจ้งลาออก] นิสิตขอสิ้นสุดการทำงานในตำแหน่งนี้${reason ? ` — เหตุผล: ${reason}` : ""}`,
-    nowIso
-  );
+    // Post a system notice message into the shop chat thread
+    const threadKey = `${app.student_id}::${app.employer_id}`;
+    await db.prepare(`
+      INSERT INTO chat_messages (id, thread_key, application_id, student_id, employer_id, sender_role, text, status, created_at)
+      VALUES (?, ?, ?, ?, ?, 'student', ?, 'read', ?)
+    `).run(
+      makeId("msg"),
+      threadKey,
+      app.id,
+      app.student_id,
+      app.employer_id,
+      `[แจ้งลาออก] นิสิตขอสิ้นสุดการทำงานในตำแหน่งนี้${reason ? ` — เหตุผล: ${reason}` : ""}`,
+      nowIso
+    );
+  });
 
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Send chat message (unified per student_id::employer_id thread!)
-router.post("/:id/messages", requireAuth, (req, res) => {
+router.post("/:id/messages", requireAuth, async (req, res) => {
   try {
     const db = getDb();
-    const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
+    const app = await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
     if (!app) return res.status(404).json({ error: "ไม่พบห้องแชท" });
 
     const isStudent = req.user.role === "student" && app.student_id === req.user.entityId;
@@ -303,7 +304,7 @@ router.post("/:id/messages", requireAuth, (req, res) => {
     const nowIso = new Date().toISOString();
     const msgId = makeId("msg");
 
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO chat_messages (id, thread_key, application_id, student_id, employer_id, sender_role, text, photo_url, status, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'read', ?)
     `).run(msgId, threadKey, app.id, app.student_id, app.employer_id, req.user.role, text, photoUrl, nowIso);
@@ -311,7 +312,7 @@ router.post("/:id/messages", requireAuth, (req, res) => {
     res.status(201).json({
       messageId: msgId,
       threadKey,
-      state: getScopedState(db, req.user)
+      state: await getScopedState(db, req.user)
     });
   } catch (err) {
     res.status(400).json({ error: err.message || "ส่งข้อความไม่สำเร็จ" });
@@ -319,9 +320,9 @@ router.post("/:id/messages", requireAuth, (req, res) => {
 });
 
 // Work & Grow review submission
-router.post("/:id/review", requireAuth, (req, res) => {
+router.post("/:id/review", requireAuth, async (req, res) => {
   const db = getDb();
-  const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
+  const app = await db.prepare("SELECT * FROM applications WHERE id = ?").get(req.params.id);
   if (!app) return res.status(404).json({ error: "ไม่พบใบสมัคร" });
 
   const rating = Number(req.body?.rating);
@@ -332,16 +333,16 @@ router.post("/:id/review", requireAuth, (req, res) => {
 
   const reviewObj = { rating, comment, at: new Date().toISOString() };
   if (req.user.role === "student" && app.student_id === req.user.entityId) {
-    db.prepare("UPDATE applications SET student_review_json = ?, updated_at = ? WHERE id = ?")
+    await db.prepare("UPDATE applications SET student_review_json = ?, updated_at = ? WHERE id = ?")
       .run(JSON.stringify(reviewObj), new Date().toISOString(), app.id);
   } else if (req.user.role === "employer" && app.employer_id === req.user.entityId) {
-    db.prepare("UPDATE applications SET employer_review_json = ?, updated_at = ? WHERE id = ?")
+    await db.prepare("UPDATE applications SET employer_review_json = ?, updated_at = ? WHERE id = ?")
       .run(JSON.stringify(reviewObj), new Date().toISOString(), app.id);
   } else {
     return res.status(403).json({ error: "ไม่มีสิทธิ์ประเมินรายการนี้" });
   }
 
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 module.exports = router;

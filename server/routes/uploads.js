@@ -135,7 +135,7 @@ function validateMultipartImage(req, folder) {
   return `/uploads/${folder}/${req.file.filename}`;
 }
 
-router.post("/profile", requireAuth, profileUpload.single("photo"), (req, res) => {
+router.post("/profile", requireAuth, profileUpload.single("photo"), async (req, res) => {
   try {
     let url = "";
     if (req.file) {
@@ -147,7 +147,7 @@ router.post("/profile", requireAuth, profileUpload.single("photo"), (req, res) =
 
     if (req.user.role === "student" && req.user.entityId) {
       const db = getDb();
-      db.prepare("UPDATE students SET photo = ? WHERE id = ?").run(url, req.user.entityId);
+      await db.prepare("UPDATE students SET photo = ? WHERE id = ?").run(url, req.user.entityId);
     }
     res.json({ url });
   } catch (err) {

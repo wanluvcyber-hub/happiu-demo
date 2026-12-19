@@ -9,12 +9,12 @@ const tempUploadsDir = path.join(os.tmpdir(), `happiu-sec-uploads-${Date.now()}-
 process.env.HAPPIU_UPLOADS_DIR = tempUploadsDir;
 
 const { createApp } = require("../index");
-const { closeDb, initDb, ROOT_DIR, UPLOADS_DIR } = require("../db");
+const { closeDb, dropDatabase, initDb, ROOT_DIR, UPLOADS_DIR } = require("../db");
 const { resolveJwtSecret } = require("../middleware/auth");
 
 let server;
 let baseUrl;
-let tempDbPath;
+let tempDbName;
 const createdUploadUrls = [];
 
 function trackUpload(url) {
@@ -45,8 +45,8 @@ async function api(pathname, { method = "GET", token, cookie, body, formData } =
 }
 
 test.before(async () => {
-  tempDbPath = path.join(os.tmpdir(), `happiu-sec-perf-${Date.now()}.db`);
-  const app = createApp({ dbPath: tempDbPath });
+  tempDbName = `happiu_sec_${Date.now()}`;
+  const app = await createApp({ dbName: tempDbName });
   await new Promise(resolve => {
     server = app.listen(0, "127.0.0.1", () => {
       baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -57,10 +57,8 @@ test.before(async () => {
 
 test.after(async () => {
   await new Promise(resolve => server.close(resolve));
-  closeDb();
-  for (const suffix of ["", "-wal", "-shm"]) {
-    try { fs.unlinkSync(tempDbPath + suffix); } catch {}
-  }
+  await closeDb();
+  await dropDatabase(tempDbName);
   for (const relUrl of createdUploadUrls) {
     const cleanRel = relUrl.replace(/^\/uploads\//, "");
     try { fs.unlinkSync(path.join(UPLOADS_DIR, cleanRel)); } catch {}
@@ -399,12 +397,12 @@ test("Security 9: JWT_SECRET production fail-closed guard & demo/reset productio
 test("Security 10: authLimiter enforces 429 on /api/auth/login when ENABLE_AUTH_RATE_LIMIT=true", async () => {
   const prevFlag = process.env.ENABLE_AUTH_RATE_LIMIT;
   const prevMax = process.env.AUTH_RATE_LIMIT_MAX;
-  const rateDbPath = path.join(os.tmpdir(), `happiu-ratelimit-${Date.now()}.db`);
+  const rateDbName = `happiu_rl_${Date.now()}`;
   let rlServer;
   try {
     process.env.ENABLE_AUTH_RATE_LIMIT = "true";
     process.env.AUTH_RATE_LIMIT_MAX = "3";
-    const rlApp = createApp({ dbPath: rateDbPath });
+    const rlApp = await createApp({ dbName: rateDbName });
     await new Promise(resolve => {
       rlServer = rlApp.listen(0, "127.0.0.1", resolve);
     });
@@ -426,11 +424,9 @@ test("Security 10: authLimiter enforces 429 on /api/auth/login when ENABLE_AUTH_
   } finally {
     if (rlServer) await new Promise(resolve => rlServer.close(resolve));
     // Re-open or leave clean: note createApp sets global dbInstance, re-init main tempDbPath on next call
-    closeDb();
-    initDb(tempDbPath);
-    for (const suffix of ["", "-wal", "-shm"]) {
-      try { fs.unlinkSync(rateDbPath + suffix); } catch {}
-    }
+    await closeDb();
+    await initDb(tempDbName);
+    await dropDatabase(rateDbName);
     if (prevFlag === undefined) delete process.env.ENABLE_AUTH_RATE_LIMIT;
     else process.env.ENABLE_AUTH_RATE_LIMIT = prevFlag;
     if (prevMax === undefined) delete process.env.AUTH_RATE_LIMIT_MAX;

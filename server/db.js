@@ -1,10 +1,16 @@
 const fs = require("fs");
 const path = require("path");
-const { DatabaseSync } = require("node:sqlite");
+const crypto = require("crypto");
+const { AsyncLocalStorage } = require("async_hooks");
+const mysql = require("mysql2/promise");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
+// Load .env here too so scripts (seed, db:inspect, tests) see the same DB_* settings as the server.
+require("dotenv").config({ path: path.join(ROOT_DIR, ".env") });
+
 const DATA_DIR = path.join(ROOT_DIR, "data");
 const UPLOADS_DIR = process.env.HAPPIU_UPLOADS_DIR || path.join(ROOT_DIR, "uploads");
+const DB_NAME_RE = /^[A-Za-z0-9_]{1,64}$/;
 
 function ensureDirectories() {
   for (const dir of [
@@ -20,47 +26,158 @@ function ensureDirectories() {
   }
 }
 
-let dbInstance = null;
-
-function getDbPath() {
-  return process.env.HAPPIU_DB_PATH || path.join(DATA_DIR, "happiu.db");
+function connectionConfig() {
+  return {
+    host: process.env.DB_HOST || "127.0.0.1",
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER || "happiu",
+    password: process.env.DB_PASSWORD || "",
+    charset: "utf8mb4",
+    timezone: "Z",
+    // TLS (self-signed local cert) avoids caching_sha2 public-key retrieval over plain TCP
+    ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: process.env.DB_SSL_VERIFY === "true" } : undefined,
+    supportBigNumbers: true,
+    bigNumberStrings: false
+  };
 }
 
-function initDb(customPath) {
+// Pool state. Transactions run on a dedicated connection that is stored per async
+// context, so code inside db.tx(...) keeps using the same `db` handle unchanged.
+const txStore = new AsyncLocalStorage();
+let pool = null;
+let activeDbName = null;
+
+function requirePool() {
+  if (!pool) throw new Error("ยังไม่ได้เชื่อมต่อฐานข้อมูล MySQL (เรียก initDb ก่อน)");
+  return pool;
+}
+
+function currentConnection() {
+  return txStore.getStore() || requirePool();
+}
+
+function normalizeParams(params) {
+  return params.map(v => {
+    if (v === undefined) return null;
+    if (typeof v === "boolean") return v ? 1 : 0;
+    return v;
+  });
+}
+
+function prepare(sql) {
+  return {
+    async get(...params) {
+      const [rows] = await currentConnection().query(sql, normalizeParams(params));
+      return rows[0];
+    },
+    async all(...params) {
+      const [rows] = await currentConnection().query(sql, normalizeParams(params));
+      return rows;
+    },
+    async run(...params) {
+      const [res] = await currentConnection().query(sql, normalizeParams(params));
+      return { changes: res.affectedRows, lastInsertRowid: res.insertId };
+    }
+  };
+}
+
+// Runs one or more statements separated by ';' at end of line (used for DDL and seed resets).
+async function exec(sql) {
+  const statements = sql
+    .split("\n")
+    .filter(line => !line.trim().startsWith("--"))
+    .join("\n")
+    .split(/;\s*(?:\r?\n|$)/)
+    .map(s => s.trim())
+    .filter(Boolean);
+  for (const statement of statements) {
+    await currentConnection().query(statement);
+  }
+}
+
+// Runs fn inside a transaction. Nested calls join the outer transaction.
+// Throws roll back; the error is re-thrown to the caller.
+async function tx(fn) {
+  if (txStore.getStore()) return fn();
+  const conn = await requirePool().getConnection();
+  try {
+    await conn.beginTransaction();
+    const result = await txStore.run(conn, fn);
+    await conn.commit();
+    return result;
+  } catch (err) {
+    try { await conn.rollback(); } catch {}
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+function isDuplicateError(err) {
+  return err?.code === "ER_DUP_ENTRY" || err?.errno === 1062 || /Duplicate entry/i.test(err?.message || "");
+}
+
+const dbHandle = { prepare, exec, tx };
+
+async function createDatabaseIfMissing(name) {
+  const admin = await mysql.createConnection({ ...connectionConfig() });
+  try {
+    await admin.query(
+      `CREATE DATABASE IF NOT EXISTS \`${name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+    );
+  } finally {
+    await admin.end();
+  }
+}
+
+async function initDb(customName) {
   ensureDirectories();
-  const dbPath = customPath || getDbPath();
-  if (dbPath !== ":memory:") {
-    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-  }
-  const db = new DatabaseSync(dbPath);
-  const schemaPath = path.join(__dirname, "schema.sql");
-  const schemaSql = fs.readFileSync(schemaPath, "utf8");
-  db.exec(schemaSql);
-  migrate(db);
+  const name = customName || process.env.DB_NAME || "happiu";
+  if (!DB_NAME_RE.test(name)) throw new Error("ชื่อฐานข้อมูลไม่ถูกต้อง (ใช้ได้เฉพาะ a-z, 0-9, _)");
 
-  dbInstance = db;
-  return db;
-}
-
-// Additive migrations for databases created before a column existed.
-function migrate(db) {
-  const userCols = db.prepare("PRAGMA table_info(users)").all().map(c => c.name);
-  if (!userCols.includes("email_verified_at")) {
-    db.exec("ALTER TABLE users ADD COLUMN email_verified_at TEXT");
-    // Accounts that existed before email verification keep working.
-    db.exec("UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL");
+  if (pool && activeDbName === name) return dbHandle;
+  if (pool) {
+    const old = pool;
+    pool = null;
+    await old.end().catch(() => {});
   }
+
+  await createDatabaseIfMissing(name);
+  pool = mysql.createPool({
+    ...connectionConfig(),
+    database: name,
+    connectionLimit: Number(process.env.DB_POOL_SIZE || 10),
+    waitForConnections: true,
+    multipleStatements: false
+  });
+  activeDbName = name;
+
+  const schemaSql = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8");
+  await exec(schemaSql);
+  return dbHandle;
 }
 
 function getDb() {
-  if (!dbInstance) return initDb();
-  return dbInstance;
+  requirePool();
+  return dbHandle;
 }
 
-function closeDb() {
-  if (dbInstance) {
-    try { dbInstance.close(); } catch {}
-    dbInstance = null;
+async function dropDatabase(name) {
+  if (!DB_NAME_RE.test(name)) throw new Error("ชื่อฐานข้อมูลไม่ถูกต้อง");
+  const admin = await mysql.createConnection({ ...connectionConfig() });
+  try {
+    await admin.query(`DROP DATABASE IF EXISTS \`${name}\``);
+  } finally {
+    await admin.end();
+  }
+}
+
+async function closeDb() {
+  if (pool) {
+    const old = pool;
+    pool = null;
+    activeDbName = null;
+    await old.end().catch(() => {});
   }
 }
 
@@ -68,8 +185,6 @@ function parseJson(str, fallback) {
   if (!str) return fallback;
   try { return JSON.parse(str); } catch { return fallback; }
 }
-
-const crypto = require("crypto");
 
 function makeId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${crypto.randomBytes(6).toString("hex")}`;
@@ -269,10 +384,10 @@ function hydrateApplications(appRows, sessionRows, chatRows) {
   return { applications, workSessions };
 }
 
-function loadTutors(db, ownerScope = null) {
+async function loadTutors(db, ownerScope = null) {
   const requestsByTutor = new Map();
   if (ownerScope === "*") {
-    for (const row of db.prepare("SELECT * FROM tutor_requests ORDER BY created_at DESC").all()) {
+    for (const row of await db.prepare("SELECT * FROM tutor_requests ORDER BY created_at DESC").all()) {
       if (!requestsByTutor.has(row.tutor_id)) requestsByTutor.set(row.tutor_id, []);
       requestsByTutor.get(row.tutor_id).push({
         id: row.id,
@@ -283,7 +398,7 @@ function loadTutors(db, ownerScope = null) {
       });
     }
   } else if (ownerScope) {
-    const reqRows = db.prepare(`
+    const reqRows = await db.prepare(`
       SELECT tr.* FROM tutor_requests tr
       JOIN tutors t ON t.id = tr.tutor_id
       WHERE t.owner_id = ?
@@ -302,7 +417,7 @@ function loadTutors(db, ownerScope = null) {
   }
 
   const reviewsByTutor = new Map();
-  for (const row of db.prepare("SELECT * FROM tutor_reviews ORDER BY created_at DESC").all()) {
+  for (const row of await db.prepare("SELECT * FROM tutor_reviews ORDER BY created_at DESC").all()) {
     if (!reviewsByTutor.has(row.tutor_id)) reviewsByTutor.set(row.tutor_id, []);
     reviewsByTutor.get(row.tutor_id).push({
       id: row.id,
@@ -313,7 +428,8 @@ function loadTutors(db, ownerScope = null) {
     });
   }
 
-  return db.prepare("SELECT * FROM tutors ORDER BY created_at DESC").all().map(row => ({
+  const tutorRows = await db.prepare("SELECT * FROM tutors ORDER BY created_at DESC").all();
+  return tutorRows.map(row => ({
     id: row.id,
     owner: row.owner_id,
     category: row.category,
@@ -332,25 +448,25 @@ function loadTutors(db, ownerScope = null) {
   }));
 }
 
-function getFullState(db = getDb()) {
+async function getFullState(db = getDb()) {
   const students = {};
-  for (const row of db.prepare("SELECT * FROM students").all()) {
+  for (const row of await db.prepare("SELECT * FROM students").all()) {
     students[row.id] = mapStudentRow(row);
   }
 
   const employers = {};
-  for (const row of db.prepare("SELECT * FROM employers").all()) {
+  for (const row of await db.prepare("SELECT * FROM employers").all()) {
     employers[row.id] = mapEmployerRow(row);
   }
 
-  const jobs = db.prepare("SELECT * FROM jobs ORDER BY created_at ASC, id ASC").all().map(mapJobRow);
+  const jobs = (await db.prepare("SELECT * FROM jobs ORDER BY created_at ASC, id ASC").all()).map(mapJobRow);
   const { applications, workSessions } = hydrateApplications(
-    db.prepare("SELECT * FROM applications ORDER BY created_at ASC").all(),
-    db.prepare("SELECT * FROM work_sessions ORDER BY check_in_at DESC").all(),
-    db.prepare("SELECT * FROM chat_messages ORDER BY created_at ASC").all()
+    await db.prepare("SELECT * FROM applications ORDER BY created_at ASC").all(),
+    await db.prepare("SELECT * FROM work_sessions ORDER BY check_in_at DESC").all(),
+    await db.prepare("SELECT * FROM chat_messages ORDER BY created_at ASC").all()
   );
-  const tutors = loadTutors(db, "*");
-  const reports = db.prepare("SELECT * FROM reports ORDER BY created_at DESC").all().map(mapReportRow);
+  const tutors = await loadTutors(db, "*");
+  const reports = (await db.prepare("SELECT * FROM reports ORDER BY created_at DESC").all()).map(mapReportRow);
 
   return {
     students,
@@ -364,7 +480,7 @@ function getFullState(db = getDb()) {
   };
 }
 
-function getScopedState(db = getDb(), user = null) {
+async function getScopedState(db = getDb(), user = null) {
   if (user && user.role === "admin") {
     return getFullState(db);
   }
@@ -372,16 +488,16 @@ function getScopedState(db = getDb(), user = null) {
   // Guest: public verified jobs & public tutor listings only (zero PII, zero chats/slips/reports)
   if (!user) {
     const employers = {};
-    for (const row of db.prepare("SELECT * FROM employers WHERE status = 'verified'").all()) {
+    for (const row of await db.prepare("SELECT * FROM employers WHERE status = 'verified'").all()) {
       employers[row.id] = publicEmployer(mapEmployerRow(row));
     }
-    const jobs = db.prepare(`
+    const jobs = (await db.prepare(`
       SELECT j.* FROM jobs j
       JOIN employers e ON e.id = j.employer_id
       WHERE j.status = 'live' AND e.status = 'verified'
       ORDER BY j.created_at ASC, j.id ASC
-    `).all().map(mapJobRow);
-    const tutors = loadTutors(db, null);
+    `).all()).map(mapJobRow);
+    const tutors = await loadTutors(db, null);
     return {
       students: {},
       employers,
@@ -398,24 +514,24 @@ function getScopedState(db = getDb(), user = null) {
     const myId = user.entityId;
     const students = {};
     if (myId) {
-      const stuRow = db.prepare("SELECT * FROM students WHERE id = ?").get(myId);
+      const stuRow = await db.prepare("SELECT * FROM students WHERE id = ?").get(myId);
       if (stuRow) students[stuRow.id] = mapStudentRow(stuRow);
     }
 
     const appRows = myId
-      ? db.prepare("SELECT * FROM applications WHERE student_id = ? ORDER BY created_at ASC").all(myId)
+      ? await db.prepare("SELECT * FROM applications WHERE student_id = ? ORDER BY created_at ASC").all(myId)
       : [];
     const sessionRows = myId
-      ? db.prepare("SELECT * FROM work_sessions WHERE student_id = ? ORDER BY check_in_at DESC").all(myId)
+      ? await db.prepare("SELECT * FROM work_sessions WHERE student_id = ? ORDER BY check_in_at DESC").all(myId)
       : [];
     const chatRows = myId
-      ? db.prepare("SELECT * FROM chat_messages WHERE student_id = ? ORDER BY created_at ASC").all(myId)
+      ? await db.prepare("SELECT * FROM chat_messages WHERE student_id = ? ORDER BY created_at ASC").all(myId)
       : [];
     const { applications, workSessions } = hydrateApplications(appRows, sessionRows, chatRows);
 
     const employers = {};
     const empRows = myId
-      ? db.prepare(`
+      ? await db.prepare(`
           SELECT DISTINCT e.* FROM employers e
           WHERE e.status = 'verified'
              OR e.id IN (
@@ -424,20 +540,20 @@ function getScopedState(db = getDb(), user = null) {
                WHERE a.student_id = ?
              )
         `).all(myId)
-      : db.prepare("SELECT * FROM employers WHERE status = 'verified'").all();
+      : await db.prepare("SELECT * FROM employers WHERE status = 'verified'").all();
     for (const row of empRows) {
       employers[row.id] = publicEmployer(mapEmployerRow(row));
     }
 
     const jobRows = myId
-      ? db.prepare(`
+      ? await db.prepare(`
           SELECT DISTINCT j.* FROM jobs j
           JOIN employers e ON e.id = j.employer_id
           WHERE (j.status = 'live' AND e.status = 'verified')
              OR j.id IN (SELECT job_id FROM applications WHERE student_id = ?)
           ORDER BY j.created_at ASC, j.id ASC
         `).all(myId)
-      : db.prepare(`
+      : await db.prepare(`
           SELECT j.* FROM jobs j
           JOIN employers e ON e.id = j.employer_id
           WHERE j.status = 'live' AND e.status = 'verified'
@@ -446,9 +562,9 @@ function getScopedState(db = getDb(), user = null) {
     const jobs = jobRows.map(mapJobRow);
 
     const reports = myId
-      ? db.prepare("SELECT * FROM reports WHERE student_id = ? ORDER BY created_at DESC").all(myId).map(mapReportRow)
+      ? (await db.prepare("SELECT * FROM reports WHERE student_id = ? ORDER BY created_at DESC").all(myId)).map(mapReportRow)
       : [];
-    const tutors = loadTutors(db, myId || null);
+    const tutors = await loadTutors(db, myId || null);
 
     return {
       students,
@@ -466,22 +582,22 @@ function getScopedState(db = getDb(), user = null) {
     const myEmpId = user.entityId;
     const employers = {};
     const empRows = myEmpId
-      ? db.prepare("SELECT * FROM employers WHERE id = ? OR status = 'verified'").all(myEmpId)
-      : db.prepare("SELECT * FROM employers WHERE status = 'verified'").all();
+      ? await db.prepare("SELECT * FROM employers WHERE id = ? OR status = 'verified'").all(myEmpId)
+      : await db.prepare("SELECT * FROM employers WHERE status = 'verified'").all();
     for (const row of empRows) {
       const mapped = mapEmployerRow(row);
       employers[row.id] = row.id === myEmpId ? mapped : publicEmployer(mapped);
     }
 
     const jobRows = myEmpId
-      ? db.prepare(`
+      ? await db.prepare(`
           SELECT DISTINCT j.* FROM jobs j
           JOIN employers e ON e.id = j.employer_id
           WHERE j.employer_id = ?
              OR (j.status = 'live' AND e.status = 'verified')
           ORDER BY j.created_at ASC, j.id ASC
         `).all(myEmpId)
-      : db.prepare(`
+      : await db.prepare(`
           SELECT j.* FROM jobs j
           JOIN employers e ON e.id = j.employer_id
           WHERE j.status = 'live' AND e.status = 'verified'
@@ -490,7 +606,7 @@ function getScopedState(db = getDb(), user = null) {
     const jobs = jobRows.map(mapJobRow);
 
     const appRows = myEmpId
-      ? db.prepare(`
+      ? await db.prepare(`
           SELECT a.* FROM applications a
           JOIN jobs j ON j.id = a.job_id
           WHERE j.employer_id = ?
@@ -498,7 +614,7 @@ function getScopedState(db = getDb(), user = null) {
         `).all(myEmpId)
       : [];
     const sessionRows = myEmpId
-      ? db.prepare(`
+      ? await db.prepare(`
           SELECT DISTINCT ws.* FROM work_sessions ws
           LEFT JOIN jobs j ON j.id = ws.job_id
           WHERE ws.employer_id = ? OR j.employer_id = ?
@@ -506,13 +622,13 @@ function getScopedState(db = getDb(), user = null) {
         `).all(myEmpId, myEmpId)
       : [];
     const chatRows = myEmpId
-      ? db.prepare("SELECT * FROM chat_messages WHERE employer_id = ? ORDER BY created_at ASC").all(myEmpId)
+      ? await db.prepare("SELECT * FROM chat_messages WHERE employer_id = ? ORDER BY created_at ASC").all(myEmpId)
       : [];
     const { applications, workSessions } = hydrateApplications(appRows, sessionRows, chatRows);
 
     const students = {};
     if (myEmpId) {
-      const stuRows = db.prepare(`
+      const stuRows = await db.prepare(`
         SELECT DISTINCT s.* FROM students s
         JOIN applications a ON a.student_id = s.id
         JOIN jobs j ON j.id = a.job_id
@@ -524,14 +640,14 @@ function getScopedState(db = getDb(), user = null) {
     }
 
     const reports = myEmpId
-      ? db.prepare(`
+      ? (await db.prepare(`
           SELECT r.* FROM reports r
           JOIN jobs j ON j.id = r.job_id
           WHERE j.employer_id = ?
           ORDER BY r.created_at DESC
-        `).all(myEmpId).map(mapReportRow)
+        `).all(myEmpId)).map(mapReportRow)
       : [];
-    const tutors = loadTutors(db, null);
+    const tutors = await loadTutors(db, null);
 
     return {
       students,
@@ -556,6 +672,9 @@ module.exports = {
   initDb,
   getDb,
   closeDb,
+  dropDatabase,
+  tx,
+  isDuplicateError,
   parseJson,
   makeId,
   inferJobType,

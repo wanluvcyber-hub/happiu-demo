@@ -1,7 +1,7 @@
 {
   "name": "happiu-nu-parttime",
   "version": "2.0.0",
-  "description": "HappiU — ระบบหางานพาร์ตไทม์และหาติวเตอร์สำหรับนิสิตมหาวิทยาลัยนเรศวร (Full-Stack Express + SQLite)",
+  "description": "HappiU — ระบบหางานพาร์ตไทม์และหาติวเตอร์สำหรับนิสิตมหาวิทยาลัยนเรศวร (Full-Stack Express + MySQL)",
   "main": "server/index.js",
   "engines": {
     "node": ">=22.14.0"
@@ -18,9 +18,11 @@
     "compression": "^1.8.2",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-async-errors": "^3.1.1",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.2",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "mysql2": "^3.27.0"
   }
 }

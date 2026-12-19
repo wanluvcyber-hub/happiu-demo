@@ -49,23 +49,23 @@ function computeSessionEarnings(jobRow, checkInIso, checkOutIso, shiftId) {
   return { hours: billableHours, amount };
 }
 
-router.get("/", requireAuth, (req, res) => {
+router.get("/", requireAuth, async (req, res) => {
   const db = getDb();
   const limit = Math.max(1, Math.min(200, Number(req.query?.limit) || 100));
   const offset = Math.max(0, Number(req.query?.offset) || 0);
   let rows = [];
   if (req.user.role === "student") {
-    rows = db.prepare("SELECT * FROM work_sessions WHERE student_id = ? ORDER BY check_in_at DESC LIMIT ? OFFSET ?").all(req.user.entityId, limit, offset);
+    rows = await db.prepare("SELECT * FROM work_sessions WHERE student_id = ? ORDER BY check_in_at DESC LIMIT ? OFFSET ?").all(req.user.entityId, limit, offset);
   } else if (req.user.role === "employer") {
-    rows = db.prepare("SELECT * FROM work_sessions WHERE employer_id = ? ORDER BY check_in_at DESC LIMIT ? OFFSET ?").all(req.user.entityId, limit, offset);
+    rows = await db.prepare("SELECT * FROM work_sessions WHERE employer_id = ? ORDER BY check_in_at DESC LIMIT ? OFFSET ?").all(req.user.entityId, limit, offset);
   } else {
-    rows = db.prepare("SELECT * FROM work_sessions ORDER BY check_in_at DESC LIMIT ? OFFSET ?").all(limit, offset);
+    rows = await db.prepare("SELECT * FROM work_sessions ORDER BY check_in_at DESC LIMIT ? OFFSET ?").all(limit, offset);
   }
   res.json({ sessions: rows, limit, offset });
 });
 
 // Student Check-in with Photo (creates a new round in work_sessions — supports unlimited rounds!)
-router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), (req, res) => {
+router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), async (req, res) => {
   try {
     const db = getDb();
     const applicationId = String(req.body?.applicationId || "").trim();
@@ -76,7 +76,7 @@ router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), 
       return res.status(400).json({ error: "ไม่พบรหัสใบสมัครงาน" });
     }
 
-    const app = db.prepare("SELECT * FROM applications WHERE id = ?").get(applicationId);
+    const app = await db.prepare("SELECT * FROM applications WHERE id = ?").get(applicationId);
     if (!app || app.student_id !== req.user.entityId) {
       cleanupUploadedFiles(req);
       return res.status(404).json({ error: "ไม่พบงานของคุณในระบบ" });
@@ -91,7 +91,7 @@ router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), 
     }
 
     // Check if there's already an open (not checked-out) session for this job
-    const openSession = db
+    const openSession = await db
       .prepare("SELECT id FROM work_sessions WHERE application_id = ? AND status = 'checked_in'")
       .get(applicationId);
     if (openSession) {
@@ -117,7 +117,7 @@ router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), 
     const nowIso = new Date().toISOString();
     const sessionId = makeId("ws");
 
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO work_sessions
         (id, application_id, student_id, job_id, employer_id, shift_id, check_in_at, check_in_photo_url, status, note, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'checked_in', ?, ?, ?)
@@ -136,13 +136,13 @@ router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), 
     );
 
     const timeLabel = new Intl.DateTimeFormat("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(nowIso));
-    db.prepare("UPDATE applications SET work_status = 'started', work_in = ?, updated_at = ? WHERE id = ?")
+    await db.prepare("UPDATE applications SET work_status = 'started', work_in = ?, updated_at = ? WHERE id = ?")
       .run(timeLabel, nowIso, app.id);
 
-    const session = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(sessionId);
+    const session = await db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(sessionId);
     res.status(201).json({
       session,
-      state: getScopedState(db, req.user)
+      state: await getScopedState(db, req.user)
     });
   } catch (err) {
     cleanupUploadedFiles(req);
@@ -151,10 +151,10 @@ router.post("/check-in", requireRole("student"), checkinUpload.single("photo"), 
 });
 
 // Student Check-out with Photo
-router.post("/:id/check-out", requireRole("student"), checkinUpload.single("photo"), (req, res) => {
+router.post("/:id/check-out", requireRole("student"), checkinUpload.single("photo"), async (req, res) => {
   try {
     const db = getDb();
-    const session = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(req.params.id);
+    const session = await db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(req.params.id);
     if (!session || session.student_id !== req.user.entityId) {
       cleanupUploadedFiles(req);
       return res.status(404).json({ error: "ไม่พบรอบการทำงานที่กำลังเช็กอิน" });
@@ -179,25 +179,25 @@ router.post("/:id/check-out", requireRole("student"), checkinUpload.single("phot
       return res.status(400).json({ error: "กรุณาถ่ายรูปหรือแนบรูปยืนยันการออกงานก่อนเช็กเอาต์" });
     }
 
-    const jobRow = db.prepare("SELECT * FROM jobs WHERE id = ?").get(session.job_id);
+    const jobRow = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(session.job_id);
     const nowIso = new Date().toISOString();
     const { hours, amount } = computeSessionEarnings(jobRow, session.check_in_at, nowIso, session.shift_id);
     const note = req.body?.note ? String(req.body.note).trim().slice(0, 300) : session.note;
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE work_sessions
       SET check_out_at = ?, check_out_photo_url = ?, hours = ?, amount = ?, status = 'pending_approval', note = ?, updated_at = ?
       WHERE id = ?
     `).run(nowIso, photoUrl, hours, amount, note, nowIso, session.id);
 
     const timeLabel = new Intl.DateTimeFormat("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(nowIso));
-    db.prepare("UPDATE applications SET work_status = 'ended', work_out = ?, work_amount = ?, updated_at = ? WHERE id = ?")
+    await db.prepare("UPDATE applications SET work_status = 'ended', work_out = ?, work_amount = ?, updated_at = ? WHERE id = ?")
       .run(timeLabel, amount, nowIso, session.application_id);
 
-    const updated = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(session.id);
+    const updated = await db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(session.id);
     res.json({
       session: updated,
-      state: getScopedState(db, req.user)
+      state: await getScopedState(db, req.user)
     });
   } catch (err) {
     cleanupUploadedFiles(req);
@@ -206,9 +206,9 @@ router.post("/:id/check-out", requireRole("student"), checkinUpload.single("phot
 });
 
 // Employer Approve a specific work session
-router.patch("/:id/approve", requireRole("employer"), (req, res) => {
+router.patch("/:id/approve", requireRole("employer"), async (req, res) => {
   const db = getDb();
-  const session = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(req.params.id);
+  const session = await db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(req.params.id);
   if (!session || session.employer_id !== req.user.entityId) {
     return res.status(404).json({ error: "ไม่พบรายการรอบการทำงานของร้านคุณ" });
   }
@@ -217,13 +217,13 @@ router.patch("/:id/approve", requireRole("employer"), (req, res) => {
   }
 
   const nowIso = new Date().toISOString();
-  db.prepare("UPDATE work_sessions SET status = 'approved', updated_at = ? WHERE id = ?").run(nowIso, session.id);
-  db.prepare("UPDATE applications SET work_status = 'approved', updated_at = ? WHERE id = ?").run(nowIso, session.application_id);
+  await db.prepare("UPDATE work_sessions SET status = 'approved', updated_at = ? WHERE id = ?").run(nowIso, session.id);
+  await db.prepare("UPDATE applications SET work_status = 'approved', updated_at = ? WHERE id = ?").run(nowIso, session.application_id);
 
-  const updated = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(session.id);
+  const updated = await db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(session.id);
   res.json({
     session: updated,
-    state: getScopedState(db, req.user)
+    state: await getScopedState(db, req.user)
   });
 });
 
@@ -232,10 +232,10 @@ router.patch(
   "/:id/pay",
   requireRole("employer"),
   slipUpload.fields([{ name: "slip", maxCount: 1 }, { name: "photo", maxCount: 1 }]),
-  (req, res) => {
+  async (req, res) => {
     try {
       const db = getDb();
-      const session = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(req.params.id);
+      const session = await db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(req.params.id);
       if (!session || session.employer_id !== req.user.entityId) {
         cleanupUploadedFiles(req);
         return res.status(404).json({ error: "ไม่พบรายการรอบการทำงานของร้านคุณ" });
@@ -263,15 +263,15 @@ router.patch(
       }
 
       const nowIso = new Date().toISOString();
-      db.prepare("UPDATE work_sessions SET status = 'paid', payment_proof = ?, updated_at = ? WHERE id = ?")
+      await db.prepare("UPDATE work_sessions SET status = 'paid', payment_proof = ?, updated_at = ? WHERE id = ?")
         .run(slipUrl, nowIso, session.id);
-      db.prepare("UPDATE applications SET work_status = 'paid', work_proof = ?, updated_at = ? WHERE id = ?")
+      await db.prepare("UPDATE applications SET work_status = 'paid', work_proof = ?, updated_at = ? WHERE id = ?")
         .run(slipUrl, nowIso, session.application_id);
 
-      const updated = db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(session.id);
+      const updated = await db.prepare("SELECT * FROM work_sessions WHERE id = ?").get(session.id);
       res.json({
         session: updated,
-        state: getScopedState(db, req.user)
+        state: await getScopedState(db, req.user)
       });
     } catch (err) {
       cleanupUploadedFiles(req);

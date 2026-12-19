@@ -1,5 +1,5 @@
 const express = require("express");
-const { getDb, makeId, getScopedState, isSafeLocalUploadUrl } = require("../db");
+const { getDb, makeId, parseJson, getScopedState, isSafeLocalUploadUrl, tx } = require("../db");
 const { requireAuth, requireRole, optionalAuth } = require("../middleware/auth");
 const { seedDatabase } = require("../seed");
 const { saveDataUrlImage } = require("./uploads");
@@ -8,19 +8,19 @@ const { validateAndNormalizeAvailability } = require("../../js/modules/m1-matchi
 const router = express.Router();
 
 // Full bootstrap state
-router.get("/state", optionalAuth, (req, res) => {
+router.get("/state", optionalAuth, async (req, res) => {
   const db = getDb();
   res.json({
     user: req.user || null,
-    state: getScopedState(db, req.user)
+    state: await getScopedState(db, req.user)
   });
 });
 
 // Naresuan University Faculties & Majors reference API
-router.get("/faculties", (_req, res) => {
+router.get("/faculties", async (_req, res) => {
   const db = getDb();
-  const faculties = db.prepare("SELECT id, name FROM faculties ORDER BY id ASC").all();
-  const majors = db.prepare("SELECT id, faculty_id, name FROM majors ORDER BY id ASC").all();
+  const faculties = await db.prepare("SELECT id, name FROM faculties ORDER BY id ASC").all();
+  const majors = await db.prepare("SELECT id, faculty_id, name FROM majors ORDER BY id ASC").all();
   const majorsByFac = new Map();
   for (const m of majors) {
     if (!majorsByFac.has(m.faculty_id)) majorsByFac.set(m.faculty_id, []);
@@ -36,11 +36,11 @@ router.get("/faculties", (_req, res) => {
 });
 
 // Update Student Profile / Skills / Interests / Availability / Photo
-router.patch("/student/profile", requireRole("student"), (req, res) => {
+router.patch("/student/profile", requireRole("student"), async (req, res) => {
   try {
     const db = getDb();
     const studentId = req.user.entityId;
-    const student = db.prepare("SELECT * FROM students WHERE id = ?").get(studentId);
+    const student = await db.prepare("SELECT * FROM students WHERE id = ?").get(studentId);
     if (!student) return res.status(404).json({ error: "ไม่พบข้อมูลนิสิต" });
 
     const nick = req.body?.nick !== undefined ? String(req.body.nick).trim().slice(0, 40) : student.nick;
@@ -77,7 +77,7 @@ router.patch("/student/profile", requireRole("student"), (req, res) => {
       photo = saveDataUrlImage(req.body.photoDataUrl, "profiles") || photo;
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE students
       SET nick = ?, faculty = ?, major = ?, intro = ?, skills = ?, experience = ?, availability = ?, interests_json = ?, photo = ?, hide_skills_banner = ?
       WHERE id = ?
@@ -85,31 +85,25 @@ router.patch("/student/profile", requireRole("student"), (req, res) => {
 
     // Also sync updated photo into active application snapshots inside a single transaction
     if (photo !== student.photo) {
-      const apps = db.prepare("SELECT id, profile_json FROM applications WHERE student_id = ?").all(studentId);
-      const updateApp = db.prepare("UPDATE applications SET profile_json = ? WHERE id = ?");
-      db.exec("BEGIN");
-      try {
+      const apps = await db.prepare("SELECT id, profile_json FROM applications WHERE student_id = ?").all(studentId);
+      await tx(async () => {
         for (const a of apps) {
           const snap = parseJson(a.profile_json, {});
           if (photo) snap.photo = photo;
           else delete snap.photo;
-          updateApp.run(JSON.stringify(snap), a.id);
+          await db.prepare("UPDATE applications SET profile_json = ? WHERE id = ?").run(JSON.stringify(snap), a.id);
         }
-        db.exec("COMMIT");
-      } catch (txErr) {
-        db.exec("ROLLBACK");
-        throw txErr;
-      }
+      });
     }
 
-    res.json({ state: getScopedState(db, req.user) });
+    res.json({ state: await getScopedState(db, req.user) });
   } catch (err) {
     res.status(400).json({ error: err.message || "บันทึกโปรไฟล์ไม่สำเร็จ" });
   }
 });
 
 // Update Student Timetable (for 2D Drag & Drop + manual/AI edits)
-router.put("/student/schedule", requireRole("student"), (req, res) => {
+router.put("/student/schedule", requireRole("student"), async (req, res) => {
   const db = getDb();
   const schedule = Array.isArray(req.body?.schedule) ? req.body.schedule : null;
   if (!schedule) return res.status(400).json({ error: "ข้อมูลตารางเรียนไม่ถูกต้อง" });
@@ -128,14 +122,14 @@ router.put("/student/schedule", requireRole("student"), (req, res) => {
       section: String(item.section || "1").trim().slice(0, 10)
     }));
 
-  db.prepare("UPDATE students SET schedule_json = ? WHERE id = ?")
+  await db.prepare("UPDATE students SET schedule_json = ? WHERE id = ?")
     .run(JSON.stringify(cleaned), req.user.entityId);
 
-  res.json({ schedule: cleaned, state: getScopedState(db, req.user) });
+  res.json({ schedule: cleaned, state: await getScopedState(db, req.user) });
 });
 
 // Employer creates or updates a job draft
-router.post("/jobs", requireRole("employer"), (req, res) => {
+router.post("/jobs", requireRole("employer"), async (req, res) => {
   const db = getDb();
   const b = req.body || {};
   const id = String(b.id || "").trim();
@@ -162,7 +156,7 @@ router.post("/jobs", requireRole("employer"), (req, res) => {
   }
 
   if (id) {
-    const old = db.prepare("SELECT * FROM jobs WHERE id = ?").get(id);
+    const old = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(id);
     if (!old || old.employer_id !== req.user.entityId) {
       return res.status(404).json({ error: "ไม่พบประกาศงานของร้านคุณ" });
     }
@@ -170,93 +164,93 @@ router.post("/jobs", requireRole("employer"), (req, res) => {
       return res.status(400).json({ error: "แก้ไขได้เฉพาะประกาศฉบับร่าง รายการที่ขอแก้ไข หรือรายการที่ไม่ผ่านเท่านั้น" });
     }
     const nextStatus = old.status === "edits" ? "edits" : "draft";
-    db.prepare(`
+    await db.prepare(`
       UPDATE jobs
       SET title=?, kind=?, job_type=?, category=?, location=?, pay_type=?, rate=?, distance=?, status=?, deadline=?, doc=?, description=?, skills=?, required_skills=?, required_major=?, shifts_json=?
       WHERE id=?
     `).run(title, kind, jobType, category, location, payType, rate, distance, nextStatus, deadline, doc, description, skills, requiredSkills, requiredMajor, JSON.stringify(shifts), id);
-    return res.json({ jobId: id, state: getScopedState(db, req.user) });
+    return res.json({ jobId: id, state: await getScopedState(db, req.user) });
   }
 
   const newId = makeId("job");
-  db.prepare(`
+  await db.prepare(`
     INSERT INTO jobs
-      (id, employer_id, title, kind, job_type, category, location, pay_type, rate, distance, status, deadline, doc, description, skills, required_skills, required_major, shifts_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?)
-  `).run(newId, req.user.entityId, title, kind, jobType, category, location, payType, rate, distance, deadline, doc, description, skills, requiredSkills, requiredMajor, JSON.stringify(shifts));
+      (id, employer_id, title, kind, job_type, category, location, pay_type, rate, distance, status, deadline, doc, description, skills, required_skills, required_major, shifts_json, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(newId, req.user.entityId, title, kind, jobType, category, location, payType, rate, distance, deadline, doc, description, skills, requiredSkills, requiredMajor, JSON.stringify(shifts), new Date().toISOString());
 
-  res.status(201).json({ jobId: newId, state: getScopedState(db, req.user) });
+  res.status(201).json({ jobId: newId, state: await getScopedState(db, req.user) });
 });
 
 // Employer submits job for admin review
-router.patch("/jobs/:id/submit", requireRole("employer"), (req, res) => {
+router.patch("/jobs/:id/submit", requireRole("employer"), async (req, res) => {
   const db = getDb();
-  const job = db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id);
+  const job = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id);
   if (!job || job.employer_id !== req.user.entityId) return res.status(404).json({ error: "ไม่พบประกาศงาน" });
-  const emp = db.prepare("SELECT * FROM employers WHERE id = ?").get(job.employer_id);
+  const emp = await db.prepare("SELECT * FROM employers WHERE id = ?").get(job.employer_id);
   if (emp?.status !== "verified") {
     return res.status(400).json({ error: "ส่งข้อมูลผู้จ้างให้เจ้าหน้าที่รับรองก่อนส่งตรวจประกาศ" });
   }
-  db.prepare("UPDATE jobs SET status = 'review' WHERE id = ?").run(job.id);
-  res.json({ state: getScopedState(db, req.user) });
+  await db.prepare("UPDATE jobs SET status = 'review' WHERE id = ?").run(job.id);
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Admin job decisions: publish / edits / reject
-router.patch("/admin/jobs/:id", requireRole("admin"), (req, res) => {
+router.patch("/admin/jobs/:id", requireRole("admin"), async (req, res) => {
   const db = getDb();
-  const job = db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id);
+  const job = await db.prepare("SELECT * FROM jobs WHERE id = ?").get(req.params.id);
   if (!job) return res.status(404).json({ error: "ไม่พบประกาศงาน" });
   const action = String(req.body?.action || "");
   const reason = String(req.body?.reason || "").trim();
 
   if (action === "publish") {
-    const emp = db.prepare("SELECT status FROM employers WHERE id = ?").get(job.employer_id);
+    const emp = await db.prepare("SELECT status FROM employers WHERE id = ?").get(job.employer_id);
     if (emp?.status !== "verified") return res.status(400).json({ error: "ต้องรับรองผู้จ้างก่อนเผยแพร่ประกาศ" });
-    db.prepare("UPDATE jobs SET status = 'live', reason = '', revision_original = NULL, revision_location = NULL WHERE id = ?").run(job.id);
+    await db.prepare("UPDATE jobs SET status = 'live', reason = '', revision_original = NULL, revision_location = NULL WHERE id = ?").run(job.id);
   } else if (action === "edits" || action === "reject") {
     if (!reason) return res.status(400).json({ error: "กรุณาระบุเหตุผล" });
-    db.prepare("UPDATE jobs SET status = ?, reason = ? WHERE id = ?").run(action === "edits" ? "edits" : "rejected", reason, job.id);
+    await db.prepare("UPDATE jobs SET status = ?, reason = ? WHERE id = ?").run(action === "edits" ? "edits" : "rejected", reason, job.id);
   } else {
     return res.status(400).json({ error: "คำสั่งไม่ถูกต้อง" });
   }
 
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Employer updates profile for verification
-router.patch("/employer/profile", requireRole("employer"), (req, res) => {
+router.patch("/employer/profile", requireRole("employer"), async (req, res) => {
   const db = getDb();
   const contact = String(req.body?.contact || "").trim();
   const doc = String(req.body?.document || "").trim();
-  const emp = db.prepare("SELECT * FROM employers WHERE id = ?").get(req.user.entityId);
+  const emp = await db.prepare("SELECT * FROM employers WHERE id = ?").get(req.user.entityId);
   if (!emp) return res.status(404).json({ error: "ไม่พบข้อมูลผู้จ้าง" });
 
-  db.prepare("UPDATE employers SET contact = ?, document = ?, status = 'pending', reason = '' WHERE id = ?")
+  await db.prepare("UPDATE employers SET contact = ?, document = ?, status = 'pending', reason = '' WHERE id = ?")
     .run(contact || emp.contact, doc || emp.document, emp.id);
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Admin employer verification
-router.patch("/admin/employers/:id", requireRole("admin"), (req, res) => {
+router.patch("/admin/employers/:id", requireRole("admin"), async (req, res) => {
   const db = getDb();
-  const emp = db.prepare("SELECT * FROM employers WHERE id = ?").get(req.params.id);
+  const emp = await db.prepare("SELECT * FROM employers WHERE id = ?").get(req.params.id);
   if (!emp) return res.status(404).json({ error: "ไม่พบข้อมูลผู้จ้าง" });
   const action = String(req.body?.action || "");
   const reason = String(req.body?.reason || "").trim();
 
   if (action === "verify") {
-    db.prepare("UPDATE employers SET status = 'verified', reason = '' WHERE id = ?").run(emp.id);
+    await db.prepare("UPDATE employers SET status = 'verified', reason = '' WHERE id = ?").run(emp.id);
   } else if (action === "update") {
     if (!reason) return res.status(400).json({ error: "กรุณาระบุข้อมูลที่ต้องการเพิ่มเติม" });
-    db.prepare("UPDATE employers SET status = 'update', reason = ? WHERE id = ?").run(reason, emp.id);
+    await db.prepare("UPDATE employers SET status = 'update', reason = ? WHERE id = ?").run(reason, emp.id);
   } else {
     return res.status(400).json({ error: "คำสั่งไม่ถูกต้อง" });
   }
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Reports: student submits, employer replies, admin processes
-router.post("/reports", requireRole("student"), (req, res) => {
+router.post("/reports", requireRole("student"), async (req, res) => {
   const db = getDb();
   const jobId = String(req.body?.jobId || "").trim();
   const reason = String(req.body?.reason || "อื่น ๆ").trim();
@@ -268,63 +262,63 @@ router.post("/reports", requireRole("student"), (req, res) => {
   }
   if (!jobId || !detail) return res.status(400).json({ error: "ระบุรายละเอียดเรื่องที่แจ้งให้ครบ" });
 
-  const jobExists = db.prepare("SELECT id FROM jobs WHERE id = ?").get(jobId);
+  const jobExists = await db.prepare("SELECT id FROM jobs WHERE id = ?").get(jobId);
   if (!jobExists) return res.status(404).json({ error: "ไม่พบงานที่ระบุ" });
 
-  db.prepare(`
-    INSERT INTO reports (id, student_id, job_id, status, reason, detail, attachment)
-    VALUES (?, ?, ?, 'new', ?, ?, ?)
-  `).run(makeId("report"), req.user.entityId, jobId, reason, detail, attachment);
+  await db.prepare(`
+    INSERT INTO reports (id, student_id, job_id, status, reason, detail, attachment, created_at)
+    VALUES (?, ?, ?, 'new', ?, ?, ?, ?)
+  `).run(makeId("report"), req.user.entityId, jobId, reason, detail, attachment, new Date().toISOString());
 
-  res.status(201).json({ state: getScopedState(db, req.user) });
+  res.status(201).json({ state: await getScopedState(db, req.user) });
 });
 
-router.patch("/reports/:id/reply", requireRole("employer"), (req, res) => {
+router.patch("/reports/:id/reply", requireRole("employer"), async (req, res) => {
   const db = getDb();
   const reply = String(req.body?.reply || "").trim().slice(0, 600);
   if (!reply) return res.status(400).json({ error: "กรอกคำชี้แจงก่อนส่ง" });
-  const owned = db.prepare(`
+  const owned = await db.prepare(`
     SELECT r.id FROM reports r
     JOIN jobs j ON j.id = r.job_id
     WHERE r.id = ? AND j.employer_id = ? AND r.status != 'closed'
   `).get(req.params.id, req.user.entityId);
   if (!owned) return res.status(404).json({ error: "ไม่พบเรื่องร้องเรียนของร้านคุณ" });
 
-  db.prepare("UPDATE reports SET reply = ? WHERE id = ? AND status != 'closed'").run(reply, owned.id);
-  res.json({ state: getScopedState(db, req.user) });
+  await db.prepare("UPDATE reports SET reply = ? WHERE id = ? AND status != 'closed'").run(reply, owned.id);
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
-router.patch("/admin/reports/:id", requireRole("admin"), (req, res) => {
+router.patch("/admin/reports/:id", requireRole("admin"), async (req, res) => {
   const db = getDb();
-  const report = db.prepare("SELECT * FROM reports WHERE id = ?").get(req.params.id);
+  const report = await db.prepare("SELECT * FROM reports WHERE id = ?").get(req.params.id);
   if (!report) return res.status(404).json({ error: "ไม่พบเรื่องร้องเรียน" });
   const action = String(req.body?.action || "");
   const reason = String(req.body?.reason || "").trim();
 
   if (action === "start") {
-    db.prepare("UPDATE reports SET status = 'reviewing' WHERE id = ?").run(report.id);
+    await db.prepare("UPDATE reports SET status = 'reviewing' WHERE id = ?").run(report.id);
   } else if (action === "request-reply") {
-    db.prepare("UPDATE reports SET status = 'reviewing', request = ? WHERE id = ?").run(reason, report.id);
+    await db.prepare("UPDATE reports SET status = 'reviewing', request = ? WHERE id = ?").run(reason, report.id);
   } else if (action === "close" || action === "pause") {
-    db.prepare("UPDATE reports SET status = 'closed', result = ? WHERE id = ?").run(reason, report.id);
+    await db.prepare("UPDATE reports SET status = 'closed', result = ? WHERE id = ?").run(reason, report.id);
     if (action === "pause") {
-      db.prepare("UPDATE jobs SET status = 'paused' WHERE id = ?").run(report.job_id);
+      await db.prepare("UPDATE jobs SET status = 'paused' WHERE id = ?").run(report.job_id);
     }
   } else {
     return res.status(400).json({ error: "คำสั่งไม่ถูกต้อง" });
   }
-  res.json({ state: getScopedState(db, req.user) });
+  res.json({ state: await getScopedState(db, req.user) });
 });
 
 // Reset demo database — guarded for local dev / explicit demo flag only
-router.post("/demo/reset", optionalAuth, (req, res) => {
+router.post("/demo/reset", optionalAuth, async (req, res) => {
   const allowDemo = process.env.NODE_ENV !== "production" || process.env.ENABLE_DEMO_RESET === "true";
   if (!allowDemo || (process.env.NODE_ENV === "production" && req.user?.role !== "admin")) {
     return res.status(403).json({ error: "ปิดใช้งานการรีเซ็ตข้อมูลเดโมในโหมด Production" });
   }
   const db = getDb();
-  seedDatabase(db, { force: true });
-  res.json({ ok: true, state: getScopedState(db, req.user) });
+  await seedDatabase(db, { force: true });
+  res.json({ ok: true, state: await getScopedState(db, req.user) });
 });
 
 module.exports = router;

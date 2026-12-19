@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { createApp } = require("../index");
-const { closeDb, UPLOADS_DIR } = require("../db");
+const { closeDb, dropDatabase, UPLOADS_DIR } = require("../db");
 const { validateAndNormalizeAvailability } = require("../../js/modules/m1-matching");
 
 // Tiny valid 1x1 PNG data URL for photo check-in/out & profile tests
@@ -14,7 +14,7 @@ const TINY_PNG_BUFFER = Buffer.from(TINY_PNG_DATA_URL.split(",")[1], "base64");
 
 let server;
 let baseUrl;
-let tempDbPath;
+let tempDbName;
 const createdUploadUrls = [];
 
 function trackUpload(url) {
@@ -44,8 +44,8 @@ async function api(route, { method = "GET", token, body, formData } = {}) {
 }
 
 test.before(async () => {
-  tempDbPath = path.join(os.tmpdir(), `happiu-test-${Date.now()}.db`);
-  const app = createApp({ dbPath: tempDbPath });
+  tempDbName = `happiu_test_${Date.now()}`;
+  const app = await createApp({ dbName: tempDbName });
   await new Promise(resolve => {
     server = app.listen(0, "127.0.0.1", () => {
       const addr = server.address();
@@ -57,10 +57,8 @@ test.before(async () => {
 
 test.after(async () => {
   await new Promise(resolve => server.close(resolve));
-  closeDb();
-  for (const suffix of ["", "-wal", "-shm"]) {
-    try { fs.unlinkSync(tempDbPath + suffix); } catch {}
-  }
+  await closeDb();
+  await dropDatabase(tempDbName);
   for (const relUrl of createdUploadUrls) {
     const cleanRel = relUrl.replace(/^\/uploads\//, "");
     try { fs.unlinkSync(path.join(UPLOADS_DIR, cleanRel)); } catch {}
@@ -405,7 +403,7 @@ test("3. Tutor CRUD (including DELETE), reviews, profile photo upload & AI sched
   assert.equal(ai.data.entries[1].course, "การเขียนโปรแกรมเว็บ");
 });
 
-test("4. SQLite Schema Reference Tables (NU Faculties/Majors), Profile Faculty/Major Update & SQL Views", async () => {
+test("4. MySQL Schema Reference Tables (NU Faculties/Majors), Profile Faculty/Major Update & SQL Views", async () => {
   const facRes = await api("/api/faculties");
   assert.equal(facRes.status, 200);
   assert.equal(facRes.data.faculties.length, 18);
@@ -431,11 +429,11 @@ test("4. SQLite Schema Reference Tables (NU Faculties/Majors), Profile Faculty/M
 
   const { getDb } = require("../db");
   const db = getDb();
-  const loginAccounts = db.prepare("SELECT * FROM v_login_accounts").all();
+  const loginAccounts = await db.prepare("SELECT * FROM v_login_accounts").all();
   assert.ok(loginAccounts.length >= 15);
-  const workSummary = db.prepare("SELECT * FROM v_student_work_summary").all();
+  const workSummary = await db.prepare("SELECT * FROM v_student_work_summary").all();
   assert.ok(workSummary.length >= 1);
-  const jobOverview = db.prepare("SELECT * FROM v_job_overview").all();
+  const jobOverview = await db.prepare("SELECT * FROM v_job_overview").all();
   assert.ok(jobOverview.length >= 10);
 });
 
@@ -898,18 +896,18 @@ test("Auth: delete account erases the user and their data (PDPA erasure)", async
   const login = await api("/api/auth/login", { method: "POST", body: { identifier: "bye.bye@nu.ac.th", password: "password123" } });
   assert.equal(login.status, 401);
   const { getDb } = require("../db");
-  assert.equal(getDb().prepare("SELECT COUNT(*) AS n FROM students WHERE code = 'BYE.BYE'").get().n, 0);
+  assert.equal((await getDb().prepare("SELECT COUNT(*) AS n FROM students WHERE code = 'BYE.BYE'").get()).n, 0);
 });
 
 test("Retention: photos and slips of paid sessions are cleared after 90 days", async () => {
   const { getDb } = require("../db");
   const { purgePaidWorkPhotos } = require("../services/retention");
   const db = getDb();
-  const s = db.prepare("SELECT id FROM work_sessions LIMIT 1").get();
+  const s = await db.prepare("SELECT id FROM work_sessions LIMIT 1").get();
   if (!s) return; // seed has no sessions: nothing to purge
-  db.prepare("UPDATE work_sessions SET status = 'paid', check_in_photo_url = '/uploads/checkins/old.jpg', updated_at = '2000-01-01T00:00:00Z' WHERE id = ?").run(s.id);
-  assert.ok(purgePaidWorkPhotos(db) >= 1);
-  assert.equal(db.prepare("SELECT check_in_photo_url FROM work_sessions WHERE id = ?").get(s.id).check_in_photo_url, "");
+  await db.prepare("UPDATE work_sessions SET status = 'paid', check_in_photo_url = '/uploads/checkins/old.jpg', updated_at = '2000-01-01T00:00:00Z' WHERE id = ?").run(s.id);
+  assert.ok(await purgePaidWorkPhotos(db) >= 1);
+  assert.equal((await db.prepare("SELECT check_in_photo_url FROM work_sessions WHERE id = ?").get(s.id)).check_in_photo_url, "");
 });
 
 test("ML recommendations: student gets AI scores for open jobs; other roles blocked", async () => {

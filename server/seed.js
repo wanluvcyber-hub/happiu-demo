@@ -34,35 +34,40 @@ function loadNuFaculties() {
   return sandbox.HappiUFaculties?.NU_FACULTIES || [];
 }
 
-function seedFaculties(db) {
+async function seedFaculties(db) {
   const list = loadNuFaculties();
-  const insertFac = db.prepare("INSERT OR IGNORE INTO faculties (name) VALUES (?)");
+  const insertFac = db.prepare("INSERT IGNORE INTO faculties (name) VALUES (?)");
   const getFac = db.prepare("SELECT id FROM faculties WHERE name = ?");
-  const insertMajor = db.prepare("INSERT OR IGNORE INTO majors (faculty_id, name) VALUES (?, ?)");
+  const insertMajor = db.prepare("INSERT IGNORE INTO majors (faculty_id, name) VALUES (?, ?)");
   for (const item of list) {
-    insertFac.run(item.faculty);
-    const row = getFac.get(item.faculty);
+    await insertFac.run(item.faculty);
+    const row = await getFac.get(item.faculty);
     if (!row) continue;
     for (const major of item.majors || []) {
-      insertMajor.run(row.id, major);
+      await insertMajor.run(row.id, major);
     }
   }
 }
 
-function seedDatabase(db = getDb(), { force = false } = {}) {
-  const existingFaculties = db.prepare("SELECT COUNT(*) AS count FROM faculties").get().count;
+async function countOf(db, sql, ...params) {
+  const row = await db.prepare(sql).get(...params);
+  return Number(row.count);
+}
+
+async function seedDatabase(db = getDb(), { force = false } = {}) {
+  const existingFaculties = await countOf(db, "SELECT COUNT(*) AS count FROM faculties");
   if (existingFaculties === 0 && !force) {
-    seedFaculties(db);
+    await seedFaculties(db);
   }
 
-  const existingUsers = db.prepare("SELECT COUNT(*) AS count FROM users").get().count;
-  const existingJobs = db.prepare("SELECT COUNT(*) AS count FROM jobs").get().count;
-  const existingEmployers = db.prepare("SELECT COUNT(*) AS count FROM employers").get().count;
-  const existingTutors = db.prepare("SELECT COUNT(*) AS count FROM tutors").get().count;
+  const existingUsers = await countOf(db, "SELECT COUNT(*) AS count FROM users");
+  const existingJobs = await countOf(db, "SELECT COUNT(*) AS count FROM jobs");
+  const existingEmployers = await countOf(db, "SELECT COUNT(*) AS count FROM employers");
+  const existingTutors = await countOf(db, "SELECT COUNT(*) AS count FROM tutors");
   const hasAllCoreRoles =
-    db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'employer'").get().count > 0 &&
-    db.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").get().count > 0 &&
-    Boolean(db.prepare("SELECT 1 FROM users WHERE UPPER(identifier) = 'NU-DEMO-001'").get());
+    (await countOf(db, "SELECT COUNT(*) AS count FROM users WHERE role = 'employer'")) > 0 &&
+    (await countOf(db, "SELECT COUNT(*) AS count FROM users WHERE role = 'admin'")) > 0 &&
+    Boolean(await db.prepare("SELECT 1 AS ok FROM users WHERE UPPER(identifier) = 'NU-DEMO-001'").get());
 
   const needsFullSeed = force || existingUsers === 0;
   const needsRepairSeed = !needsFullSeed && (existingJobs === 0 || existingEmployers === 0 || existingTutors === 0 || !hasAllCoreRoles);
@@ -71,10 +76,11 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     return { seeded: false, reason: "already-populated" };
   }
 
-  const insertVerb = needsRepairSeed ? "INSERT OR IGNORE" : "INSERT OR REPLACE";
+  // Repair: insert only missing rows. Full seed: replace existing demo rows.
+  const insertVerb = needsRepairSeed ? "INSERT IGNORE" : "REPLACE";
 
   if (force) {
-    db.exec(`
+    await db.exec(`
       DELETE FROM work_sessions;
       DELETE FROM chat_messages;
       DELETE FROM applications;
@@ -91,15 +97,18 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     `);
   }
 
-  seedFaculties(db);
+  await seedFaculties(db);
 
   const data = loadFixtureSeed();
   const passwordHash = bcrypt.hashSync(DEFAULT_PASSWORD, 8);
+  const seedNow = new Date().toISOString();
 
-  const insertUser = db.prepare(`
-    ${insertVerb} INTO users (id, identifier, password_hash, role, display_name, entity_id, email_verified_at)
-    VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+  // Helpers that append the timestamp columns every seeded row needs.
+  const userStmt = db.prepare(`
+    ${insertVerb} INTO users (id, identifier, password_hash, role, display_name, entity_id, email_verified_at, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
+  const insertUser = { run: (...args) => userStmt.run(...args, seedNow, seedNow) };
 
   const insertStudent = db.prepare(`
     ${insertVerb} INTO students
@@ -108,7 +117,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
   `);
 
   for (const [id, st] of Object.entries(data.students)) {
-    insertStudent.run(
+    await insertStudent.run(
       id,
       st.code,
       st.name,
@@ -125,7 +134,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
       st.availability || "",
       JSON.stringify(Array.isArray(st.schedule) ? st.schedule : [])
     );
-    insertUser.run(`user-student-${id}`, st.code.toUpperCase(), passwordHash, "student", st.name, id);
+    await insertUser.run(`user-student-${id}`, st.code.toUpperCase(), passwordHash, "student", st.name, id);
   }
 
   // Seed 100 sequential Naresuan University student accounts: 66310000 – 66310099
@@ -135,7 +144,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     { id: "cls-pp-2", day: "พุธ", start: "13:00", end: "15:00", course: "ระบบฐานข้อมูล", code: "CPE242", room: "EN LAB 3", section: "1" },
     { id: "cls-pp-3", day: "พฤหัสบดี", start: "10:00", end: "12:00", course: "เครือข่ายคอมพิวเตอร์", code: "CPE321", room: "EN 3205", section: "2" }
   ];
-  insertStudent.run(
+  await insertStudent.run(
     "panpan",
     "66310001",
     "ปันปัน ศิริวัฒน์",
@@ -152,7 +161,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     "จันทร์ 17:00–21:00, พุธ 17:00–21:00, ศุกร์ 17:00–21:00, เสาร์ 09:00–18:00, อาทิตย์ 09:00–18:00",
     JSON.stringify(panpanSchedule)
   );
-  insertUser.run("user-student-panpan", "66310001", passwordHash, "student", "ปันปัน ศิริวัฒน์", "panpan");
+  await insertUser.run("user-student-panpan", "66310001", passwordHash, "student", "ปันปัน ศิริวัฒน์", "panpan");
 
   const nuFacList = loadNuFaculties();
   const nuFirstNames = [
@@ -221,7 +230,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
       { id: `cls-${code}-2`, day: d2, start: "13:00", end: "15:00", course: c2, code: code2, room: r2, section: "1" }
     ];
 
-    insertStudent.run(
+    await insertStudent.run(
       stuId,
       code,
       fullName,
@@ -238,7 +247,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
       availSets[i % availSets.length],
       JSON.stringify(schedule)
     );
-    insertUser.run(`user-student-${code}`, code, passwordHash, "student", fullName, stuId);
+    await insertUser.run(`user-student-${code}`, code, passwordHash, "student", fullName, stuId);
   }
 
   const insertEmployer = db.prepare(`
@@ -250,7 +259,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     // Showcase ALL 3 employer statuses: verified, pending (activities), update (copyshop)
     const empStatus = id === "copyshop" ? "update" : (emp.status || "verified");
     const empReason = id === "copyshop" ? "กรุณาแนบสำเนาใบทะเบียนพาณิชย์หน้าล่าสุดเพิ่มเติมเพื่อยืนยันสถานประกอบการ" : (emp.reason || "");
-    insertEmployer.run(
+    await insertEmployer.run(
       id,
       emp.name,
       emp.type || "near",
@@ -259,7 +268,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
       empReason,
       emp.document || (empStatus === "verified" ? `doc-verify-${id}.pdf` : "")
     );
-    insertUser.run(
+    await insertUser.run(
       `user-employer-${id}`,
       (emp.contact || `${id}@example.com`).toLowerCase(),
       passwordHash,
@@ -270,17 +279,17 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
   }
 
   // Seed University Admin account
-  insertUser.run("user-admin-1", "ADMIN-NU-001", passwordHash, "admin", "เจ้าหน้าที่มหาวิทยาลัยนเรศวร", "admin");
+  await insertUser.run("user-admin-1", "ADMIN-NU-001", passwordHash, "admin", "เจ้าหน้าที่มหาวิทยาลัยนเรศวร", "admin");
 
-  const insertJob = db.prepare(`
+  const jobStmt = db.prepare(`
     ${insertVerb} INTO jobs
-      (id, employer_id, title, kind, job_type, category, location, pay_type, rate, distance, status, deadline, doc, description, skills, required_skills, required_major, reason, shifts_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (id, employer_id, title, kind, job_type, category, location, pay_type, rate, distance, status, deadline, doc, description, skills, required_skills, required_major, reason, shifts_json, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   for (const job of data.jobs) {
     const jobType = job.kind === "online" ? "online" : job.payType === "fixed" ? "part-time" : "part-time";
-    insertJob.run(
+    await jobStmt.run(
       job.id,
       job.employer,
       job.title,
@@ -299,17 +308,18 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
       job.requiredSkills || "",
       job.requiredMajor || "",
       job.reason || "",
-      JSON.stringify(job.shifts || [])
+      JSON.stringify(job.shifts || []),
+      seedNow
     );
   }
 
   // Showcase ALL 3 job types (part-time, full-time, online) AND ALL 6 job statuses (live, draft, review, edits, rejected, paused)
   if (needsFullSeed || existingJobs === 0) {
-    db.prepare("UPDATE jobs SET job_type = 'full-time' WHERE id IN ('demo-it-support', 'demo-office-excel')").run();
-    db.prepare("UPDATE jobs SET status = 'draft' WHERE id = 'demo-library-exhibit'").run();
-    db.prepare("UPDATE jobs SET status = 'edits', reason = 'กรุณาระบุเงื่อนไขเวลาพักและอัตราค่าล่วงเวลาให้ชัดเจนก่อนเผยแพร่' WHERE id = 'demo-shop-pack'").run();
-    db.prepare("UPDATE jobs SET status = 'rejected', reason = 'รายละเอียดค่าจ้างและขอบเขตงานยังไม่สอดคล้องกับเกณฑ์ความปลอดภัยของมหาวิทยาลัย' WHERE id = 'demo-copyshop-check'").run();
-    db.prepare("UPDATE jobs SET status = 'paused', reason = 'ระงับประกาศชั่วคราวตามผลการตรวจสอบเรื่องร้องเรียนของเจ้าหน้าที่ มน.' WHERE id = 'demo-pet-media'").run();
+    await db.prepare("UPDATE jobs SET job_type = 'full-time' WHERE id IN ('demo-it-support', 'demo-office-excel')").run();
+    await db.prepare("UPDATE jobs SET status = 'draft' WHERE id = 'demo-library-exhibit'").run();
+    await db.prepare("UPDATE jobs SET status = 'edits', reason = 'กรุณาระบุเงื่อนไขเวลาพักและอัตราค่าล่วงเวลาให้ชัดเจนก่อนเผยแพร่' WHERE id = 'demo-shop-pack'").run();
+    await db.prepare("UPDATE jobs SET status = 'rejected', reason = 'รายละเอียดค่าจ้างและขอบเขตงานยังไม่สอดคล้องกับเกณฑ์ความปลอดภัยของมหาวิทยาลัย' WHERE id = 'demo-copyshop-check'").run();
+    await db.prepare("UPDATE jobs SET status = 'paused', reason = 'ระงับประกาศชั่วคราวตามผลการตรวจสอบเรื่องร้องเรียนของเจ้าหน้าที่ มน.' WHERE id = 'demo-pet-media'").run();
   }
 
   const jobMap = new Map(data.jobs.map(j => [j.id, j]));
@@ -328,7 +338,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     const empId = job ? job.employer : "library";
     const isBaitongLib = app.id === "demo-baitong-library";
     const isPimLib = app.id === "demo-pim-library";
-    insertApp.run(
+    await insertApp.run(
       app.id,
       app.student,
       app.job,
@@ -427,7 +437,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     ]
   ];
   for (const row of extraApps) {
-    insertApp.run(...row);
+    await insertApp.run(...row);
   }
 
   // Seed rich multi-turn chat conversations across 5 shop threads (deduplicated 1 thread per student::employer)
@@ -449,14 +459,14 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     ["msg-seed-11", "panpan::campusstudio", "app-seed-panpan-event", "panpan", "campusstudio", "student", "สวัสดีครับ ผมส่งพอร์ตโฟลิโอถ่ายภาพงานกิจกรรมแนบไปในใบสมัครแล้วครับ", isoAgo(18)]
   ];
   for (const m of seedMessages) {
-    insertMsg.run(...m);
+    await insertMsg.run(...m);
   }
 
   // Seed comprehensive Multi-Session Work Logs covering ALL 4 statuses: checked_in, pending_approval, approved, paid
-  const insertSession = db.prepare(`
+  const sessionStmt = db.prepare(`
     ${insertVerb} INTO work_sessions
-      (id, application_id, student_id, job_id, employer_id, shift_id, check_in_at, check_in_photo_url, check_out_at, check_out_photo_url, hours, amount, status, payment_proof, note)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (id, application_id, student_id, job_id, employer_id, shift_id, check_in_at, check_in_photo_url, check_out_at, check_out_photo_url, hours, amount, status, payment_proof, note, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const seedSessions = [
     // Pim @ Library: 3 complete rounds showing full progression (paid -> approved -> pending_approval)
@@ -472,15 +482,16 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     ["ws-seed-thanwa-it-1", "app-seed-thanwa-it", "thanwa", "demo-it-support", "library", "IT-01", isoAgo(2), "/api/uploads/placeholder/checkin", null, null, 0, 0, "checked_in", "", "กำลังปฏิบัติงานตรวจเช็กคอมพิวเตอร์ห้องค้นคว้าชั้น 3"]
   ];
   for (const s of seedSessions) {
-    insertSession.run(...s);
+    // created_at / updated_at follow the check-in time of each round
+    await sessionStmt.run(...s, s[6], s[6]);
   }
 
   const insertTutor = db.prepare(`
-    ${insertVerb} INTO tutors (id, owner_id, category, subject, level, rate, format, availability, experience, banner_url, banner_text)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ${insertVerb} INTO tutors (id, owner_id, category, subject, level, rate, format, availability, experience, banner_url, banner_text, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   for (const tutor of data.tutors) {
-    insertTutor.run(
+    await insertTutor.run(
       tutor.id,
       tutor.owner,
       tutor.category || "other",
@@ -491,7 +502,8 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
       tutor.availability || "",
       tutor.experience || "",
       "",
-      `คอร์สติว${tutor.subject} สอนสนุก เข้าใจง่าย เน้นทำโจทย์และฝึกปฏิบัติจริง`
+      `คอร์สติว${tutor.subject} สอนสนุก เข้าใจง่าย เน้นทำโจทย์และฝึกปฏิบัติจริง`,
+      seedNow
     );
   }
 
@@ -511,7 +523,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     ["trev-8", "tutor-demo-excel", "บีม (ปี 3 บัญชี)", 5, "เรียนสูตร VLOOKUP กับ PivotTable 2 ชั่วโมงเอาไปใช้ทำโปรเจกต์ได้เลยครับ", isoAgo(10)]
   ];
   for (const rev of sampleReviews) {
-    insertTutorReview.run(...rev);
+    await insertTutorReview.run(...rev);
   }
 
   // Seed incoming tutor contact requests so post owners see real inquiries immediately
@@ -527,7 +539,7 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     ["treq-5", "tutor-demo-presentation", "น้องโอม (ปี 2 บริหาร)", "LINE: @ohm.bec", "อยากฝึกพูดนำเสนองานหน้าชั้นให้มั่นใจขึ้นครับ เรียนกลุ่มเล็ก 2 คนได้ไหมครับ", isoAgo(4)]
   ];
   for (const req of sampleRequests) {
-    insertTutorRequest.run(...req);
+    await insertTutorRequest.run(...req);
   }
 
   // Seed safety reports covering ALL 3 admin workflow statuses: new, reviewing (with employer reply), closed
@@ -563,17 +575,24 @@ function seedDatabase(db = getDb(), { force = false } = {}) {
     ]
   ];
   for (const rep of sampleReports) {
-    insertReport.run(...rep);
+    await insertReport.run(...rep);
   }
 
   return { seeded: true, defaultPassword: DEFAULT_PASSWORD };
 }
 
 if (require.main === module) {
-  const db = initDb();
-  const force = process.argv.includes("--force");
-  const result = seedDatabase(db, { force });
-  console.log("HappiU seed result:", result);
+  (async () => {
+    const db = await initDb();
+    const force = process.argv.includes("--force");
+    const result = await seedDatabase(db, { force });
+    console.log("HappiU seed result:", result);
+    const { closeDb } = require("./db");
+    await closeDb();
+  })().catch(err => {
+    console.error("[HappiU seed] failed:", err);
+    process.exit(1);
+  });
 }
 
 module.exports = {

@@ -198,18 +198,18 @@ router.post("/ai-parse", requireRole("student"), async (req, res) => {
     }
 
     const db = getDb();
-    const student = db.prepare("SELECT schedule_json FROM students WHERE id = ?").get(req.user.entityId);
+    const student = await db.prepare("SELECT schedule_json FROM students WHERE id = ?").get(req.user.entityId);
     const existing = parseJson(student?.schedule_json, []);
     const nextSchedule = mergeMode === "replace" ? entries : [...existing, ...entries];
 
-    db.prepare("UPDATE students SET schedule_json = ? WHERE id = ?")
+    await db.prepare("UPDATE students SET schedule_json = ? WHERE id = ?")
       .run(JSON.stringify(nextSchedule), req.user.entityId);
 
     res.json({
       engine,
       addedCount: entries.length,
       entries,
-      state: getScopedState(db, req.user)
+      state: await getScopedState(db, req.user)
     });
   } catch (err) {
     res.status(500).json({ error: err.message || "วิเคราะห์ตารางเรียนไม่สำเร็จ" });

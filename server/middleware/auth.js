@@ -86,48 +86,48 @@ function extractToken(req) {
   return null;
 }
 
-function optionalAuth(req, _res, next) {
+async function optionalAuth(req, _res, next) {
   const token = extractToken(req);
   if (!token) {
     req.user = null;
     return next();
   }
+  let user = null;
   try {
     const payload = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
     const db = getDb();
-    const user = db.prepare("SELECT id, identifier, role, display_name, entity_id FROM users WHERE id = ?").get(payload.sub);
-    req.user = user
-      ? {
-          id: user.id,
-          identifier: user.identifier,
-          role: user.role,
-          displayName: user.display_name,
-          entityId: user.entity_id
-        }
-      : null;
+    user = await db.prepare("SELECT id, identifier, role, display_name, entity_id FROM users WHERE id = ?").get(payload.sub);
   } catch {
-    req.user = null;
+    user = null;
+  }
+  req.user = user
+    ? {
+        id: user.id,
+        identifier: user.identifier,
+        role: user.role,
+        displayName: user.display_name,
+        entityId: user.entity_id
+      }
+    : null;
+  next();
+}
+
+async function requireAuth(req, res, next) {
+  await optionalAuth(req, res, () => {});
+  if (!req.user) {
+    return res.status(401).json({ error: "กรุณาเข้าสู่ระบบก่อนดำเนินการ" });
   }
   next();
 }
 
-function requireAuth(req, res, next) {
-  optionalAuth(req, res, () => {
-    if (!req.user) {
-      return res.status(401).json({ error: "กรุณาเข้าสู่ระบบก่อนดำเนินการ" });
+function requireRole(...roles) {
+  return async (req, res, next) => {
+    await requireAuth(req, res, () => {});
+    if (!req.user) return;
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ error: "บัญชีนี้ไม่มีสิทธิ์ใช้งานส่วนนี้" });
     }
     next();
-  });
-}
-
-function requireRole(...roles) {
-  return (req, res, next) => {
-    requireAuth(req, res, () => {
-      if (!roles.includes(req.user.role)) {
-        return res.status(403).json({ error: "บัญชีนี้ไม่มีสิทธิ์ใช้งานส่วนนี้" });
-      }
-      next();
-    });
   };
 }
 

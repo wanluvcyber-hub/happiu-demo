@@ -1,27 +1,30 @@
-const { initDb, closeDb } = require("./db");
+const { initDb, getDb, closeDb } = require("./db");
 
-function inspect() {
-  const db = initDb();
-  const tables = db
-    .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
-    .all()
-    .map(r => r.name);
+async function inspect() {
+  await initDb();
+  const db = getDb();
+  const tables = (await db.prepare(
+    "SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name"
+  ).all()).map(r => r.name);
 
-  console.log("=== HappiU SQLite Tables ===");
-  console.table(
-    tables.map(name => ({
-      table: name,
-      rows: db.prepare(`SELECT COUNT(*) AS n FROM "${name}"`).get().n
-    }))
-  );
+  console.log("=== HappiU MySQL Tables ===");
+  const counts = [];
+  for (const name of tables) {
+    const row = await db.prepare(`SELECT COUNT(*) AS n FROM \`${name}\``).get();
+    counts.push({ table: name, rows: Number(row.n) });
+  }
+  console.table(counts);
 
   console.log("\n=== Login Accounts (v_login_accounts) ===");
-  console.table(db.prepare("SELECT * FROM v_login_accounts ORDER BY role, identifier").all());
+  console.table(await db.prepare("SELECT * FROM v_login_accounts ORDER BY role, identifier").all());
 
   console.log("\n=== Student Work Summary (v_student_work_summary) ===");
-  console.table(db.prepare("SELECT * FROM v_student_work_summary").all());
+  console.table(await db.prepare("SELECT * FROM v_student_work_summary").all());
 
-  closeDb();
+  await closeDb();
 }
 
-inspect();
+inspect().catch(err => {
+  console.error("[HappiU db:inspect] failed:", err.message);
+  process.exit(1);
+});
