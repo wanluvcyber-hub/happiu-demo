@@ -1,0 +1,92 @@
+[
+  {
+    "id": "cafe",
+    "name": "ร้านกาแฟหน้ามอ",
+    "type": "near",
+    "contact": "cafe@example.com",
+    "status": "verified",
+    "reason": "",
+    "document": "doc-verify-cafe.pdf"
+  },
+  {
+    "id": "library",
+    "name": "หน่วยงานห้องสมุด",
+    "type": "campus",
+    "contact": "library@example.com",
+    "status": "verified",
+    "reason": "",
+    "document": "doc-verify-library.pdf"
+  },
+  {
+    "id": "pawstay",
+    "name": "บ้านอุ้งเท้า รับฝากสัตว์",
+    "type": "near",
+    "contact": "pawstay@example.com",
+    "status": "verified",
+    "reason": "",
+    "document": "doc-verify-pawstay.pdf"
+  },
+  {
+    "id": "petcorner",
+    "name": "เพ็ทคอร์เนอร์ มน.",
+    "type": "near",
+    "contact": "petcorner@example.com",
+    "status": "verified",
+    "reason": "",
+    "document": "doc-verify-petcorner.pdf"
+  },
+  {
+    "id": "campusmart",
+    "name": "มินิมาร์ตประตู 5",
+    "type": "near",
+    "contact": "campusmart@example.com",
+    "status": "verified",
+    "reason": "",
+    "document": "doc-verify-campusmart.pdf"
+  },
+  {
+    "id": "campusstudio",
+    "name": "สตูดิโอแคมปัส",
+    "type": "near",
+    "contact": "campusstudio@example.com",
+    "status": "verified",
+    "reason": "",
+    "document": "doc-verify-campusstudio.pdf"
+  },
+  {
+    "id": "learnroom",
+    "name": "ห้องเรียนหลังเลิกเรียน",
+    "type": "near",
+    "contact": "learnroom@example.com",
+    "status": "verified",
+    "reason": "",
+    "document": "doc-verify-learnroom.pdf"
+  },
+  {
+    "id": "sports",
+    "name": "ศูนย์กีฬา มน.",
+    "type": "campus",
+    "contact": "sports@nu.example",
+    "status": "verified",
+    "reason": "",
+    "document": "doc-verify-sports.pdf"
+  },
+  {
+    "id": "copyshop",
+    "name": "ร้านถ่ายเอกสารประตู 5",
+    "type": "near",
+    "contact": "copyshop@example.com",
+    "status": "update",
+    "reason": "กรุณาแนบสำเนาใบทะเบียนพาณิชย์หน้าล่าสุดเพิ่มเติมเพื่อยืนยันสถานประกอบการ",
+    "document": ""
+  },
+  {
+    "id": "activities",
+    "name": "หน่วยกิจกรรมนิสิต มน.",
+    "type": "campus",
+    "contact": "activities@nu.example",
+    "status": "pending",
+    "reason": "",
+    "document": ""
+  }
+]

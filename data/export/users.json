@@ -1,0 +1,1037 @@
+[
+  {
+    "id": "user-student-new-student",
+    "identifier": "NU-DEMO-004",
+    "role": "student",
+    "display_name": "นที แสนดี",
+    "entity_id": "new-student",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-baitong",
+    "identifier": "NU-DEMO-001",
+    "role": "student",
+    "display_name": "ใบตอง วัฒนกิจ",
+    "entity_id": "baitong",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-thanwa",
+    "identifier": "NU-DEMO-002",
+    "role": "student",
+    "display_name": "ธันวา พราวพงศ์",
+    "entity_id": "thanwa",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-pim",
+    "identifier": "NU-DEMO-003",
+    "role": "student",
+    "display_name": "พิมพ์ พิชญกุล",
+    "entity_id": "pim",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-panpan",
+    "identifier": "66310001",
+    "role": "student",
+    "display_name": "ปันปัน ศิริวัฒน์",
+    "entity_id": "panpan",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310000",
+    "identifier": "66310000",
+    "role": "student",
+    "display_name": "กิตติพงศ์ วงศ์สุวรรณ",
+    "entity_id": "stu-66310000",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310002",
+    "identifier": "66310002",
+    "role": "student",
+    "display_name": "ภูริณัฐ บุญมี",
+    "entity_id": "stu-66310002",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310003",
+    "identifier": "66310003",
+    "role": "student",
+    "display_name": "ชญานิษฐ์ อัครเดช",
+    "entity_id": "stu-66310003",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310004",
+    "identifier": "66310004",
+    "role": "student",
+    "display_name": "ธนกฤต ศรีสวัสดิ์",
+    "entity_id": "stu-66310004",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310005",
+    "identifier": "66310005",
+    "role": "student",
+    "display_name": "พิชญาภา คำดี",
+    "entity_id": "stu-66310005",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310006",
+    "identifier": "66310006",
+    "role": "student",
+    "display_name": "วรเมธ ทวีทรัพย์",
+    "entity_id": "stu-66310006",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310007",
+    "identifier": "66310007",
+    "role": "student",
+    "display_name": "กมลชนก โชคชัย",
+    "entity_id": "stu-66310007",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310008",
+    "identifier": "66310008",
+    "role": "student",
+    "display_name": "ศุภวิชญ์ รุ่งเรือง",
+    "entity_id": "stu-66310008",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310009",
+    "identifier": "66310009",
+    "role": "student",
+    "display_name": "อภิชญา ไชยวัฒน์",
+    "entity_id": "stu-66310009",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310010",
+    "identifier": "66310010",
+    "role": "student",
+    "display_name": "จิรภัทร สมบูรณ์",
+    "entity_id": "stu-66310010",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310011",
+    "identifier": "66310011",
+    "role": "student",
+    "display_name": "ปวีณ์ธิดา แสงทอง",
+    "entity_id": "stu-66310011",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310012",
+    "identifier": "66310012",
+    "role": "student",
+    "display_name": "รัชชานนท์ พงษ์ไพบูลย์",
+    "entity_id": "stu-66310012",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310013",
+    "identifier": "66310013",
+    "role": "student",
+    "display_name": "สุพิชฌาย์ เพชรรัตน์",
+    "entity_id": "stu-66310013",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310014",
+    "identifier": "66310014",
+    "role": "student",
+    "display_name": "ณภัทร ประเสริฐศรี",
+    "entity_id": "stu-66310014",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310015",
+    "identifier": "66310015",
+    "role": "student",
+    "display_name": "ภัทรานิษฐ์ อินทร์แก้ว",
+    "entity_id": "stu-66310015",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310016",
+    "identifier": "66310016",
+    "role": "student",
+    "display_name": "พีรพัฒน์ ธรรมรักษ์",
+    "entity_id": "stu-66310016",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310017",
+    "identifier": "66310017",
+    "role": "student",
+    "display_name": "ชนกนันท์ รัตนโชติ",
+    "entity_id": "stu-66310017",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310018",
+    "identifier": "66310018",
+    "role": "student",
+    "display_name": "ธีรภัทร เจริญสุข",
+    "entity_id": "stu-66310018",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310019",
+    "identifier": "66310019",
+    "role": "student",
+    "display_name": "ณิชาภัทร จันทรัตน์",
+    "entity_id": "stu-66310019",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310020",
+    "identifier": "66310020",
+    "role": "student",
+    "display_name": "ก้องภพ สุวรรณภูมิ",
+    "entity_id": "stu-66310020",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310021",
+    "identifier": "66310021",
+    "role": "student",
+    "display_name": "มณีรัตน์ เลิศล้ำ",
+    "entity_id": "stu-66310021",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310022",
+    "identifier": "66310022",
+    "role": "student",
+    "display_name": "ปฐมพงศ์ มั่นคง",
+    "entity_id": "stu-66310022",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310023",
+    "identifier": "66310023",
+    "role": "student",
+    "display_name": "ศศิประภา นาคประเสริฐ",
+    "entity_id": "stu-66310023",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310024",
+    "identifier": "66310024",
+    "role": "student",
+    "display_name": "อานนท์ กิตติคุณ",
+    "entity_id": "stu-66310024",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310025",
+    "identifier": "66310025",
+    "role": "student",
+    "display_name": "นภัสสร วงศ์สุวรรณ",
+    "entity_id": "stu-66310025",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310026",
+    "identifier": "66310026",
+    "role": "student",
+    "display_name": "ชยุตม์ สุขสวัสดิ์",
+    "entity_id": "stu-66310026",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310027",
+    "identifier": "66310027",
+    "role": "student",
+    "display_name": "กรกนก บุญมี",
+    "entity_id": "stu-66310027",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310028",
+    "identifier": "66310028",
+    "role": "student",
+    "display_name": "พชรพล อัครเดช",
+    "entity_id": "stu-66310028",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310029",
+    "identifier": "66310029",
+    "role": "student",
+    "display_name": "ลลิตา ศรีสวัสดิ์",
+    "entity_id": "stu-66310029",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310030",
+    "identifier": "66310030",
+    "role": "student",
+    "display_name": "สัณหณัฐ คำดี",
+    "entity_id": "stu-66310030",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310031",
+    "identifier": "66310031",
+    "role": "student",
+    "display_name": "พิมพ์ชนก ทวีทรัพย์",
+    "entity_id": "stu-66310031",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310032",
+    "identifier": "66310032",
+    "role": "student",
+    "display_name": "วิศรุต โชคชัย",
+    "entity_id": "stu-66310032",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310033",
+    "identifier": "66310033",
+    "role": "student",
+    "display_name": "ฐิติมา รุ่งเรือง",
+    "entity_id": "stu-66310033",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310034",
+    "identifier": "66310034",
+    "role": "student",
+    "display_name": "นวพล ไชยวัฒน์",
+    "entity_id": "stu-66310034",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310035",
+    "identifier": "66310035",
+    "role": "student",
+    "display_name": "กัญญารัตน์ สมบูรณ์",
+    "entity_id": "stu-66310035",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310036",
+    "identifier": "66310036",
+    "role": "student",
+    "display_name": "สรวิชญ์ แสงทอง",
+    "entity_id": "stu-66310036",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310037",
+    "identifier": "66310037",
+    "role": "student",
+    "display_name": "ปิยธิดา พงษ์ไพบูลย์",
+    "entity_id": "stu-66310037",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310038",
+    "identifier": "66310038",
+    "role": "student",
+    "display_name": "อัครวินท์ เพชรรัตน์",
+    "entity_id": "stu-66310038",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310039",
+    "identifier": "66310039",
+    "role": "student",
+    "display_name": "ชลธิชา ประเสริฐศรี",
+    "entity_id": "stu-66310039",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310040",
+    "identifier": "66310040",
+    "role": "student",
+    "display_name": "กิตติพงศ์ รุ่งเรือง",
+    "entity_id": "stu-66310040",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310041",
+    "identifier": "66310041",
+    "role": "student",
+    "display_name": "ณัฐธิดา ไชยวัฒน์",
+    "entity_id": "stu-66310041",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310042",
+    "identifier": "66310042",
+    "role": "student",
+    "display_name": "ภูริณัฐ สมบูรณ์",
+    "entity_id": "stu-66310042",
+    "created_at": "2026-11-27 16:44:51",
+    "email_verified_at": "2026-11-27 16:44:51"
+  },
+  {
+    "id": "user-student-66310043",
+    "identifier": "66310043",
+    "role": "student",
+    "display_name": "ชญานิษฐ์ แสงทอง",
+    "entity_id": "stu-66310043",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310044",
+    "identifier": "66310044",
+    "role": "student",
+    "display_name": "ธนกฤต พงษ์ไพบูลย์",
+    "entity_id": "stu-66310044",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310045",
+    "identifier": "66310045",
+    "role": "student",
+    "display_name": "พิชญาภา เพชรรัตน์",
+    "entity_id": "stu-66310045",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310046",
+    "identifier": "66310046",
+    "role": "student",
+    "display_name": "วรเมธ ประเสริฐศรี",
+    "entity_id": "stu-66310046",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310047",
+    "identifier": "66310047",
+    "role": "student",
+    "display_name": "กมลชนก อินทร์แก้ว",
+    "entity_id": "stu-66310047",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310048",
+    "identifier": "66310048",
+    "role": "student",
+    "display_name": "ศุภวิชญ์ ธรรมรักษ์",
+    "entity_id": "stu-66310048",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310049",
+    "identifier": "66310049",
+    "role": "student",
+    "display_name": "อภิชญา รัตนโชติ",
+    "entity_id": "stu-66310049",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310050",
+    "identifier": "66310050",
+    "role": "student",
+    "display_name": "จิรภัทร เจริญสุข",
+    "entity_id": "stu-66310050",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310051",
+    "identifier": "66310051",
+    "role": "student",
+    "display_name": "ปวีณ์ธิดา จันทรัตน์",
+    "entity_id": "stu-66310051",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310052",
+    "identifier": "66310052",
+    "role": "student",
+    "display_name": "รัชชานนท์ สุวรรณภูมิ",
+    "entity_id": "stu-66310052",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310053",
+    "identifier": "66310053",
+    "role": "student",
+    "display_name": "สุพิชฌาย์ เลิศล้ำ",
+    "entity_id": "stu-66310053",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310054",
+    "identifier": "66310054",
+    "role": "student",
+    "display_name": "ณภัทร มั่นคง",
+    "entity_id": "stu-66310054",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310055",
+    "identifier": "66310055",
+    "role": "student",
+    "display_name": "ภัทรานิษฐ์ นาคประเสริฐ",
+    "entity_id": "stu-66310055",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310056",
+    "identifier": "66310056",
+    "role": "student",
+    "display_name": "พีรพัฒน์ กิตติคุณ",
+    "entity_id": "stu-66310056",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310057",
+    "identifier": "66310057",
+    "role": "student",
+    "display_name": "ชนกนันท์ วงศ์สุวรรณ",
+    "entity_id": "stu-66310057",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310058",
+    "identifier": "66310058",
+    "role": "student",
+    "display_name": "ธีรภัทร สุขสวัสดิ์",
+    "entity_id": "stu-66310058",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310059",
+    "identifier": "66310059",
+    "role": "student",
+    "display_name": "ณิชาภัทร บุญมี",
+    "entity_id": "stu-66310059",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310060",
+    "identifier": "66310060",
+    "role": "student",
+    "display_name": "ก้องภพ อัครเดช",
+    "entity_id": "stu-66310060",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310061",
+    "identifier": "66310061",
+    "role": "student",
+    "display_name": "มณีรัตน์ ศรีสวัสดิ์",
+    "entity_id": "stu-66310061",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310062",
+    "identifier": "66310062",
+    "role": "student",
+    "display_name": "ปฐมพงศ์ คำดี",
+    "entity_id": "stu-66310062",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310063",
+    "identifier": "66310063",
+    "role": "student",
+    "display_name": "ศศิประภา ทวีทรัพย์",
+    "entity_id": "stu-66310063",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310064",
+    "identifier": "66310064",
+    "role": "student",
+    "display_name": "อานนท์ โชคชัย",
+    "entity_id": "stu-66310064",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310065",
+    "identifier": "66310065",
+    "role": "student",
+    "display_name": "นภัสสร รุ่งเรือง",
+    "entity_id": "stu-66310065",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310066",
+    "identifier": "66310066",
+    "role": "student",
+    "display_name": "ชยุตม์ ไชยวัฒน์",
+    "entity_id": "stu-66310066",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310067",
+    "identifier": "66310067",
+    "role": "student",
+    "display_name": "กรกนก สมบูรณ์",
+    "entity_id": "stu-66310067",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310068",
+    "identifier": "66310068",
+    "role": "student",
+    "display_name": "พชรพล แสงทอง",
+    "entity_id": "stu-66310068",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310069",
+    "identifier": "66310069",
+    "role": "student",
+    "display_name": "ลลิตา พงษ์ไพบูลย์",
+    "entity_id": "stu-66310069",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310070",
+    "identifier": "66310070",
+    "role": "student",
+    "display_name": "สัณหณัฐ เพชรรัตน์",
+    "entity_id": "stu-66310070",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310071",
+    "identifier": "66310071",
+    "role": "student",
+    "display_name": "พิมพ์ชนก ประเสริฐศรี",
+    "entity_id": "stu-66310071",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310072",
+    "identifier": "66310072",
+    "role": "student",
+    "display_name": "วิศรุต อินทร์แก้ว",
+    "entity_id": "stu-66310072",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310073",
+    "identifier": "66310073",
+    "role": "student",
+    "display_name": "ฐิติมา ธรรมรักษ์",
+    "entity_id": "stu-66310073",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310074",
+    "identifier": "66310074",
+    "role": "student",
+    "display_name": "นวพล รัตนโชติ",
+    "entity_id": "stu-66310074",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310075",
+    "identifier": "66310075",
+    "role": "student",
+    "display_name": "กัญญารัตน์ เจริญสุข",
+    "entity_id": "stu-66310075",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310076",
+    "identifier": "66310076",
+    "role": "student",
+    "display_name": "สรวิชญ์ จันทรัตน์",
+    "entity_id": "stu-66310076",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310077",
+    "identifier": "66310077",
+    "role": "student",
+    "display_name": "ปิยธิดา สุวรรณภูมิ",
+    "entity_id": "stu-66310077",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310078",
+    "identifier": "66310078",
+    "role": "student",
+    "display_name": "อัครวินท์ เลิศล้ำ",
+    "entity_id": "stu-66310078",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310079",
+    "identifier": "66310079",
+    "role": "student",
+    "display_name": "ชลธิชา มั่นคง",
+    "entity_id": "stu-66310079",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310080",
+    "identifier": "66310080",
+    "role": "student",
+    "display_name": "กิตติพงศ์ ธรรมรักษ์",
+    "entity_id": "stu-66310080",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310081",
+    "identifier": "66310081",
+    "role": "student",
+    "display_name": "ณัฐธิดา รัตนโชติ",
+    "entity_id": "stu-66310081",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310082",
+    "identifier": "66310082",
+    "role": "student",
+    "display_name": "ภูริณัฐ เจริญสุข",
+    "entity_id": "stu-66310082",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310083",
+    "identifier": "66310083",
+    "role": "student",
+    "display_name": "ชญานิษฐ์ จันทรัตน์",
+    "entity_id": "stu-66310083",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310084",
+    "identifier": "66310084",
+    "role": "student",
+    "display_name": "ธนกฤต สุวรรณภูมิ",
+    "entity_id": "stu-66310084",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310085",
+    "identifier": "66310085",
+    "role": "student",
+    "display_name": "พิชญาภา เลิศล้ำ",
+    "entity_id": "stu-66310085",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310086",
+    "identifier": "66310086",
+    "role": "student",
+    "display_name": "วรเมธ มั่นคง",
+    "entity_id": "stu-66310086",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310087",
+    "identifier": "66310087",
+    "role": "student",
+    "display_name": "กมลชนก นาคประเสริฐ",
+    "entity_id": "stu-66310087",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310088",
+    "identifier": "66310088",
+    "role": "student",
+    "display_name": "ศุภวิชญ์ กิตติคุณ",
+    "entity_id": "stu-66310088",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310089",
+    "identifier": "66310089",
+    "role": "student",
+    "display_name": "อภิชญา วงศ์สุวรรณ",
+    "entity_id": "stu-66310089",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310090",
+    "identifier": "66310090",
+    "role": "student",
+    "display_name": "จิรภัทร สุขสวัสดิ์",
+    "entity_id": "stu-66310090",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310091",
+    "identifier": "66310091",
+    "role": "student",
+    "display_name": "ปวีณ์ธิดา บุญมี",
+    "entity_id": "stu-66310091",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310092",
+    "identifier": "66310092",
+    "role": "student",
+    "display_name": "รัชชานนท์ อัครเดช",
+    "entity_id": "stu-66310092",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310093",
+    "identifier": "66310093",
+    "role": "student",
+    "display_name": "สุพิชฌาย์ ศรีสวัสดิ์",
+    "entity_id": "stu-66310093",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310094",
+    "identifier": "66310094",
+    "role": "student",
+    "display_name": "ณภัทร คำดี",
+    "entity_id": "stu-66310094",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310095",
+    "identifier": "66310095",
+    "role": "student",
+    "display_name": "ภัทรานิษฐ์ ทวีทรัพย์",
+    "entity_id": "stu-66310095",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310096",
+    "identifier": "66310096",
+    "role": "student",
+    "display_name": "พีรพัฒน์ โชคชัย",
+    "entity_id": "stu-66310096",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310097",
+    "identifier": "66310097",
+    "role": "student",
+    "display_name": "ชนกนันท์ รุ่งเรือง",
+    "entity_id": "stu-66310097",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310098",
+    "identifier": "66310098",
+    "role": "student",
+    "display_name": "ธีรภัทร ไชยวัฒน์",
+    "entity_id": "stu-66310098",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-student-66310099",
+    "identifier": "66310099",
+    "role": "student",
+    "display_name": "ณิชาภัทร สมบูรณ์",
+    "entity_id": "stu-66310099",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-employer-cafe",
+    "identifier": "cafe@example.com",
+    "role": "employer",
+    "display_name": "ร้านกาแฟหน้ามอ",
+    "entity_id": "cafe",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-employer-library",
+    "identifier": "library@example.com",
+    "role": "employer",
+    "display_name": "หน่วยงานห้องสมุด",
+    "entity_id": "library",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-employer-pawstay",
+    "identifier": "pawstay@example.com",
+    "role": "employer",
+    "display_name": "บ้านอุ้งเท้า รับฝากสัตว์",
+    "entity_id": "pawstay",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-employer-petcorner",
+    "identifier": "petcorner@example.com",
+    "role": "employer",
+    "display_name": "เพ็ทคอร์เนอร์ มน.",
+    "entity_id": "petcorner",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-employer-campusmart",
+    "identifier": "campusmart@example.com",
+    "role": "employer",
+    "display_name": "มินิมาร์ตประตู 5",
+    "entity_id": "campusmart",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-employer-campusstudio",
+    "identifier": "campusstudio@example.com",
+    "role": "employer",
+    "display_name": "สตูดิโอแคมปัส",
+    "entity_id": "campusstudio",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-employer-learnroom",
+    "identifier": "learnroom@example.com",
+    "role": "employer",
+    "display_name": "ห้องเรียนหลังเลิกเรียน",
+    "entity_id": "learnroom",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-employer-sports",
+    "identifier": "sports@nu.example",
+    "role": "employer",
+    "display_name": "ศูนย์กีฬา มน.",
+    "entity_id": "sports",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-employer-copyshop",
+    "identifier": "copyshop@example.com",
+    "role": "employer",
+    "display_name": "ร้านถ่ายเอกสารประตู 5",
+    "entity_id": "copyshop",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-employer-activities",
+    "identifier": "activities@nu.example",
+    "role": "employer",
+    "display_name": "หน่วยกิจกรรมนิสิต มน.",
+    "entity_id": "activities",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  },
+  {
+    "id": "user-admin-1",
+    "identifier": "ADMIN-NU-001",
+    "role": "admin",
+    "display_name": "เจ้าหน้าที่มหาวิทยาลัยนเรศวร",
+    "entity_id": "admin",
+    "created_at": "2026-11-27 16:44:52",
+    "email_verified_at": "2026-11-27 16:44:52"
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "trev-1",
+    "tutor_id": "tutor-demo-code",
+    "reviewer_name": "น้องกานต์ (ปี 1 วิศวะ)",
+    "rating": 5,
+    "comment": "พี่ธันวาอธิบาย Python เข้าใจง่ายมาก มีแบบฝึกหัดให้ลองทำจริงทุกครั้ง จากไม่เป็นเลยตอนนี้ทำแล็บผ่านแล้วครับ",
+    "created_at": "2026-11-25T16:44:52.820Z"
+  },
+  {
+    "id": "trev-2",
+    "tutor_id": "tutor-demo-code",
+    "reviewer_name": "พลอย (ปี 2 บริหาร)",
+    "rating": 5,
+    "comment": "ใจเย็น ตอบคำถามละเอียดมาก คุ้มค่าเรียนสุดๆ ค่ะ",
+    "created_at": "2026-11-26T14:44:52.820Z"
+  },
+  {
+    "id": "trev-3",
+    "tutor_id": "tutor-demo-english",
+    "reviewer_name": "มินนี่ (ม.5)",
+    "rating": 5,
+    "comment": "พี่พิมชวนคุยเป็นกันเอง กล้าพูดภาษาอังกฤษมากขึ้นเยอะเลยค่ะ",
+    "created_at": "2026-11-26T00:44:52.820Z"
+  },
+  {
+    "id": "trev-4",
+    "tutor_id": "tutor-demo-math",
+    "reviewer_name": "ต้นกล้า (ม.3)",
+    "rating": 4,
+    "comment": "ปูพื้นสมการดีมาก เข้าใจวิธีคิดเป็นขั้นเป็นตอนครับ",
+    "created_at": "2026-11-26T05:44:52.820Z"
+  },
+  {
+    "id": "trev-5",
+    "tutor_id": "tutor-demo-canva",
+    "reviewer_name": "แพรว (ปี 1 สื่อสาร)",
+    "rating": 5,
+    "comment": "พี่ใบตองสอนจัดสไลด์สวยมาก เอาไปใช้พรีเซนต์งานกลุ่มได้จริงเลย",
+    "created_at": "2026-11-26T18:44:52.820Z"
+  },
+  {
+    "id": "trev-6",
+    "tutor_id": "tutor-demo-poster",
+    "reviewer_name": "ฟิล์ม (ปี 2 ศึกษาศาสตร์)",
+    "rating": 5,
+    "comment": "ได้เทคนิคจับคู่สีและจัดวางตัวอักษรทำโปสเตอร์กิจกรรมคณะสวยขึ้นมากครับ",
+    "created_at": "2026-11-26T22:44:52.820Z"
+  },
+  {
+    "id": "trev-7",
+    "tutor_id": "tutor-demo-tgat",
+    "reviewer_name": "ข้าวปั้น (ม.6)",
+    "rating": 5,
+    "comment": "พี่พิมเก็งแนวข้อสอบ TGAT อังกฤษตรงจุดมาก ช่วยจับเวลาทำข้อสอบจริงด้วยค่ะ",
+    "created_at": "2026-11-27T02:44:52.820Z"
+  },
+  {
+    "id": "trev-8",
+    "tutor_id": "tutor-demo-excel",
+    "reviewer_name": "บีม (ปี 3 บัญชี)",
+    "rating": 5,
+    "comment": "เรียนสูตร VLOOKUP กับ PivotTable 2 ชั่วโมงเอาไปใช้ทำโปรเจกต์ได้เลยครับ",
+    "created_at": "2026-11-27T06:44:52.820Z"
+  }
+]
