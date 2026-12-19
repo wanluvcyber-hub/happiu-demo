@@ -899,6 +899,36 @@ test("Auth: non-string fields and over-long emails are rejected with 400 and nev
   }
 });
 
+test("Schedule: choosing a demo timetable picture lays its classes into the schedule", async () => {
+  const { DEMO_TIMETABLES } = require("../services/demo-timetables");
+  await api("/api/auth/register", { method: "POST", body: { accountType: "student", email: "demo.tt@nu.ac.th", password: "password123", name: "ตารางเดโม", acceptPrivacy: true } });
+  const v = await api("/api/auth/verify-email", { method: "POST", body: { email: "demo.tt@nu.ac.th", code: lastOtp() } });
+  assert.equal(v.status, 200);
+  const stuId = v.data.user.entityId;
+  const token = v.data.token;
+  const schedule = async () => (await api("/api/state", { token })).data.state.students[stuId]?.schedule || [];
+  const pick = (body) => api("/api/schedule/ai-parse", { method: "POST", token, body });
+
+  const first = DEMO_TIMETABLES[0];
+  const r1 = await pick({ demoId: first.id, mode: "replace" });
+  assert.equal(r1.status, 200);
+  assert.equal(r1.data.engine, "demo-image");
+  assert.equal(r1.data.addedCount, first.classes.length);
+  assert.deepEqual((await schedule()).map(c => c.code).sort(), first.classes.map(c => c.code).sort());
+
+  const again = await pick({ demoId: first.id, mode: "merge" });
+  assert.equal(again.data.addedCount, 0, "same picture twice must not duplicate");
+  assert.equal((await schedule()).length, first.classes.length);
+
+  const second = DEMO_TIMETABLES[1];
+  await pick({ demoId: second.id, mode: "replace" });
+  assert.deepEqual((await schedule()).map(c => c.code).sort(), second.classes.map(c => c.code).sort(), "replace swaps the whole schedule");
+
+  for (const bad of ["nope", {}, ["eng-y2"], 5]) {
+    assert.equal((await pick({ demoId: bad })).status, 400, "bad demoId " + JSON.stringify(bad));
+  }
+});
+
 test("Auth: delete account erases the user and their data (PDPA erasure)", async () => {
   await api("/api/auth/register", {
     method: "POST",

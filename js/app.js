@@ -3614,6 +3614,30 @@ const operations = {
     registerType = type;
     render(false);
   },
+  async "demo-timetable"(id) {
+    if (role !== "student" || !state.signedIn) return announce("เข้าสู่ระบบเป็นนิสิตก่อนใช้งานตารางเรียน");
+    const mode = document.querySelector('form[data-form="ai-schedule"] select[name="mode"]')?.value === "replace" ? "replace" : "merge";
+    const buttons = [...document.querySelectorAll('[data-action="demo-timetable"]')];
+    buttons.forEach(b => { b.disabled = true; });
+    try {
+      const res = await HappiUApi.aiParseSchedule({ demoId: id, mode });
+      applyServerState(res.state);
+      render(false);
+      // The schedule is already saved to the account; bring the grid into view so the result is visible.
+      const board = document.querySelector("[data-tt2d-root]");
+      if (board) {
+        board.scrollIntoView({ behavior: "smooth", block: "start" });
+        board.classList.add("is-flash");
+        setTimeout(() => board.classList.remove("is-flash"), 1800);
+      }
+      announce(res.addedCount
+        ? "สร้างตารางเรียนในบัญชีของคุณตามรูปที่เลือกแล้ว เพิ่ม " + res.addedCount + " วิชา (ลากวางจัดใหม่ได้)"
+        : "ตารางนี้มีอยู่ในบัญชีของคุณครบแล้ว ไม่มีวิชาเพิ่ม");
+    } catch (err) {
+      buttons.forEach(b => { b.disabled = false; });
+      announce("สร้างตารางจากรูปตัวอย่างไม่สำเร็จ: " + (err.message || "ลองใหม่อีกครั้ง"));
+    }
+  },
   async "resend-code"() {
     if (!pendingEmail) return;
     try {

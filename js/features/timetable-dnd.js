@@ -123,6 +123,29 @@
 
     if (lastPlaced) lastPlaced = null;
 
+    // Demo mode: sample timetable pictures. Clicking one makes the server lay that timetable into the student's schedule.
+    const DEMO_TIMETABLES = [
+      { id: "eng-y2", title: "วิศวกรรมคอมพิวเตอร์ ปี 2", subtitle: "6 วิชา", image: "img/demo-timetables/eng-y2.svg" },
+      { id: "biz-y1", title: "บริหารธุรกิจ ปี 1", subtitle: "5 วิชา", image: "img/demo-timetables/biz-y1.svg" },
+      { id: "comm-y3", title: "นิเทศศาสตร์ ปี 3", subtitle: "6 วิชา", image: "img/demo-timetables/comm-y3.svg" }
+    ];
+    const demoPickerHtml = `
+      <div class="tt2d-demo-picker" role="group" aria-label="เลือกรูปตารางเรียนตัวอย่าง">
+        <div class="tt2d-label-row">
+          <span class="tt2d-label">เลือกรูปตารางเรียนตัวอย่าง</span>
+          <span class="tt2d-demo-badge">โหมดเดโม</span>
+        </div>
+        <p class="helper">กดที่รูปตารางที่ต้องการ ระบบจะสร้างตารางเรียนในบัญชีของคุณตามรูปนั้นทันที (ไม่ต้องกดยืนยันอีก) โดยใช้ตัวเลือก "รูปแบบการเพิ่ม" ด้านล่าง</p>
+        <div class="tt2d-demo-grid">
+          ${DEMO_TIMETABLES.map(t => `
+            <button type="button" class="tt2d-demo-card" data-action="demo-timetable" data-id="${esc(t.id)}">
+              <img src="${esc(t.image)}" alt="ตัวอย่างรูปตารางเรียน ${esc(t.title)}" loading="lazy" width="480" height="300">
+              <strong>${esc(t.title)}</strong>
+              <small>${esc(t.subtitle)}</small>
+            </button>`).join("")}
+        </div>
+      </div>`;
+
     const aiToolsHtml = `
       <div class="tt2d-tools-grid">
         <section class="panel tt2d-tool-card tt2d-ai-panel">
@@ -130,6 +153,7 @@
             <h2 class="heading-with-3d"><img class="icon-3d-lg" src="img/icons-3d/ai-sparkle.png" alt="">สร้างตารางเรียนด้วย AI</h2>
             <p class="helper">วางข้อความ (1 วิชาต่อบรรทัด) หรืออัปโหลดรูปตารางเรียน ให้ AI จัดลงตาราง</p>
           </div>
+          ${demoPickerHtml}
           <form class="tt2d-tool-form" data-form="ai-schedule">
             <div class="tt2d-field-block">
               <div class="tt2d-label-row">
