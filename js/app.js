@@ -153,7 +153,7 @@ const bannerWaveSvg = () =>
   '</svg>';
 function bannerSummaryCard() {
   if (!state.signedIn) return "";
-  let label = "", mainText = "", subText = "", pct = 64;
+  let label = "", mainText = "", subText = "", pct = 64, pctLabel = "";
   if (role === "student") {
     const stu = currentStudent();
     if (page === "schedule") {
@@ -176,12 +176,14 @@ function bannerSummaryCard() {
     } else if (page === "work") {
       const myApps = state.applications.filter(a => a.student === state.studentId && (a.status === "accepted" || a.status === "resigned"));
       const sessions = myApps.flatMap(a => a.workSessions || []);
-      const paid = sessions.filter(s => s.status === "paid").reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
-      const hrs = sessions.filter(s => s.status === "approved" || s.status === "paid").reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
-      label = "รายได้สะสมที่จ่ายแล้ว";
-      mainText = currency(paid);
-      subText = "รับรองแล้ว " + hrs.toLocaleString("th-TH", { maximumFractionDigits: 1 }) + " ชั่วโมง";
-      pct = Math.min(100, Math.max(22, Math.round((hrs / 30) * 100)));
+      const approvedHrs = sessions.filter(s => s.status === "approved" || s.status === "paid").reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
+      const totalHrs = sessions.filter(s => ["pending_approval", "approved", "paid"].includes(s.status)).reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
+      const fmtHrs = v => v.toLocaleString("th-TH", { maximumFractionDigits: 1 });
+      label = "ชั่วโมงที่รับรองแล้ว";
+      mainText = fmtHrs(approvedHrs) + " ชั่วโมง";
+      subText = totalHrs > 0 ? ("จากทั้งหมด " + fmtHrs(totalHrs) + " ชั่วโมง") : "ยังไม่มีรอบที่บันทึกเวลา";
+      pct = totalHrs > 0 ? Math.min(100, Math.round((approvedHrs / totalHrs) * 100)) : 0;
+      pctLabel = totalHrs > 0 ? (pct + "%") : "";
     } else if (page === "profile") {
       const skillCount = typeof HappiUM1?.skillList === "function" ? HappiUM1.skillList(stu?.skills).length : 0;
       label = "ความพร้อมโปรไฟล์";
@@ -244,7 +246,9 @@ function bannerSummaryCard() {
   return '<div class="banner-mini-stat">' +
     '<div class="banner-stat-head"><small>' + html(label) + '</small><span class="banner-live-dot" aria-hidden="true"></span></div>' +
     '<strong>' + html(mainText) + '</strong>' +
-    '<span>' + html(subText) + '</span>' +
+    '<div class="banner-stat-sub-row"><span>' + html(subText) + '</span>' +
+      (pctLabel ? '<span class="banner-stat-pct">' + html(pctLabel) + '</span>' : '') +
+    '</div>' +
     '<div class="banner-mini-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
   '</div>';
 }
@@ -1578,6 +1582,101 @@ function openHiringDialog(id) {
   HappiUUtils.openModal(dialog);
 }
 
+const appBtnSvg = {
+  chat: '<svg class="app-btn-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  doc: '<svg class="app-btn-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  decline: '<svg class="app-btn-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
+  withdraw: '<svg class="app-btn-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+  resign: '<svg class="app-btn-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+  menu: '<svg class="app-btn-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>'
+};
+function appActionBtn(item, extraClass = "") {
+  const attr = item.route
+    ? 'data-route="' + html(item.route) + '"'
+    : 'data-action="' + html(item.action) + '" data-id="' + html(item.id || "") + '"';
+  const cls = [item.cls || "secondary", extraClass].filter(Boolean).join(" ");
+  return '<button type="button" class="' + cls + '" ' + attr + '>' +
+    (item.svg || "") + '<span>' + html(item.label) + '</span></button>';
+}
+function studentAppActionBar(app, job) {
+  let primaryItem = null;
+  const secondaryItems = [];
+  let dangerItem = null;
+
+  if (app.status === "offered") {
+    primaryItem = { label: "ดูข้อเสนอ", action: "offer", id: app.id, cls: "primary" };
+    secondaryItems.push(
+      { label: "ดูประกาศ", action: "detail", id: job.id, cls: "secondary", svg: appBtnSvg.doc },
+      { label: "เปิดแชท", action: "chat", id: app.id, cls: "secondary", svg: appBtnSvg.chat }
+    );
+    dangerItem = { label: "ปฏิเสธข้อเสนอ", action: "decline-offer", id: app.id, cls: "app-danger-ghost", svg: appBtnSvg.decline };
+  } else if (app.status === "pending") {
+    primaryItem = { label: "เปิดแชท", action: "chat", id: app.id, cls: "primary", svg: appBtnSvg.chat };
+    secondaryItems.push(
+      { label: "ดูประกาศ", action: "detail", id: job.id, cls: "secondary", svg: appBtnSvg.doc }
+    );
+    dangerItem = { label: "ถอนใบสมัคร", action: "withdraw-app", id: app.id, cls: "app-danger-ghost", svg: appBtnSvg.withdraw };
+  } else if (app.status === "accepted") {
+    primaryItem = { label: "บันทึกเวลาทำงาน", route: "work", cls: "primary" };
+    secondaryItems.push(
+      { label: "ดูประกาศ", action: "detail", id: job.id, cls: "secondary", svg: appBtnSvg.doc },
+      { label: "เปิดแชท", action: "chat", id: app.id, cls: "secondary", svg: appBtnSvg.chat }
+    );
+    dangerItem = { label: "ลาออก", action: "resign-job", id: app.id, cls: "app-danger-ghost", svg: appBtnSvg.resign };
+  } else if (HappiUM3.isApplicationClosed(app.status)) {
+    if (active(job) && !existing(job)) {
+      primaryItem = { label: "สมัครใหม่", action: "apply-job", id: job.id, cls: "primary" };
+      secondaryItems.push(
+        { label: "ดูประกาศ", action: "detail", id: job.id, cls: "secondary", svg: appBtnSvg.doc },
+        { label: "เปิดแชท", action: "chat", id: app.id, cls: "secondary", svg: appBtnSvg.chat }
+      );
+    } else {
+      primaryItem = { label: "เปิดแชท", action: "chat", id: app.id, cls: "primary", svg: appBtnSvg.chat };
+      secondaryItems.push(
+        { label: "ดูประกาศ", action: "detail", id: job.id, cls: "secondary", svg: appBtnSvg.doc }
+      );
+    }
+  } else {
+    primaryItem = { label: "เปิดแชท", action: "chat", id: app.id, cls: "primary", svg: appBtnSvg.chat };
+    secondaryItems.push(
+      { label: "ดูประกาศ", action: "detail", id: job.id, cls: "secondary", svg: appBtnSvg.doc }
+    );
+  }
+
+  const menuSecondaryHtml = secondaryItems.map(item =>
+    appActionBtn({ ...item, cls: "app-menu-item" })
+  ).join("");
+  const menuDangerHtml = dangerItem
+    ? (menuSecondaryHtml ? '<div class="app-menu-sep" aria-hidden="true"></div>' : '') +
+      appActionBtn({ ...dangerItem, cls: "app-menu-item is-danger" })
+    : "";
+  const hasMobileMenu = !!(menuSecondaryHtml || menuDangerHtml);
+
+  const mobileMenuHtml = hasMobileMenu
+    ? '<div class="app-mobile-menu">' +
+        '<button type="button" class="app-menu-trigger" data-app-menu-toggle aria-label="ตัวเลือกเพิ่มเติม" aria-expanded="false">' +
+          appBtnSvg.menu +
+        '</button>' +
+        '<div class="app-menu-dropdown" role="menu">' + menuSecondaryHtml + menuDangerHtml + '</div>' +
+      '</div>'
+    : "";
+
+  const desktopDangerHtml = dangerItem ? appActionBtn(dangerItem, "app-desktop-only") : "";
+  const desktopSecondaryHtml = secondaryItems.map(item => appActionBtn(item, "app-desktop-only")).join("");
+  const primaryHtml = primaryItem ? appActionBtn(primaryItem, "app-primary-cta") : "";
+
+  return '<div class="actions app-card-actions">' +
+    mobileMenuHtml +
+    desktopDangerHtml +
+    '<div class="app-actions-right">' + desktopSecondaryHtml + primaryHtml + '</div>' +
+  '</div>';
+}
+function closeAppActionMenus() {
+  document.querySelectorAll(".app-mobile-menu.is-open").forEach(menu => {
+    menu.classList.remove("is-open");
+    menu.querySelector("[data-app-menu-toggle]")?.setAttribute("aria-expanded", "false");
+  });
+}
 function studentApps() {
   const list = studentApplications().slice().reverse();
   return header("ติดตามใบสมัคร","ดูสถานะความคืบหน้าและข้อเสนอเวลาทำงานของแต่ละร้าน") +
@@ -1585,24 +1684,9 @@ function studentApps() {
       const job = jobBy(app.job);
       if (!job) return "";
       const employer = state.employers[job.employer] || { name: "ร้านค้า/หน่วยงาน" };
-      const chat = button(app.status === "pending" ? "คุยกับผู้จ้าง" : "เปิดแชท","chat",app.status === "pending" ? "primary" : "secondary",app.id);
-      const extra = HappiUM3.renderStudentAppExtraActions(app, { html, button });
-      let controlsHtml = "";
-      if (app.status === "pending") {
-        controlsHtml = chat + button("ดูประกาศ","detail","secondary",job.id) + extra;
-      } else if (app.status === "offered") {
-        controlsHtml = button("ดูข้อเสนอ","offer","primary",app.id) + chat + extra;
-      } else if (app.status === "accepted") {
-        controlsHtml = navButton("ดูตารางงาน","schedule","primary") + navButton("ลงเวลาเข้า-ออกงาน","work","secondary") + chat + extra;
-      } else if (HappiUM3.isApplicationClosed(app.status)) {
-        controlsHtml = (active(job) && !existing(job) ? button("สมัครใหม่","apply-job","primary",job.id) : "") +
-          button("ดูประกาศ","detail","secondary",job.id) + chat;
-      } else {
-        controlsHtml = button("ดูประกาศ","detail","secondary",job.id) + chat;
-      }
       return '<article class="panel application-card">' + headingRow(employer.name,hiringBadge(app)) +
         '<p class="helper"><strong>ตำแหน่งที่สมัคร: ' + html(job.title) + '</strong> · ' + html(HappiUM2.formatJobPay(job, { currency })) + '</p>' +
-        hiringDetails(app) + applicationTimeline(app) + actions(controlsHtml) + '</article>';
+        hiringDetails(app) + applicationTimeline(app) + studentAppActionBar(app, job) + '</article>';
     }).join("") + '</div>' : empty("ยังไม่มีใบสมัคร","เลือกประกาศที่สนใจเพื่อเริ่มสมัคร",navButton("ค้นหางาน","home","primary")));
 }
 function offer() {
@@ -1810,87 +1894,247 @@ function profileForm() {
   if (!state.signedIn) return login();
   const p = currentStudent();
   const work = confirmedWork();
-  const mySessions = studentApplications().flatMap(a => a.workSessions || []);
+  const myApps = studentApplications();
+  const mySessions = myApps.flatMap(a => a.workSessions || []);
   const approvedSessions = mySessions.filter(ws => ["approved","paid"].includes(ws.status));
   const totalHours = approvedSessions.reduce((sum, ws) => sum + Number(ws.hours || 0), 0);
   const paid = mySessions.filter(ws => ws.status === "paid").reduce((sum, ws) => sum + Number(ws.amount || 0), 0);
   const skillList = Array.isArray(p.skills) ? p.skills : String(p.skills || "").split(/[,、\n]+/).map(s => s.trim()).filter(Boolean);
-  const skillChips = skillList.slice(0, 5).map(s => '<span class="profile-skill-pill">' + html(s) + '</span>').join("");
-  const infoItems = [
-    ["ชื่อจริง", p.name],
-    ["รหัสนิสิต", p.code],
-    ["คณะ", p.faculty],
-    ["สาขา", p.major],
-    ["ชั้นปี", "ปี " + p.year],
-    ["อีเมล", p.contact],
-    ["เวลาที่สะดวกทำงาน", p.availability || "ยังไม่ระบุ"]
-  ].map(([k, v]) => '<div class="profile-info-cell"><span>' + html(k) + '</span><strong>' + html(v || "—") + '</strong></div>').join("");
-  // Phone "ฉัน" menu: grouped rows + completion meter (desktop keeps the panels below)
-  const completion = [p.nick, p.intro, skillList.length, (p.interests || []).length, p.availability, p.experience, p.photo];
+  const interestList = Array.isArray(p.interests) ? p.interests.filter(Boolean) : [];
+  const confirmedJobCount = new Set(work.map(({job}) => job.id)).size;
+
+  const completion = [p.nick, p.intro, skillList.length, interestList.length, p.availability, p.experience, p.photo];
   const pct = Math.round(completion.filter(Boolean).length / completion.length * 100);
   const myTutorCount = state.tutors.filter(t => t.owner === state.studentId).length;
+  const classCount = Array.isArray(p.schedule) ? p.schedule.length : 0;
   const reportCount = studentReportsList().length;
-  const meRow = (label, tone, glyph, attr, count = "") =>
-    '<button type="button" class="me-row" ' + attr + '><span class="me-ic tone-' + tone + '">' + icon(glyph) + '</span>' +
-    '<span class="me-label">' + html(label) + '</span>' + (count !== "" ? '<em>' + count + '</em>' : '') + icon("chevron") + '</button>';
-  const meMenu = '<section class="me-menu" aria-label="เมนูของฉัน">' +
-    (pct < 100 ? '<div class="me-meter"><div class="me-meter-head"><span>โปรไฟล์ครบ</span><strong>' + pct + '%</strong></div>' +
-      '<div class="me-meter-track" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
-      '<p>กรอกให้ครบ งานแนะนำจะตรงกับคุณมากขึ้น</p></div>' : '') +
-    '<h2 class="me-group-label">โปรไฟล์</h2><div class="me-group">' +
-      meRow("แก้ไขโปรไฟล์และรูป", "o", "person", 'data-action="open-profile-edit"') +
-      meRow("พอร์ตโฟลิโอ Work & Grow", "b", "briefcase", 'data-action="open-portfolio"') +
-    '</div><h2 class="me-group-label">กิจกรรม</h2><div class="me-group">' +
-      meRow("ประกาศติวของฉัน", "s", "books", 'data-route="tutors"', myTutorCount) +
-      meRow("ตารางเรียนและงาน", "s", "calendar", 'data-route="schedule"') +
-      meRow("เรื่องที่แจ้ง", "g", "flag", 'data-route="reports"', reportCount || "") +
-    '</div><div class="me-group">' +
-      '<button type="button" class="me-row is-danger" data-action="sign-out"><span class="me-ic">' + icon("logout") + '</span><span class="me-label">ออกจากระบบ</span></button>' +
-    '</div></section>';
-  return '<section class="student-profile-identity nu-id-hero">' +
-      '<div class="nu-id-body">' +
-        '<div class="nu-id-avatar">' + studentAvatar(p,"รูปโปรไฟล์ของ " + p.name) + '</div>' +
-        '<div class="nu-id-meta">' +
-          '<div class="nu-id-title-row">' +
-            '<h2>' + html(p.nick || p.name) + '</h2>' +
-            '<span class="nu-id-code">' + html(p.code) + '</span>' +
+
+  const hasNick = p.nick && p.nick.trim() && p.nick.trim() !== String(p.name || "").trim();
+  const sideInfoRows = [
+    hasNick ? ["ชื่อเล่น", p.nick] : null,
+    ["คณะ", p.faculty],
+    ["อีเมล", p.contact],
+    ["เวลาที่สะดวก", p.availability || "ยังไม่ระบุ"]
+  ].filter(Boolean).map(([k, v]) =>
+    '<div class="ed-info-row"><span>' + html(k) + '</span><strong>' + html(v || "—") + '</strong></div>'
+  ).join("");
+
+  const skillsHtml = (skillList.length || interestList.length)
+    ? '<div class="ed-skill-tags">' +
+        skillList.map(s => '<span class="ed-skill-chip">' + html(s) + '</span>').join("") +
+        interestList.map(i => '<span class="ed-interest-chip">' + html(i) + '</span>').join("") +
+      '</div>'
+    : '<p class="ed-empty-note">ยังไม่ได้เพิ่มทักษะ — กด "แก้ไขข้อมูลและรูป" เพื่อเพิ่มทักษะให้ระบบแนะนำงานตรงใจขึ้น</p>';
+
+  // Build verified Work & Grow timeline from accepted/resigned applications + experience
+  const workApps = myApps.filter(a => a.status === "accepted" || a.status === "resigned").slice().reverse();
+  const timelineItems = workApps.map(app => {
+    const job = jobBy(app.job);
+    const emp = job ? state.employers[job.employer] : null;
+    const sessions = Array.isArray(app.workSessions) ? app.workSessions : [];
+    const appHrs = sessions.filter(s => s.status === "approved" || s.status === "paid").reduce((sum, s) => sum + Number(s.hours || 0), 0);
+    const appPaid = sessions.filter(s => s.status === "paid").reduce((sum, s) => sum + Number(s.amount || 0), 0);
+    const rev = app.employerReview;
+    const ratingVal = rev ? Math.max(0, Math.min(5, Math.round(Number(rev.rating) || 0))) : 0;
+    const rightBadge = rev
+      ? '<span class="ed-stars" aria-label="คะแนน ' + ratingVal + ' จาก 5 ดาว">' + "★".repeat(ratingVal) + "☆".repeat(5 - ratingVal) + '</span>'
+      : '<span class="ed-status-pill' + (app.status === "accepted" ? ' is-active' : '') + '">' + (app.status === "accepted" ? "กำลังทำงานอยู่" : "จบงานแล้ว") + '</span>';
+    const subParts = [
+      app.status === "accepted" ? "กำลังทำงานอยู่" : "เสร็จสิ้น",
+      "รับรองแล้ว " + appHrs.toLocaleString("th-TH", { maximumFractionDigits: 1 }) + " ชม.",
+      appPaid > 0 ? ("จ่ายแล้ว " + currency(appPaid)) : ""
+    ].filter(Boolean).join(" · ");
+    return '<div class="ed-tl-item">' +
+      '<div class="ed-tl-head"><strong>' + html(job?.title || "งานพาร์ตไทม์") + (emp?.name ? " — " + html(emp.name) : "") + '</strong>' + rightBadge + '</div>' +
+      '<div class="ed-tl-sub">' + html(subParts) + '</div>' +
+      (rev?.comment ? '<div class="ed-tl-note">“' + html(rev.comment) + '”</div>' : '') +
+    '</div>';
+  });
+
+  if (p.experience && String(p.experience).trim()) {
+    timelineItems.push(
+      '<div class="ed-tl-item is-exp">' +
+        '<div class="ed-tl-head"><strong>ประสบการณ์และกิจกรรมเพิ่มเติม</strong></div>' +
+        '<div class="ed-tl-sub">ข้อมูลประสบการณ์ส่วนตัวของนิสิต</div>' +
+        '<div class="ed-tl-note">' + html(p.experience) + '</div>' +
+      '</div>'
+    );
+  }
+
+  const timelineHtml = timelineItems.length
+    ? '<div class="ed-timeline">' + timelineItems.join("") + '</div>'
+    : '<p class="ed-empty-note">ยังไม่มีประวัติการทำงานที่รับรองในระบบ — เมื่อทำงานและได้รับการรับรองชั่วโมง ผลงานและคำชมจากผู้จ้างจะแสดงที่นี่อัตโนมัติ</p>';
+
+  const totalSkillTags = skillList.length + interestList.length;
+  const skillPreviewText = totalSkillTags
+    ? [...skillList, ...interestList].slice(0, 3).join(", ") + (totalSkillTags > 3 ? "..." : "")
+    : "ยังไม่ได้เพิ่มทักษะ";
+  const chevSvg = '<svg class="fb-acc-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  const fbMobileHtml =
+    '<div class="mob-fb-profile">' +
+      '<section class="fb-card" aria-label="ข้อมูลโปรไฟล์นิสิต">' +
+        '<div class="fb-cover">' +
+          '<svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M180,90 C250,30 320,70 400,10 L400,90 Z" fill="#FFFFFF" opacity="0.14"/></svg>' +
+          '<small>NARESUAN UNIVERSITY · HAPPIU</small>' +
+        '</div>' +
+        '<div class="fb-head-body">' +
+          '<div class="fb-avatar-row">' +
+            '<div class="fb-avatar">' + studentAvatar(p, "รูปโปรไฟล์ของ " + p.name) + '</div>' +
+            '<div class="fb-name-col">' +
+              '<h2>' + html(p.name) + '</h2>' +
+              '<p>' + (hasNick ? html(p.nick) + ' · ' : '') + html(p.major || "นิสิต มน.") + ' ปี ' + html(p.year) + ' · ' + html(p.code) + '</p>' +
+            '</div>' +
           '</div>' +
-          '<p class="nu-id-sub">' + ((p.nick && p.nick.trim() && p.nick.trim() !== p.name.trim()) ? html(p.name) + ' · ' : '') + html(p.major) + ' ชั้นปีที่ ' + html(p.year) + ((p.nick && p.nick.trim() && p.nick.trim() !== p.name.trim()) ? '' : ' · ' + html(p.faculty)) + '</p>' +
-          (skillChips ? '<div class="profile-skill-row">' + skillChips + '</div>' : '') +
+          '<div class="fb-cta-row">' +
+            button("แก้ไขโปรไฟล์", "open-profile-edit", "fb-btn fb-btn-primary") +
+            navButton("ตารางเรียน", "schedule", "fb-btn fb-btn-soft") +
+          '</div>' +
+          '<div class="fb-stats">' +
+            '<div><strong>' + confirmedJobCount + ' งาน</strong><span>งานที่รับรอง</span></div>' +
+            '<div><strong>' + totalHours.toLocaleString("th-TH", { maximumFractionDigits: 1 }) + ' ชม.</strong><span>ชั่วโมงสะสม</span></div>' +
+            '<div><strong>' + currency(paid) + '</strong><span>รายได้ที่จ่ายแล้ว</span></div>' +
+          '</div>' +
+          '<div class="fb-details">' +
+            '<div class="fb-detail-line">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' +
+              '<span>เรียนที่ <strong>' + html(p.faculty || "มหาวิทยาลัยนเรศวร") + '</strong></span>' +
+            '</div>' +
+            '<div class="fb-detail-line">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
+              '<span>เวลาสะดวก <strong>' + html(p.availability || "ยังไม่ระบุ") + '</strong></span>' +
+            '</div>' +
+            '<div class="fb-detail-line">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>' +
+              '<span>อีเมล <strong>' + html(p.contact || "—") + '</strong></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="fb-meter">' +
+            '<div class="fb-meter-top"><span>ความครบของโปรไฟล์</span><b>' + pct + '%</b></div>' +
+            '<div class="fb-meter-track" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<div class="fb-section-label">รายละเอียดพอร์ตโฟลิโอ (แตะเพื่อขยายดู)</div>' +
+      '<details class="fb-acc">' +
+        '<summary>' +
+          '<span class="fb-acc-ic ic-orange" aria-hidden="true">' + icon("person") + '</span>' +
+          '<span class="fb-acc-text"><strong>เกี่ยวกับฉัน</strong><small>' + (p.intro && String(p.intro).trim() ? html(String(p.intro).trim().slice(0, 46)) : 'แนะนำตัวและจุดเด่นสำหรับผู้จ้าง') + '</small></span>' +
+          chevSvg +
+        '</summary>' +
+        '<div class="fb-acc-body">' +
+          (p.intro && String(p.intro).trim()
+            ? '<p class="ed-bio-quote">' + html(p.intro) + '</p>'
+            : '<p class="ed-empty-note">ยังไม่ได้เขียนแนะนำตัว — กด "แก้ไขโปรไฟล์" ด้านบนเพื่อเล่าจุดเด่นให้ผู้จ้างรู้จักคุณมากขึ้น</p>') +
+        '</div>' +
+      '</details>' +
+      '<details class="fb-acc">' +
+        '<summary>' +
+          '<span class="fb-acc-ic ic-amber" aria-hidden="true">' + icon("check") + '</span>' +
+          '<span class="fb-acc-text"><strong>ทักษะและความถนัด</strong><small>' + html(skillPreviewText) + '</small></span>' +
+          '<span class="fb-acc-badge">' + (totalSkillTags ? (totalSkillTags + ' รายการ') : 'ยังไม่ระบุ') + '</span>' +
+          chevSvg +
+        '</summary>' +
+        '<div class="fb-acc-body">' + skillsHtml + '</div>' +
+      '</details>' +
+      '<details class="fb-acc" id="mobile-portfolio-acc">' +
+        '<summary>' +
+          '<span class="fb-acc-ic ic-green" aria-hidden="true">' + icon("briefcase") + '</span>' +
+          '<span class="fb-acc-text"><strong>ประวัติงาน &amp; รีวิวจากผู้จ้าง</strong><small>พอร์ตโฟลิโอ Work &amp; Grow</small></span>' +
+          '<span class="fb-acc-badge">' + workApps.length + ' งาน</span>' +
+          chevSvg +
+        '</summary>' +
+        '<div class="fb-acc-body">' + timelineHtml + '</div>' +
+      '</details>' +
+      '<details class="fb-acc">' +
+        '<summary>' +
+          '<span class="fb-acc-ic ic-blue" aria-hidden="true">' + icon("calendar") + '</span>' +
+          '<span class="fb-acc-text"><strong>กิจกรรมและทางลัด</strong><small>ประกาศติว · ตารางเรียน · เรื่องที่แจ้ง</small></span>' +
+          chevSvg +
+        '</summary>' +
+        '<div class="fb-acc-body">' +
+          '<div class="fb-shortcut-list">' +
+            '<button type="button" class="fb-shortcut-btn" data-route="tutors"><span>ประกาศติวของฉัน</span><em>' + myTutorCount + ' ประกาศ</em></button>' +
+            '<button type="button" class="fb-shortcut-btn" data-route="schedule"><span>ตารางเรียนและงาน</span><em>' + classCount + ' วิชา</em></button>' +
+            '<button type="button" class="fb-shortcut-btn" data-route="reports"><span>ติดตามเรื่องที่แจ้ง</span><em>' + reportCount + ' เรื่อง</em></button>' +
+          '</div>' +
+        '</div>' +
+      '</details>' +
+    '</div>';
+
+  const sidebarHtml =
+    '<aside class="ed-sidebar" aria-label="บัตรพอร์ตโฟลิโอนิสิต">' +
+      '<div class="ed-id-top">' +
+        '<small>NARESUAN UNIVERSITY · HAPPIU</small>' +
+        '<span>บัตรพอร์ตโฟลิโอนิสิต</span>' +
+      '</div>' +
+      '<div class="ed-avatar-wrap">' + studentAvatar(p, "รูปโปรไฟล์ของ " + p.name) + '</div>' +
+      '<div class="ed-side-body">' +
+        '<div class="ed-name-block">' +
+          '<h1>' + html(p.name) + '</h1>' +
+          '<p>' + html(p.major || "นิสิต มน.") + ' · ปี ' + html(p.year) + ' · ' + html(p.code) + '</p>' +
+        '</div>' +
+        '<div class="ed-info-rows">' +
+          sideInfoRows +
+          '<div class="ed-info-row"><span>โปรไฟล์ครบ</span><strong class="ed-pct-val">' + pct + '%</strong></div>' +
+        '</div>' +
+        '<div class="ed-side-meter" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="ed-side-actions">' +
+          button("แก้ไขข้อมูลและรูป", "open-profile-edit", "primary") +
+          navButton("ดูตารางเรียนและงาน", "schedule", "secondary") +
+          navButton("ติดตามเรื่องที่แจ้ง", "reports", "secondary") +
         '</div>' +
       '</div>' +
-    '</section>' +
-    meMenu +
-    '<section class="panel profile-info-panel">' +
-      '<div class="profile-panel-head"><h2>ข้อมูลนิสิต</h2><span class="profile-faculty-tag">' + html(p.faculty) + '</span></div>' +
-      '<div class="profile-info-grid">' + infoItems + '</div>' +
-    '</section>' +
-    '<div class="stats profile-stats"><div>' + icon("briefcase") + '<strong>' + new Set(work.map(({job}) => job.id)).size +
-      '</strong><span>งานที่ยืนยัน</span></div><div>' + icon("clock") + '<strong>' + totalHours.toLocaleString("th-TH",{maximumFractionDigits:2}) +
-      '</strong><span>ชม. ที่รับรอง</span></div><div>' + icon("wallet") + '<strong>' + currency(paid) + '</strong><span>รายได้ที่จ่ายแล้ว</span></div></div>' +
-    '<details class="profile-section panel"' + (selected.returnTo ? ' open' : '') + '><summary>' + icon("person") +
-    '<span><strong>แก้ไขโปรไฟล์และอัปโหลดรูปจริง</strong><small>อัปโหลดรูปจริงเพื่อให้ผู้จ้างเห็น ทักษะ ประเภทงานที่สนใจ และประสบการณ์</small></span></summary>' +
-      form("student-profile",
-        field("ชื่อเล่น","nick",p.nick,"text","maxlength=30") +
-        HappiUFaculties.renderFacultyMajorFields({
-          facultyValue: p.faculty,
-          majorValue: p.major,
-          facultyLabel: "คณะ (พิมพ์ค้นหาหรือเลือก)",
-          majorLabel: "สาขาวิชา (พิมพ์ค้นหาหรือเลือก)"
-        }) +
-        area("แนะนำตัว","intro",p.intro,false) +
-        skillPicker("ทักษะที่ทำได้","skills",p.skills) +
-        availabilityField(p.availability) +
-        HappiUM1.renderInterestsField(p, { html }) +
-        area("ประสบการณ์","experience",p.experience,false) +
-        '<label class="field">รูปโปรไฟล์จริง (แสดงให้ผู้จ้างเห็นตอนสมัครงาน)<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"><small>รองรับไฟล์ JPG, PNG หรือ WebP ขนาดไม่เกิน 5 MB (บันทึกลงเซิร์ฟเวอร์จริง)</small></label>' +
-        (p.photo ? '<label class="share-option"><input type="checkbox" name="remove-photo"> นำรูปปัจจุบันออก</label>' : ""),"บันทึกโปรไฟล์") +
+    '</aside>';
+
+  const mainColHtml =
+    '<div class="ed-main-col">' +
+      '<section class="ed-main" aria-label="พอร์ตโฟลิโอนิสิต">' +
+        '<div class="ed-stat-strip">' +
+          '<div><strong>' + confirmedJobCount + ' งาน</strong><span>งานที่ผู้จ้างรับรอง</span></div>' +
+          '<div><strong>' + totalHours.toLocaleString("th-TH", { maximumFractionDigits: 1 }) + ' ชม.</strong><span>ชั่วโมงทำงานสะสม</span></div>' +
+          '<div><strong>' + currency(paid) + '</strong><span>รายได้ที่จ่ายแล้ว</span></div>' +
+        '</div>' +
+        '<div class="ed-sec">' +
+          '<h2 class="ed-sec-title">เกี่ยวกับฉัน</h2>' +
+          (p.intro && String(p.intro).trim()
+            ? '<p class="ed-bio-quote">' + html(p.intro) + '</p>'
+            : '<p class="ed-empty-note">ยังไม่ได้เขียนแนะนำตัว — กด "แก้ไขข้อมูลและรูป" เพื่อเล่าจุดเด่นให้ผู้จ้างรู้จักคุณมากขึ้น</p>') +
+        '</div>' +
+        '<div class="ed-sec">' +
+          '<h2 class="ed-sec-title">ทักษะและความถนัด</h2>' +
+          skillsHtml +
+        '</div>' +
+        '<div class="ed-sec" id="profile-portfolio-timeline">' +
+          '<h2 class="ed-sec-title">ประวัติงาน &amp; รีวิวจากผู้จ้าง (Work &amp; Grow)</h2>' +
+          timelineHtml +
+        '</div>' +
+      '</section>' +
+      '<details class="profile-section panel ed-edit-details"' + (selected.returnTo ? ' open' : '') + '><summary>' + icon("person") +
+      '<span><strong>แก้ไขโปรไฟล์และอัปโหลดรูปจริง</strong><small>อัปโหลดรูปจริงเพื่อให้ผู้จ้างเห็น ทักษะ ประเภทงานที่สนใจ และประสบการณ์</small></span></summary>' +
+        form("student-profile",
+          field("ชื่อเล่น","nick",p.nick,"text","maxlength=30") +
+          HappiUFaculties.renderFacultyMajorFields({
+            facultyValue: p.faculty,
+            majorValue: p.major,
+            facultyLabel: "คณะ (พิมพ์ค้นหาหรือเลือก)",
+            majorLabel: "สาขาวิชา (พิมพ์ค้นหาหรือเลือก)"
+          }) +
+          area("แนะนำตัว","intro",p.intro,false) +
+          skillPicker("ทักษะที่ทำได้","skills",p.skills) +
+          availabilityField(p.availability) +
+          HappiUM1.renderInterestsField(p, { html }) +
+          area("ประสบการณ์","experience",p.experience,false) +
+          '<label class="field">รูปโปรไฟล์จริง (แสดงให้ผู้จ้างเห็นตอนสมัครงาน)<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"><small>รองรับไฟล์ JPG, PNG หรือ WebP ขนาดไม่เกิน 5 MB (บันทึกลงเซิร์ฟเวอร์จริง)</small></label>' +
+          (p.photo ? '<label class="share-option"><input type="checkbox" name="remove-photo"> นำรูปปัจจุบันออก</label>' : ""),"บันทึกโปรไฟล์") +
       '</details>' +
-    '<details class="profile-section panel"><summary>' + icon("briefcase") +
-    '<span><strong>พอร์ตโฟลิโอ</strong><small>ประวัติงานที่ผู้จ้างรับรองชั่วโมงและผลประเมิน Work &amp; Grow</small></span></summary>' +
-    HappiUM4.renderPortfolioReviews(studentApplications(), state, { html, jobBy, shiftBy, time }) + '</details>' +
-    '<div class="profile-links">' + navButton("ตารางเรียนและงาน","schedule") + navButton("ติดตามเรื่องที่แจ้ง","reports") +
-    button("ออกจากระบบ","sign-out","text-button") + '</div>' + deleteAccountSection();
+      '<div class="ed-account-footer">' +
+        '<div class="profile-links">' + button("ออกจากระบบ","sign-out","text-button") + '</div>' +
+        '<button type="button" class="fb-logout-btn" data-action="sign-out">ออกจากระบบ</button>' +
+        deleteAccountSection() +
+      '</div>' +
+    '</div>';
+
+  return '<div class="ed-profile-layout">' + fbMobileHtml + sidebarHtml + mainColHtml + '</div>';
 }
 function dashBars(rows) {
   const maxVal = Math.max(1, ...rows.map(r => r.value));
@@ -3669,7 +3913,14 @@ const operations = {
     panel?.querySelector("select, input")?.focus({ preventScroll: true });
   },
   "open-profile-edit"() { openProfileSection(0); },
-  "open-portfolio"() { openProfileSection(1); },
+  "open-portfolio"() {
+    const timeline = main.querySelector("#profile-portfolio-timeline");
+    if (timeline) {
+      timeline.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    openProfileSection(1);
+  },
   "open-filter-sheet"() { setFilterSheet(true); },
   "close-filter-sheet"() { setFilterSheet(false); },
   "filter-kind":id=>{filters.kind=id; render(false); main.querySelector('[aria-pressed=true]')?.focus();},
@@ -3879,6 +4130,24 @@ const operations = {
   "close-dialog":()=>dialog.close(),
 };
 document.addEventListener("click",event=>{
+  const appMenuToggle = event.target.closest("[data-app-menu-toggle]");
+  if (appMenuToggle) {
+    event.preventDefault();
+    const wrap = appMenuToggle.closest(".app-mobile-menu");
+    const wasOpen = wrap?.classList.contains("is-open");
+    closeAppActionMenus();
+    if (wrap && !wasOpen) {
+      wrap.classList.add("is-open");
+      appMenuToggle.setAttribute("aria-expanded", "true");
+    }
+    return;
+  }
+  if (!event.target.closest(".app-mobile-menu")) {
+    closeAppActionMenus();
+  }
+  if (event.target.closest(".app-menu-item")) {
+    closeAppActionMenus();
+  }
   const pwBtn = event.target.closest("[data-pw-toggle]");
   if (pwBtn) {
     event.preventDefault();
@@ -3950,6 +4219,10 @@ document.addEventListener("keydown",event=>{
     return;
   }
   if (event.key === "Escape") {
+    if (document.querySelector(".app-mobile-menu.is-open")) {
+      closeAppActionMenus();
+      return;
+    }
     if (page === "chat" && chatNavOpen) {
       chatNavOpen = false;
       mainNav();
