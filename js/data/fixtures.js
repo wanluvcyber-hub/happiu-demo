@@ -483,6 +483,7 @@ function tutorDirectory() {
     : "";
   return (!state.signedIn ? '<div class="back">' + navButton("หน้าแรก HappiU","landing","text-button") + '</div>' : '') +
     '<section class="pagehead pagehead-illustrated tutor-hero-rich" data-page="tutors">' +
+      (typeof bannerWaveSvg === "function" ? bannerWaveSvg() : '') +
       '<div class="tutor-hero-copy">' +
         '<span class="tutor-hero-eyebrow"><span class="nu-ios-dot" aria-hidden="true"></span>ติวเตอร์นิสิต มอนอ • มหาวิทยาลัยนเรศวร</span>' +
         '<h1>หาติวเตอร์</h1>' +
