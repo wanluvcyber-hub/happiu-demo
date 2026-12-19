@@ -23,9 +23,9 @@ async function issueCode(db, email) {
   const now = new Date();
   await db.prepare(`
     INSERT INTO email_otps (email, code_hash, salt, expires_at, attempts, last_sent_at)
-    VALUES (?, ?, ?, ?, 0, ?) AS new
-    ON DUPLICATE KEY UPDATE code_hash = new.code_hash, salt = new.salt,
-      expires_at = new.expires_at, attempts = 0, last_sent_at = new.last_sent_at
+    VALUES (?, ?, ?, ?, 0, ?)
+    ON DUPLICATE KEY UPDATE code_hash = VALUES(code_hash), salt = VALUES(salt),
+      expires_at = VALUES(expires_at), attempts = 0, last_sent_at = VALUES(last_sent_at)
   `).run(key, hash(salt, code), salt, new Date(now.getTime() + TTL_MS).toISOString(), now.toISOString());
 
   await sendMail({
