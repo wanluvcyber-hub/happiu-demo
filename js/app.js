@@ -608,15 +608,16 @@ function jobArtKind(job) {
 }
 
 const phoneLabels = {
-  student:{home:"หางาน", tutors:"ติวเตอร์", schedule:"ตาราง", applications:"งานของฉัน", work:"รายได้", chat:"แชท", profile:"ฉัน"},
+  student:{home:"หน้าแรก", tutors:"Happy Life", schedule:"ตารางเรียน/งาน", applications:"หางาน", work:"รายได้", chat:"แชท", profile:"โปรไฟล์"},
   employer:{home:"ประกาศ", applications:"ผู้สมัคร", chat:"แชท", work:"ชั่วโมง", reports:"ชี้แจง", profile:"ผู้จ้าง"},
   admin:{home:"ภาพรวม", jobs:"ประกาศ", profile:"ผู้จ้าง", reports:"ร้องเรียน"}
 };
 // Student phone tab bar = 5 destinations (หางาน · ตาราง · งานของฉัน · แชท · ฉัน).
 // The desktop sidebar keeps the full list; tutors / work / reports live under a
 // phone parent tab and are reached from in-page segments or the ฉัน page.
-const studentDesktopOnly = new Set(["tutors","work","reports"]);
-const studentPhoneParent = {tutors:"home", work:"applications", reports:"profile"};
+const studentDesktopOnly = new Set(["reports","chat"]);
+const studentPhoneParent = {reports:"profile", chat:"profile"};
+const studentPhoneGlyph = {home:"home", applications:"briefcase", schedule:"calendar", work:"wallet", tutors:"heart", profile:"person"};
 const employerDesktopOnly = new Set(["reports"]);
 const employerPhoneParent = {reports:"profile"};
 function studentNavItems() {
@@ -698,7 +699,7 @@ function mainNav() {
     const a11yLabel = label + (to === "chat" && waiting ? " (รอคุณตอบ " + waiting + " ห้อง)" : "");
     return '<button type="button" class="nav-link' + cls +
     '" data-route="' + to + '" aria-label="' + html(a11yLabel) + '" title="' + html(label) + '"' +
-    (activePage === to ? ' aria-current="page"' : '') + '>' + '<span class="nav-icon">' + icon(glyph) + badgeHtml + '</span>' +
+    (activePage === to ? ' aria-current="page"' : '') + '>' + '<span class="nav-icon"><span class="nav-icon-desk">' + icon(glyph) + '</span>' + (isStudent && studentPhoneGlyph[to] ? '<span class="nav-icon-phone">' + icon(studentPhoneGlyph[to]) + '</span>' : '') + badgeHtml + '</span>' +
     '<span class="nav-desktop nav-label">' + html(label) +
     '</span><span class="nav-phone" aria-hidden="true">' +
     html(phoneLabels[role]?.[to] || label) + '</span></button>';

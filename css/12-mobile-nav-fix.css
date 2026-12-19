@@ -2859,3 +2859,65 @@ header.mast.is-scrolled .university {
     opacity: 1 !important;
   }
 }
+
+/* =====================================================================
+   Student phone tab bar — "pill" style: 6 tabs, outline icons, active tab is
+   an orange rounded tile with white icon + label, home-indicator bar below.
+   Order on phone: หน้าแรก · หางาน · ตารางเรียน/งาน · รายได้ · Happy Life · โปรไฟล์
+   ===================================================================== */
+@media (max-width: 640px) {
+  body:not(.at-chat) #nav:not([hidden]) {
+    padding: 4px max(4px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)) !important;
+    border-top: 0 !important;
+    border-radius: 20px 20px 0 0 !important;
+    box-shadow: 0 -6px 22px rgb(46 34 22 / 0.10) !important;
+    gap: 2px !important;
+  }
+  body:not(.at-chat) #nav:not([hidden])::after {
+    content: ""; position: absolute; left: 50%; bottom: calc(3px + env(safe-area-inset-bottom));
+    width: 120px; height: 4px; margin-left: -60px; border-radius: 4px; background: #111; opacity: .9;
+    pointer-events: none;
+  }
+  body[data-role="student"] #nav .nav-link[data-route="home"] { order: 1; }
+  body[data-role="student"] #nav .nav-link[data-route="applications"] { order: 2; }
+  body[data-role="student"] #nav .nav-link[data-route="schedule"] { order: 3; }
+  body[data-role="student"] #nav .nav-link[data-route="work"] { order: 4; }
+  body[data-role="student"] #nav .nav-link[data-route="tutors"] { order: 5; }
+  body[data-role="student"] #nav .nav-link[data-route="profile"] { order: 6; }
+
+  body:not(.at-chat) #nav .nav-link {
+    grid-template-rows: 26px 16px !important;
+    gap: 2px !important;
+    border-radius: 16px !important;
+    color: #1f1b16 !important;
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out) !important;
+  }
+  body:not(.at-chat) #nav .nav-link[aria-current="page"],
+  body:not(.at-chat) #nav .nav-link.is-phone-current {
+    background: linear-gradient(160deg, #F58220, #E2620F) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 10px rgb(226 98 15 / 0.35) !important;
+  }
+  body:not(.at-chat) #nav .nav-link .nav-icon,
+  body:not(.at-chat) #nav .nav-link[data-route] .nav-icon,
+  body:not(.at-chat) #nav .nav-link[aria-current="page"] .nav-icon,
+  body:not(.at-chat) #nav .nav-link.is-phone-current .nav-icon {
+    width: 26px !important; min-width: 26px !important; height: 26px !important; min-height: 26px !important;
+    background: transparent !important; color: inherit !important;
+  }
+  body:not(.at-chat) #nav .nav-icon .icon {
+    width: 24px !important; height: 24px !important; stroke-width: 1.7 !important;
+  }
+  body:not(.at-chat) #nav .nav-link .nav-phone {
+    font-size: 0.56rem !important; letter-spacing: -0.02em !important; line-height: 16px !important; height: 16px !important;
+    font-weight: 700 !important; overflow: visible !important; text-overflow: clip !important;
+    color: inherit !important;
+  }
+  /* show the phone glyph (house / heart…) instead of the desktop one */
+  body #nav .nav-icon-phone { display: inline-flex; }
+  body #nav .nav-icon-phone ~ .nav-icon-desk,
+  body #nav .nav-icon-desk:has(+ .nav-icon-phone) { display: none; }
+}
+@media (min-width: 641px) {
+  #nav .nav-icon-phone { display: none; }
+}

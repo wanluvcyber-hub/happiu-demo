@@ -32,6 +32,8 @@ const icons = {
   chat:'<path d="M20 11.5a7.8 7.8 0 0 1-8 7.6H5l1.3-3.6A7 7 0 0 1 4 11.5a8 8 0 0 1 16 0Z"/>',
   sliders:'<path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   chevron:'<path d="m9 6 6 6-6 6"/>',
+  home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/><path d="M7 12h2l1.5-2.5 2 4 1.5-1.5H17"/>',
   logout:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/>'
 };
 const menus = {
