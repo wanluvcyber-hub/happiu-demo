@@ -2121,7 +2121,7 @@ function profileForm() {
       '<div class="ed-side-body">' +
         '<div class="ed-name-block">' +
           '<h1>' + html(p.name) + '</h1>' +
-          '<p>' + html(p.major || "นิสิต มน.") + ' · ปี ' + html(p.year) + ' · ' + html(p.code) + '</p>' +
+          '<p class="nu-id-sub">' + html(p.major || "นิสิต มน.") + ' · ชั้นปีที่ ' + html(p.year) + ' · ' + html(p.code) + '</p>' +
         '</div>' +
         '<div class="ed-info-rows">' +
           sideInfoRows +
