@@ -869,10 +869,44 @@ const landingKindInfo = {
   online:{icon:"screen", line:"ตัดต่อคลิป ทำซับ ออกแบบ ทำได้จากหอพัก"}
 };
 const landingSteps = [
-  ["search","ใส่ตารางเรียน","HappiU แสดงเฉพาะกะงานที่ไม่ชนคาบเรียนของคุณ"],
-  ["think","เลือกงานที่ใช่","ดูค่าตอบแทน เวลา สถานที่ และความเข้ากันกับทักษะของคุณ"],
-  ["celebrate","สมัครแล้วเริ่มงาน","ถ่ายรูปเช็กอินตอนเข้างาน ระบบบันทึกเวลาทำงานให้"]
+  ["search","ใส่ตารางเรียน","HappiU แสดงเฉพาะงานที่ไม่ชนตารางเรียนของคุณ","orange","schedule"],
+  ["think","เลือกงานที่ใช่","ดูค่าตอบแทน เวลา สถานที่ และความเข้ากันกับทักษะของคุณ","blue","home"],
+  ["celebrate","สมัครแล้วเริ่มงาน","ถ่ายรูปเช็กอินตอนเข้างาน ระบบบันทึกเวลาทำงานให้","purple","work"]
 ];
+const landingStepSvg = {
+  headingCal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="8" y1="2.5" x2="8" y2="6.5"/><line x1="16" y1="2.5" x2="16" y2="6.5"/></svg>',
+  orange: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><line x1="3.5" y1="9.5" x2="20.5" y2="9.5"/><line x1="8" y1="2.5" x2="8" y2="6"/><line x1="16" y1="2.5" x2="16" y2="6"/></svg>',
+  blue: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M16 8l4.5-4.5"/><path d="M17.5 3.5h3v3"/></svg>',
+  purple: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><path d="M9 13l2 2 4-4"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>'
+};
+
+function landingHowSection() {
+  const steps = landingSteps.map(([pose,title,detail,tone,target]) =>
+    '<li class="landing-step landing-step-nav is-tone-' + tone + '">' +
+      '<button type="button" class="landing-step-btn" data-action="landing-step-go" data-id="' + target + '">' +
+        '<span class="landing-step-mascot" aria-hidden="true">' + mascot(pose, 92) + '</span>' +
+        '<span class="landing-step-copy">' +
+          '<strong>' + html(title) + '</strong>' +
+          '<span>' + html(detail) + '</span>' +
+        '</span>' +
+        '<span class="landing-step-right" aria-hidden="true">' +
+          '<span class="landing-step-badge is-tone-' + tone + '">' + landingStepSvg[tone] + '</span>' +
+          '<span class="landing-step-chev">' + landingStepSvg.chev + '</span>' +
+        '</span>' +
+      '</button>' +
+    '</li>').join("");
+  return '<section class="landing-how" aria-labelledby="landing-how-title">' +
+    '<div class="landing-how-head">' +
+      '<span class="landing-how-cal" aria-hidden="true">' + landingStepSvg.headingCal + '</span>' +
+      '<div class="landing-how-titlewrap">' +
+        '<h2 id="landing-how-title">หางานโดยไม่ต้องโดดเรียน</h2>' +
+        '<span class="landing-how-arc" aria-hidden="true"></span>' +
+      '</div>' +
+    '</div>' +
+    '<ol class="landing-steps">' + steps + '</ol>' +
+  '</section>';
+}
 
 function landingSections(availableJobs) {
   const counts = Object.fromEntries(Object.keys(groups).map(kind => [kind, availableJobs.filter(job => job.kind === kind).length]));
@@ -888,13 +922,9 @@ function landingSections(availableJobs) {
     '</span>' +
     '<span class="landing-kind-cta">ดูงานที่เปิดรับ' + icon("arrow") + '</span>' +
     '</button>').join("");
-  const steps = landingSteps.map(([pose,title,detail]) =>
-    '<li class="landing-step">' + mascot(pose, 96) + '<div><h3>' + html(title) + '</h3><p>' + html(detail) + '</p></div></li>').join("");
   const tutorCount = Object.keys(state.tutors || {}).length;
   return (kinds ? '<section class="landing-kinds" aria-labelledby="landing-kinds-title">' +
       '<h2 id="landing-kinds-title">เลือกงานตามที่ที่สะดวก</h2><div class="landing-kind-grid">' + kinds + '</div></section>' : '') +
-    '<section class="landing-how" aria-labelledby="landing-how-title"><h2 id="landing-how-title">หางานโดยไม่ต้องโดดเรียน</h2>' +
-      '<ol class="landing-steps">' + steps + '</ol></section>' +
     '<section class="landing-tutor" aria-labelledby="landing-tutor-title"><div class="landing-tutor-copy">' +
       '<h2 id="landing-tutor-title">ติดวิชาไหน มีรุ่นพี่ช่วยติว</h2>' +
       '<p>' + (tutorCount ? 'ติวเตอร์ ' + tutorCount.toLocaleString("th-TH") + ' คนใน HappiU ' : '') + 'เลือกวิชา ดูราคา แล้วนัดเวลาที่ว่างตรงกัน</p>' +
@@ -990,6 +1020,7 @@ function landing() {
     '<p class="landing-description">ค้นหางานใน มน. รอบมหาวิทยาลัย และงานออนไลน์</p>' +
     '<div class="actions landing-actions">' + navButton("ดูงานที่เปิดรับ","jobs","primary") + navButton("หาติวเตอร์","tutors","text-button") +
     '</div></div><div class="landing-art" aria-hidden="true"><img class="landing-elephant" src="' + campusClayArt + '" srcset="' + artSrcset(campusClayArt) + '" sizes="(max-width: 899px) 100vw, 640px" alt="" width="1376" height="512" fetchpriority="high"></div></section>' +
+    landingHowSection() +
     (featured.length ? '<section class="landing-jobs" aria-labelledby="landing-jobs-title"><div class="section-head">' +
       '<div><h2 id="landing-jobs-title">งานน่าสนใจ</h2><p class="helper">ตัวอย่างประกาศงานใน HappiU</p></div><div class="landing-job-tools">' +
       '<div class="landing-carousel-controls" role="group" aria-label="ควบคุมการเลื่อนงาน" hidden>' +
@@ -4009,6 +4040,23 @@ const operations = {
   "landing-browse"() {
     filters = emptyFilters();
     go("home");
+  },
+  "landing-step-go"(target) {
+    if (target === "home") {
+      filters = emptyFilters();
+      go("home");
+      return;
+    }
+    if (target === "schedule" || target === "work") {
+      if (state.signedIn && role === "student") {
+        go(target);
+      } else {
+        go("login");
+        announce(target === "schedule"
+          ? "เข้าสู่ระบบนิสิตเพื่อใส่ตารางเรียนและดูงานที่ไม่ชนคาบ"
+          : "เข้าสู่ระบบนิสิตเพื่อสมัครงานและเช็กอินบันทึกเวลาทำงาน");
+      }
+    }
   },
   "landing-browse-kind"(kind) {
     if (!Object.hasOwn(groups,kind)) return;
