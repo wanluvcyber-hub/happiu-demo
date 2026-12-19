@@ -1,0 +1,25 @@
+/* หน้ารายได้ — รายได้รวมช่องใหญ่ซ้าย, 3 รายการขวา, รายการงานที่รับ */
+.inc-summary { margin:0 0 16px; }
+.inc-top { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:10px; margin-bottom:12px; }
+.inc-total { display:flex; flex-direction:column; justify-content:center; gap:6px; padding:18px 16px; min-height:150px; border-radius:20px; background:linear-gradient(135deg,#F58220,#E2620F); color:#fff; box-shadow:0 8px 20px rgb(226 98 15 / .3); }
+.inc-total span { font-size:1.05rem; font-weight:800; opacity:.95; }
+.inc-total strong { font-size:clamp(1.7rem,8vw,2.4rem); line-height:1.1; font-weight:900; word-break:break-word; }
+.inc-rows { list-style:none; margin:0; padding:10px 12px; display:flex; flex-direction:column; justify-content:center; gap:12px; border-radius:20px; background:#fff; border:1px solid #F1E8DF; box-shadow:0 5px 14px rgb(46 34 22 / .07); }
+.inc-rows li { display:grid; grid-template-columns:auto 1fr; grid-template-areas:"i l" "i v"; column-gap:8px; align-items:center; }
+.inc-rows .icon { grid-area:i; width:26px; height:26px; color:#F58220; }
+.inc-rows span { grid-area:l; font-size:.78rem; color:#5a544d; }
+.inc-rows strong { grid-area:v; font-size:1rem; font-weight:800; color:#1f1b16; }
+.inc-list { padding:12px; border-radius:20px; background:#fff; border:1px solid #F1E8DF; box-shadow:0 5px 14px rgb(46 34 22 / .07); }
+.inc-list h2 { display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:1.1rem; font-weight:900; }
+.inc-list h2 .icon { width:26px; height:26px; padding:4px; border-radius:8px; background:#F58220; color:#fff; }
+.inc-list ul { list-style:none; margin:0; padding:0; display:grid; }
+.inc-job { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; align-items:center; padding:10px 0; border-top:1px solid #F4ECE3; }
+.inc-job:first-child { border-top:0; }
+.inc-job strong { display:block; font-size:.92rem; line-height:1.3; }
+.inc-job small { color:#6b645c; font-size:.74rem; }
+.inc-job b { font-size:1rem; font-weight:900; min-width:64px; text-align:right; }
+.inc-state { padding:4px 10px; border-radius:999px; font-size:.7rem; font-weight:800; white-space:nowrap; background:#EEE; color:#555; }
+.inc-state.is-paid { background:#DDF3E4; color:#1E7B3A; }
+.inc-state.is-unpaid { background:#FFEBD2; color:#B4540C; }
+.inc-state.is-part { background:#E3F0FF; color:#1D5FA8; }
+@media (max-width: 380px) { .inc-job { grid-template-columns:minmax(0,1fr) auto; } .inc-state { grid-column:1; justify-self:start; } .inc-job b { grid-row:1; grid-column:2; } }

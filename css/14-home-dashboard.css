@@ -1,0 +1,62 @@
+/* หน้าแรกนิสิต — welcome banner, quick menu, AI Smart Matching, availability picks */
+.hw-banner { position:relative; display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:8px; margin:0 0 14px; padding:18px 8px 18px 18px; min-height:190px; border-radius:22px; overflow:hidden; background:linear-gradient(120deg,#FFF4E6,#FFE2C2); border:1px solid #F6DFC6; }
+.hw-hi { margin:0 0 2px; font-size:1.25rem; font-weight:800; color:#2a2118; }
+.hw-banner h1 { margin:0 0 6px; font-size:1.55rem; line-height:1.15; font-weight:900; color:#2a2118; }
+.hw-banner h1 em { display:block; font-style:normal; color:#F58220; }
+.hw-sub { margin:0 0 10px; font-size:.84rem; line-height:1.4; color:#4a3a2a; }
+.hw-tag { display:inline-block; padding:6px 12px; border-radius:999px; background:linear-gradient(120deg,#F58220,#FF9F43); color:#fff; font-size:.72rem; font-weight:800; }
+.hw-art { width:100%; height:100%; max-height:200px; object-fit:contain; object-position:right center; }
+
+.hq-menu { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(92px,1fr); gap:8px; overflow-x:auto; margin:0 -2px 14px; padding:2px 2px 6px; scrollbar-width:none; }
+.hq-menu::-webkit-scrollbar { display:none; }
+.hq-tile { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; padding:12px 6px 10px; min-height:118px; border-radius:18px; border:1px solid #F1E8DF; background:#fff; box-shadow:0 5px 14px rgb(46 34 22 / .07); text-align:center; color:#2a2118; cursor:pointer; }
+.hq-tile strong { font-size:.8rem; line-height:1.2; font-weight:800; }
+.hq-tile small { font-size:.66rem; color:#6b645c; }
+.hq-icon { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; margin-bottom:4px; }
+.hq-icon .icon { width:36px; height:36px; }
+.hq-icon img { width:44px; height:44px; object-fit:contain; }
+.hq-tile.is-orange .hq-icon { color:#F58220; }
+.hq-tile.is-pink .hq-icon { color:#E0457B; }
+.hq-tile.is-orange { background:#FFF6EC; } .hq-tile.is-amber { background:#FFF9E6; } .hq-tile.is-rose { background:#FFF0F3; } .hq-tile.is-gold { background:#FFF8E1; } .hq-tile.is-pink { background:#FBF0FA; }
+
+.ha-banner { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; margin:0 0 16px; padding:12px 14px; border-radius:20px; background:linear-gradient(110deg,#FFF1DE,#FFD9AE 55%,#FFA84E); border:1px solid #F8D5A8; }
+.ha-banner img { width:84px; height:84px; object-fit:contain; margin:-6px 0 -6px -4px; }
+.ha-banner h2 { margin:0 0 2px; font-size:1.3rem; line-height:1.1; color:#F58220; font-weight:900; }
+.ha-banner h2 b { font-weight:900; } .ha-banner h2 i { font-style:italic; color:#E2620F; }
+.ha-banner p { margin:0; font-size:.78rem; line-height:1.35; color:#4a3a2a; }
+.ha-btn { display:inline-flex; align-items:center; gap:6px; padding:10px 14px; min-height:44px; border:0; border-radius:999px; background:linear-gradient(120deg,#F58220,#E2620F); color:#fff; font-weight:800; font-size:.82rem; line-height:1.2; text-align:left; box-shadow:0 6px 14px rgb(226 98 15 / .35); cursor:pointer; }
+.ha-btn span { font-size:1.4rem; line-height:1; }
+.ha-btn:disabled { opacity:.75; cursor:progress; }
+@media (max-width: 560px) { .ha-banner { grid-template-columns:auto minmax(0,1fr); } .ha-btn { grid-column:1 / -1; justify-content:center; } }
+
+.hp-section { margin:0 0 18px; }
+.hp-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.hp-head h2 { display:flex; align-items:center; gap:8px; margin:0; font-size:1.2rem; font-weight:900; }
+.hp-head h2 .icon { width:30px; height:30px; padding:5px; border-radius:9px; background:#F58220; color:#fff; }
+.hp-all { border:0; background:transparent; color:#E2620F; font-weight:800; font-size:.9rem; cursor:pointer; padding:6px 0; min-height:36px; }
+.hp-hint { margin:2px 0 10px; font-size:.78rem; color:#6b645c; }
+.hp-list { display:grid; gap:10px; }
+@media (min-width: 900px) { .hp-list { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.hp-card { display:grid; grid-template-columns:72px minmax(0,1fr) auto; gap:10px; align-items:center; padding:10px; border-radius:16px; background:#fff; border:1px solid #F1E8DF; box-shadow:0 5px 14px rgb(46 34 22 / .07); cursor:pointer; }
+.hp-card .jl-thumb { width:72px; height:72px; border-radius:12px; }
+.hp-body { min-width:0; }
+.hp-body h3 { margin:0 0 3px; font-size:.95rem; line-height:1.3; font-weight:800; }
+.hp-body h3 .job-title { font-weight:800; font-size:inherit; text-align:left; padding:0; background:none; border:0; color:#1f1b16; min-height:0; text-decoration:none; }
+.hp-body .jl-meta { font-size:.78rem; margin:1px 0; }
+.hp-body .jl-meta .icon { color:#F58220; width:15px; height:15px; }
+.hp-side { display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; align-self:stretch; gap:6px; }
+.hp-heart { width:32px; height:32px; min-height:32px; padding:0; border:0; border-radius:50%; background:transparent; color:#4a443d; display:inline-flex; align-items:center; justify-content:center; }
+.hp-heart .icon { width:24px; height:24px; fill:none; }
+.hp-heart[aria-pressed="true"] { color:#E5484D; } .hp-heart[aria-pressed="true"] .icon { fill:#E5484D; }
+.hp-pay { display:inline-flex; align-items:baseline; gap:3px; padding:7px 12px; border-radius:999px; background:linear-gradient(120deg,#F58220,#E2620F); color:#fff; font-size:.72rem; font-weight:700; white-space:nowrap; box-shadow:0 4px 10px rgb(226 98 15 / .3); }
+.hp-pay b { font-size:.9rem; font-weight:900; }
+.hp-loading { display:flex; align-items:center; justify-content:center; gap:10px; padding:34px 12px; border-radius:16px; background:#FFF6EC; color:#B4540C; font-weight:700; }
+.hp-spin { width:20px; height:20px; border-radius:50%; border:3px solid #F8D5A8; border-top-color:#F58220; animation:hp-rot .8s linear infinite; }
+@keyframes hp-rot { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hp-spin { animation:none; } }
+@media (max-width: 420px) { .hw-banner { grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr); padding-left:14px; } .hw-banner h1 { font-size:1.3rem; } .hw-hi { font-size:1.1rem; } }
+.hq-menu { grid-auto-flow:row; grid-template-columns:repeat(5,minmax(0,1fr)); grid-auto-columns:auto; overflow:visible; gap:6px; }
+.hq-tile { padding:10px 2px 8px; min-height:112px; }
+.hq-tile strong { font-size:.7rem; }
+.hq-tile small { font-size:.58rem; line-height:1.2; }
+.hq-icon, .hq-icon img { width:38px; height:38px; } .hq-icon .icon { width:30px; height:30px; }

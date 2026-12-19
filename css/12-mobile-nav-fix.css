@@ -2879,7 +2879,7 @@ header.mast.is-scrolled .university {
     pointer-events: none;
   }
   body[data-role="student"] #nav .nav-link[data-route="home"] { order: 1; }
-  body[data-role="student"] #nav .nav-link[data-route="applications"] { order: 2; }
+  body[data-role="student"] #nav .nav-link[data-route="jobs"] { order: 2; }
   body[data-role="student"] #nav .nav-link[data-route="schedule"] { order: 3; }
   body[data-role="student"] #nav .nav-link[data-route="work"] { order: 4; }
   body[data-role="student"] #nav .nav-link[data-route="tutors"] { order: 5; }

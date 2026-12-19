@@ -52,7 +52,7 @@ function refreshMlRanking() {
     const next = { model: res?.model || null, scores: res?.scores || {}, percents: res?.percents || {} };
     const changed = JSON.stringify(next) !== JSON.stringify(mlRanking);
     mlRanking = next;
-    if (changed && page === "home") render(false);
+    if (changed && (page === "home" || page === "jobs")) render(false);
   }).catch(() => {}).finally(() => { mlRankingInFlight = false; });
 }
 // Swap the m1 % for the AI's calibrated "chance this job suits you" % (eligible, complete profiles only).
@@ -81,7 +81,7 @@ function formatSessionClock(iso) {
   if (Number.isNaN(d.getTime())) return String(iso);
   return sessionClockFormat.format(d) + " น.";
 }
-function emptyFilters() { return {kind:"all",q:"",category:"",duration:"",period:"",day:"",slotFrom:null,slotTo:null}; }
+function emptyFilters() { return {kind:"all",q:"",jobType:"",pay:"",fav:false,category:"",duration:"",period:"",day:"",slotFrom:null,slotTo:null}; }
 let announcing;
 let announcingClear;
 let announcingFrame;
@@ -444,7 +444,7 @@ function save(message) {
   render(false);
   if (message) announce(message);
 }
-const GUEST_ROUTES = new Set(["landing", "home", "detail", "login", "tutors", "tutor-detail", "privacy"]);
+const GUEST_ROUTES = new Set(["landing", "home", "jobs", "detail", "login", "tutors", "tutor-detail", "privacy"]);
 let lastSyncedHash = "";
 function isKnownRoute(name) {
   return name === "login" ||
@@ -608,16 +608,16 @@ function jobArtKind(job) {
 }
 
 const phoneLabels = {
-  student:{home:"หน้าแรก", tutors:"Happy Life", schedule:"ตารางเรียน/งาน", applications:"หางาน", work:"รายได้", chat:"แชท", profile:"โปรไฟล์"},
+  student:{home:"หน้าแรก", jobs:"หางาน", tutors:"Happy Life", schedule:"ตารางเรียน/งาน", applications:"ใบสมัคร", work:"รายได้", chat:"แชท", profile:"โปรไฟล์"},
   employer:{home:"ประกาศ", applications:"ผู้สมัคร", chat:"แชท", work:"ชั่วโมง", reports:"ชี้แจง", profile:"ผู้จ้าง"},
   admin:{home:"ภาพรวม", jobs:"ประกาศ", profile:"ผู้จ้าง", reports:"ร้องเรียน"}
 };
 // Student phone tab bar = 5 destinations (หางาน · ตาราง · งานของฉัน · แชท · ฉัน).
 // The desktop sidebar keeps the full list; tutors / work / reports live under a
 // phone parent tab and are reached from in-page segments or the ฉัน page.
-const studentDesktopOnly = new Set(["reports","chat"]);
-const studentPhoneParent = {reports:"profile", chat:"profile"};
-const studentPhoneGlyph = {home:"home", applications:"briefcase", schedule:"calendar", work:"wallet", tutors:"heart", profile:"person"};
+const studentDesktopOnly = new Set(["reports","chat","applications","tutors"]);
+const studentPhoneParent = {reports:"profile", chat:"profile", applications:"work", tutors:"jobs"};
+const studentPhoneGlyph = {home:"home", jobs:"briefcase", schedule:"calendar", work:"wallet", tutors:"heart", profile:"person"};
 const employerDesktopOnly = new Set(["reports"]);
 const employerPhoneParent = {reports:"profile"};
 function studentNavItems() {
@@ -672,7 +672,7 @@ function mainNav() {
   const atLanding = page === "landing";
   const atChat = page === "chat";
   const atSkillSetup = page === "recommendation-setup";
-  const master = {detail:"home", apply:"home", "application-sent":"applications", "recommendation-setup":"home", offer:"applications", chat:"chat", report:"reports", editor:"home", "tutor-detail":"tutors", "tutor-editor":"tutors"};
+  const master = {detail:role === "student" ? "jobs" : "home", apply:role === "student" ? "jobs" : "home", "application-sent":"applications", "recommendation-setup":"home", offer:"applications", chat:"chat", report:"reports", editor:"home", "tutor-detail":"tutors", "tutor-editor":"tutors"};
   const activePage = master[page] || page;
   document.body.classList.toggle("at-login",atLogin);
   document.body.classList.toggle("at-chat",atChat);
@@ -988,7 +988,7 @@ function landing() {
   return '<section class="landing-hero"><div class="landing-copy">' +
     '<h1>งานพาร์ตไทม์<span>ที่เข้ากับเวลาเรียน</span></h1>' +
     '<p class="landing-description">ค้นหางานใน มน. รอบมหาวิทยาลัย และงานออนไลน์</p>' +
-    '<div class="actions landing-actions">' + navButton("ดูงานที่เปิดรับ","home","primary") + navButton("หาติวเตอร์","tutors","text-button") +
+    '<div class="actions landing-actions">' + navButton("ดูงานที่เปิดรับ","jobs","primary") + navButton("หาติวเตอร์","tutors","text-button") +
     '</div></div><div class="landing-art" aria-hidden="true"><img class="landing-elephant" src="' + campusClayArt + '" srcset="' + artSrcset(campusClayArt) + '" sizes="(max-width: 899px) 100vw, 640px" alt="" width="1376" height="512" fetchpriority="high"></div></section>' +
     (featured.length ? '<section class="landing-jobs" aria-labelledby="landing-jobs-title"><div class="section-head">' +
       '<div><h2 id="landing-jobs-title">งานน่าสนใจ</h2><p class="helper">ตัวอย่างประกาศงานใน HappiU</p></div><div class="landing-job-tools">' +
@@ -1000,7 +1000,7 @@ function landing() {
       '<div id="landing-jobs-track" class="landing-jobs-grid" tabindex="0" role="group" aria-labelledby="landing-jobs-title">' +
       (cards || '<p class="helper">ยังไม่มีงานในประเภทนี้</p>') + '</div></section>' : '') +
     landingSections(availableJobs) +
-    '<div class="landing-dock" aria-hidden="true" inert>' + navButton("ดูงานที่เปิดรับ","home","primary") + '</div>';
+    '<div class="landing-dock" aria-hidden="true" inert>' + navButton("ดูงานที่เปิดรับ","jobs","primary") + '</div>';
 }
 
 function recommendationSummary(job, match, shift) {
@@ -1066,7 +1066,7 @@ function recommendations(ranked) {
   } else {
     content = empty("ตอนนี้ยังไม่มีงานที่ตรงกับโปรไฟล์ของคุณ",
       "ลองดูงานที่เปิดรับ หรือกลับมาตรวจงานแนะนำเมื่อมีประกาศใหม่",
-      '<a class="secondary recommendation-link" href="#all-jobs">ดูงานทั้งหมด</a>');
+      navButton("ดูงานทั้งหมด","jobs","secondary recommendation-link"));
   }
 
   return '<section class="recommendations" aria-labelledby="recommendations-heading"><div class="section-head">' +
@@ -1081,6 +1081,119 @@ function matchesPeriod(shift, period) {
   if (period === "evening") return minutes(shift.start) >= 16 * 60;
   return true;
 }
+// ---- Job list (หน้าหางาน): type labels, pay bands, sort, favourites ----
+const jobTypeFilterLabels = {part:"พาร์ทไทม์", full:"งานประจำ", daily:"รายวัน", fixed:"งานเหมา", online:"ออนไลน์"};
+const payBands = [["lt100","ต่ำกว่า 100 บาท"],["100-200","100 – 200 บาท"],["200-500","200 – 500 บาท"],["gt500","500 บาทขึ้นไป"]];
+let jobSort = "ai";
+function jobTypeKey(job) {
+  if (job.payType === "fixed") return "fixed";
+  if (job.jobType === "full-time") return "full";
+  if (job.jobType === "online" || job.kind === "online") return "online";
+  if (Array.isArray(job.shifts) && job.shifts.length && job.shifts.every(shift => hours(shift) >= 6)) return "daily";
+  return "part";
+}
+function payBandMatch(job, band) {
+  const rate = Number(job.rate) || 0;
+  return band === "lt100" ? rate < 100 : band === "100-200" ? rate >= 100 && rate < 200 : band === "200-500" ? rate >= 200 && rate < 500 : band === "gt500" ? rate >= 500 : true;
+}
+function sortJobEntries(list) {
+  const rate = entry => Number(entry.job.rate) || 0;
+  if (jobSort === "pay-desc") return [...list].sort((a,b) => rate(b) - rate(a));
+  if (jobSort === "pay-asc") return [...list].sort((a,b) => rate(a) - rate(b));
+  if (jobSort === "near") return [...list].sort((a,b) => (Number(a.job.distance) || 0) - (Number(b.job.distance) || 0));
+  return list;
+}
+function favoriteJobs() {
+  try { return new Set(JSON.parse(localStorage.getItem("happiu.favJobs") || "[]")); } catch { return new Set(); }
+}
+function saveFavoriteJobs(set) {
+  try { localStorage.setItem("happiu.favJobs", JSON.stringify([...set])); } catch {}
+}
+function jobListCard(job, match, aiPick, isFav) {
+  const employer = state.employers[job.employer];
+  const shift = (match?.nonConflictingShifts?.[0]) || job.shifts[0];
+  const photo = jobPhoto(job);
+  const art = jobArt[jobArtKind(job)];
+  const typeKey = jobTypeKey(job);
+  const payText = HappiUM2.formatJobPay(job, { currency }).replace(" / ชม.","/ชั่วโมง");
+  return '<article class="jl-card" data-card-job="' + html(job.id) + '">' +
+    '<div class="jl-thumb" aria-hidden="true">' + (photo || (art ? '<img src="' + art + '" alt="">' : icon("briefcase"))) +
+    (aiPick ? '<span class="jl-ai">' + icon("check") + 'แนะนำโดย AI</span>' : '') + '</div>' +
+    '<div class="jl-body"><h3>' + button(job.title,"detail","job-title",job.id) + '</h3>' +
+    '<p class="jl-meta">' + icon(employer.type === "campus" ? "campus" : "briefcase") + html(employer.name) + (job.kind === "online" ? "" : '') + '</p>' +
+    '<p class="jl-meta">' + icon("pin") + html(job.kind === "online" ? "ทำงานออนไลน์" : (job.location || "")) + '</p>' +
+    (shift ? '<p class="jl-meta">' + icon("calendar") + html(time(shift)) + '</p>' : '') +
+    '<p class="jl-pay">' + icon("wallet") + html(payText) + '</p></div>' +
+    '<span class="jl-type is-' + typeKey + '">' + html(jobTypeFilterLabels[typeKey]) + '</span>' +
+    '<button type="button" class="jl-heart" data-action="toggle-fav-job" data-id="' + html(job.id) + '" aria-pressed="' + Boolean(isFav) +
+    '" aria-label="' + (isFav ? "เอาออกจากรายการโปรด" : "เพิ่มในรายการโปรด") + ' ' + html(job.title) + '">' + icon("fav") + '</button>' +
+    '</article>';
+}
+// ---- Student home dashboard: welcome banner, quick menu, AI matching (mock), availability-based picks ----
+let aiPickSeed = 0;
+let aiMatching = false;
+function seededShuffle(list, seed) {
+  const out = [...list];
+  let t = seed >>> 0;
+  const rand = () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+function homePickList(ranked, student, limit = 3) {
+  const sched = Array.isArray(student?.schedule) ? student.schedule : [];
+  const busyDays = new Set(sched.map(item => item.day));
+  const weekendFree = !busyDays.has("เสาร์") && !busyDays.has("อาทิตย์");
+  const scored = [];
+  for (const { job, match } of ranked) {
+    const free = match?.nonConflictingShifts?.length ? match.nonConflictingShifts : (match ? [] : job.shifts);
+    const shifts = free.filter(shift => available(job, shift) > 0);
+    if (!shifts.length) continue;
+    const weigh = shift => (busyDays.has(shift.day) ? 0 : 2) + (weekendFree && ["เสาร์","อาทิตย์"].includes(shift.day) ? 1 : 0);
+    const best = shifts.reduce((a, b) => weigh(b) > weigh(a) ? b : a);
+    scored.push({ job, shift: best, score: weigh(best) + (Number(match?.totalScore) || 0) / 100 });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  if (!scored.length) return ranked.slice(0, limit).map(({ job }) => ({ job, shift: job.shifts[0] }));
+  return (aiPickSeed ? seededShuffle(scored.slice(0, 8), aiPickSeed) : scored).slice(0, limit);
+}
+function homePayButton(job) {
+  const rate = Number(job.rate) || 0;
+  return '<span class="hp-pay"><b>฿ ' + rate.toLocaleString("th-TH") + '</b> ' + (job.payType === "fixed" ? "/ งาน" : "/ ชม.") + '</span>';
+}
+function homePickCard({ job, shift }, isFav) {
+  const photo = jobPhoto(job);
+  const art = jobArt[jobArtKind(job)];
+  return '<article class="hp-card" data-card-job="' + html(job.id) + '">' +
+    '<div class="jl-thumb" aria-hidden="true">' + (photo || (art ? '<img src="' + art + '" alt="">' : icon("briefcase"))) + '</div>' +
+    '<div class="hp-body"><h3>' + button(job.title,"detail","job-title",job.id) + '</h3>' +
+    '<p class="jl-meta">' + icon("pin") + html(job.kind === "online" ? "ทำงานออนไลน์" : (job.location || "")) + '</p>' +
+    (shift ? '<p class="jl-meta">' + icon("calendar") + html(time(shift)) + '</p>' : '') + '</div>' +
+    '<div class="hp-side"><button type="button" class="hp-heart" data-action="toggle-fav-job" data-id="' + html(job.id) + '" aria-pressed="' + Boolean(isFav) +
+    '" aria-label="' + (isFav ? "เอาออกจากรายการโปรด" : "เพิ่มในรายการโปรด") + ' ' + html(job.title) + '">' + icon("fav") + '</button>' + homePayButton(job) + '</div></article>';
+}
+function homeDashboard(student, ranked, openJobs) {
+  const name = html(student?.nick || student?.name || "");
+  const favSet = favoriteJobs();
+  const picks = homePickList(ranked, student);
+  const welcome =
+    '<header class="hw-banner" data-page="home"><div class="hw-copy"><p class="hw-hi">สวัสดี' + (name ? ' ' + name : '') + ' <span aria-hidden="true">👋</span></p>' +
+    '<h1>ยินดีต้อนรับสู่ <em>HappiU</em></h1>' +
+    '<p class="hw-sub">แพลตฟอร์มหางานพาร์ตไทม์สำหรับนิสิตมหาวิทยาลัยนเรศวร</p>' +
+    '<span class="hw-tag">Study Smart • Work Smart • Live Happy</span></div>' +
+    '<img class="hw-art" src="' + campusClayArt + '" alt="" width="1376" height="512" fetchpriority="high" decoding="async"></header>';
+  const ai = '<section class="ha-banner" aria-label="AI Smart Matching"><img src="img/mascot/elephant-search.webp" alt="" width="120" height="120" loading="lazy">' +
+    '<div><h2><b>AI</b> <i>Smart Matching</i></h2><p>ให้ AI ช่วยแนะนำงานที่เหมาะกับคุณ ตามทักษะ เวลาเรียน และความสนใจ</p></div>' +
+    '<button type="button" class="ha-btn" data-action="ai-match"' + (aiMatching ? ' disabled' : '') + '>' + (aiMatching ? 'AI กำลังจับคู่…' : 'ดูงานที่แนะนำสำหรับคุณ') + '<span aria-hidden="true">›</span></button></section>';
+  const list = aiMatching
+    ? '<div class="hp-loading" role="status"><span class="hp-spin" aria-hidden="true"></span>AI กำลังจับคู่งานให้คุณ…</div>'
+    : picks.length ? '<div class="hp-list">' + picks.map(pick => homePickCard(pick, favSet.has(pick.job.id))).join("") + '</div>'
+      : empty("ตอนนี้ยังไม่มีงานที่ตรงกับเวลาว่างของคุณ","ลองเพิ่มตารางเรียน หรือดูงานทั้งหมด",navButton("ดูงานทั้งหมด","jobs","secondary"));
+  const picksHtml = '<section class="hp-section" id="home-picks" aria-labelledby="recommendations-heading"><div class="hp-head">' +
+    '<h2 id="recommendations-heading" tabindex="-1">' + icon("briefcase") + 'งานแนะนำสำหรับคุณ</h2>' +
+    '<button type="button" class="hp-all" data-route="jobs">ดูทั้งหมด <span aria-hidden="true">›</span></button></div>' +
+    '<p class="hp-hint">คัดจากวันและเวลาที่คุณว่าง (ไม่ชนตารางเรียน)</p>' + list + '</section>';
+  return welcome + ai + picksHtml;
+}
 function studentHome() {
   const openJobs = state.jobs.filter(job => active(job) && state.employers[job.employer]?.status === "verified");
   const student = state.signedIn ? currentStudent() : null;
@@ -1092,6 +1205,8 @@ function studentHome() {
   const filtered = ranked.filter(({job,match}) =>
     (filters.kind === "all" || filters.kind === job.kind) &&
     (!filters.category || job.category === filters.category) &&
+    (!filters.jobType || jobTypeKey(job) === filters.jobType) &&
+    (!filters.pay || payBandMatch(job, filters.pay)) &&
     (!query || [job.title,job.requiredSkills,job.skills,job.category,state.employers[job.employer].name]
       .join(" ").toLowerCase().includes(query)) &&
     (!filters.period && !filters.duration && !hasSlotFilter || job.shifts.some(shift =>
@@ -1122,7 +1237,7 @@ function studentHome() {
         (isFreeFiltered ? 'แสดงงานทั้งหมด (' + openJobs.length + ')' : 'ดู ' + freeJobCount + ' งานที่ไม่ชนเรียน') + '</button>' +
       '<button type="button" class="home-hero-link" data-route="schedule">' + icon("calendar") + 'ตารางเรียนของฉัน</button>'
     : '<button type="button" class="home-hero-link is-primary" data-route="schedule">' + icon("calendar") + 'เพิ่มตารางเรียน</button>' +
-      '<a class="home-hero-link" href="#all-jobs">ดูงานทั้งหมด (' + openJobs.length + ')</a>';
+      '<button type="button" class="home-hero-link" data-route="jobs">ดูงานทั้งหมด (' + openJobs.length + ')</button>';
 
   const heroMetrics =
     '<dl class="home-hero-metrics" aria-label="สรุปงานของคุณ">' +
@@ -1151,36 +1266,46 @@ function studentHome() {
       '</div>' +
     '</header>'
   ) : "";
-  return (student ? homeHero + recommendations(ranked) : "") +
-    '<section id="all-jobs" aria-labelledby="all-jobs-heading" tabindex="-1">' +
-    '<div class="section-head">' + (student ? '<h2 id="all-jobs-heading">งานทั้งหมด</h2>' : '<h1 id="all-jobs-heading">หางาน</h1>') + '<span>' + filtered.length + ' งาน</span></div>' +
-    '<form class="search" data-form="search"><label>' + icon("search") +
-    '<input type="search" aria-label="ค้นหางาน" name="q" placeholder="ค้นหาชื่องานหรือทักษะ" enterkeyhint="search" value="' +
-    html(filters.q) + '"></label><button class="primary" type="submit">ค้นหา' + '</button>' +
-    // Phone: the extra filters open as a bottom sheet instead of stacking under the chips
-    '<button type="button" class="filter-open" data-action="open-filter-sheet" aria-controls="filter-sheet" aria-expanded="' + filterSheetOpen + '" aria-label="ตัวกรอง' +
-    (extraFilterCount ? ' (เปิดอยู่ ' + extraFilterCount + ')' : '') + '">' + icon("sliders") +
-    (extraFilterCount ? '<b class="filter-count" aria-hidden="true">' + extraFilterCount + '</b>' : '') + '</button></form>' +
-    '<div class="filters" aria-label="ประเภทงาน">' + tabs + '</div>' +
+  const sortedList = sortJobEntries(filtered);
+  const favSet = favoriteJobs();
+  const shownList = filters.fav ? sortedList.filter(({job}) => favSet.has(job.id)) : sortedList;
+  const activeCount = (filters.kind !== "all" ? 1 : 0) + (filters.jobType ? 1 : 0) + (filters.pay ? 1 : 0) + extraFilterCount + (filters.fav ? 1 : 0);
+  const pillSelect = (name, label, glyph, options, value) =>
+    '<label class="jl-pill' + (value ? ' is-set' : '') + '">' + icon(glyph) +
+    '<select name="' + name + '" aria-label="' + html(label) + '">' +
+    options.map(([v,l]) => '<option value="' + html(v) + '"' + (String(v) === String(value) ? ' selected' : '') + '>' + html(l) + '</option>').join("") +
+    '</select><span class="jl-pill-text">' + html((options.find(([v]) => String(v) === String(value)) || [])[1] && value ? options.find(([v]) => String(v) === String(value))[1] : label) + '</span>' +
+    '<svg class="jl-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label>';
+  const timeValue = filters.duration === "free" ? "free" : (filters.period || "");
+  const pills =
+    pillSelect("kind","สถานที่","pin",[["all","ทุกสถานที่"],...Object.entries(groups)],filters.kind === "all" ? "" : filters.kind) +
+    pillSelect("jobType","ประเภทงาน","briefcase",[["","ทุกประเภท"],...Object.entries(jobTypeFilterLabels)],filters.jobType) +
+    pillSelect("pay","ค่าตอบแทน","wallet",[["","ทุกช่วงค่าตอบแทน"],...payBands.map(([id,label]) => [id,label])],filters.pay) +
+    pillSelect("time","ตารางเวลา","calendar",[["","ทุกช่วงเวลา"],["evening","เริ่ม 16:00 น. ขึ้นไป"],["weekend","เสาร์–อาทิตย์"],["free",student ? "ตรงเวลาว่างของฉัน" : "ยังมีที่ว่าง"]],timeValue) +
+    pillSelect("category","หมวดงาน","list",[["","ทุกหมวด"],...categoryList.map(category => [category,category])],filters.category) +
+    '<button type="button" class="jl-pill jl-fav-filter" data-action="toggle-fav-filter" aria-pressed="' + Boolean(filters.fav) + '">' + icon("fav") + 'รายการโปรด' + (favSet.size ? ' (' + favSet.size + ')' : '') + '</button>';
+  const sortOptions = [["ai",student ? "แนะนำโดย AI" : "แนะนำ"],["pay-desc","ค่าตอบแทนสูง → ต่ำ"],["pay-asc","ค่าตอบแทนต่ำ → สูง"],["near","ใกล้ มน. ที่สุด"]];
+  const sortLabel = (sortOptions.find(([id]) => id === jobSort) || sortOptions[0])[1];
+  if (student && page !== "jobs") return homeDashboard(student, ranked, openJobs);
+  return '<section id="all-jobs" class="jl-section" aria-labelledby="all-jobs-heading" tabindex="-1">' +
+    '<div class="jl-banner"><div><strong>HappiU</strong><span>หางานพาร์ทไทม์ที่ใช่ ในแบบของคุณ</span></div><img src="img/illustrations/header-work.webp" alt="" width="120" height="120" loading="lazy"></div>' +
+    (student ? '<h2 id="all-jobs-heading" class="sr-only">งานทั้งหมด</h2>' : '<h1 id="all-jobs-heading" class="sr-only">หางาน</h1>') +
+    '<form class="search jl-search" data-form="search"><label>' + icon("search") +
+    '<input type="search" aria-label="ค้นหางาน" name="q" placeholder="ค้นหางาน (เช่น ร้านกาแฟ, ติวเตอร์, งานอีเวนต์)" enterkeyhint="search" value="' +
+    html(filters.q) + '"></label><button class="primary sr-only" type="submit">ค้นหา</button>' +
+    '<button type="button" class="filter-open jl-clear" data-action="clear-filters" aria-label="ล้างตัวกรอง' + (activeCount ? ' (เปิดอยู่ ' + activeCount + ')' : '') + '" title="ล้างตัวกรอง">' + icon("sliders") +
+    (activeCount ? '<b class="filter-count" aria-hidden="true">' + activeCount + '</b>' : '') + '</button></form>' +
+    '<div class="jl-pills filter-selects" role="group" aria-label="ตัวกรองงาน">' + pills + '</div>' +
     (hasSlotFilter
       ? '<div class="slot-filter-bar"><span>' + icon("calendar") + 'ช่วงว่าง: วัน' + html(filters.day) + ' ' + timetableClock(filters.slotFrom) + '–' + timetableClock(filters.slotTo) + ' น.</span><button type="button" class="text-button" data-action="clear-slot-filter">ล้างช่วงเวลานี้</button></div>'
       : '') +
-    '<button type="button" class="filter-sheet-backdrop" data-action="close-filter-sheet" aria-label="ปิดตัวกรอง" tabindex="-1"></button>' +
-    '<div class="filter-sheet" id="filter-sheet" role="group" aria-label="ตัวกรอง">' +
-    '<div class="filter-sheet-head"><h2>ตัวกรอง</h2><button type="button" class="quiet filter-sheet-x" data-action="close-filter-sheet" aria-label="ปิดตัวกรอง"><span aria-hidden="true">×</span></button></div>' +
-    '<div class="period-filters" role="group" aria-label="ช่วงเวลาทำงาน">' +
-    [["evening","เริ่ม 16:00 น. ขึ้นไป"],["weekend","เสาร์–อาทิตย์"]].map(([id,label]) =>
-      '<button type="button" class="period-choice" data-action="filter-period" data-id="' + id + '" aria-pressed="' + (filters.period === id) + '">' + label + '</button>').join("") +
-    '</div><details class="extra-filters"' +
-    (filters.category || filters.duration || filterSheetOpen ? ' open' : '') + '><summary>ตัวกรองเพิ่มเติม</summary><div class="filter-selects">' +
-    selectField("หมวดงาน","category",[["","ทุกหมวด"],...categoryList.map(category => [category,category])],filters.category) +
-    selectField("เวลาทำงาน","duration",[["","ทุกช่วงเวลา"],["free",student ? "เวลาทำงานที่ตรงเวลาว่าง" : "เวลาทำงานที่ยังมีที่ว่าง"]],filters.duration) +
-    '</div></details>' +
-    '<div class="filter-sheet-foot"><button type="button" class="secondary" data-action="clear-filters">ล้าง</button>' +
-    '<button type="button" class="primary" data-action="close-filter-sheet">ดู ' + filtered.length + ' งาน</button></div>' +
-    '</div>' + (filtered.length
-      ? '<div class="job-grid">' + filtered.map(({job,match}) => jobCard(job,match,false,filters.period)).join("") + '</div>'
-      : empty("ไม่พบงานตามตัวกรอง","ลองเปลี่ยนประเภทงานหรือคำค้น",button("ล้างตัวกรอง","clear-filters","secondary"))) +
+    '<div class="jl-count-row"><p class="jl-count" role="status">พบงาน <strong>' + shownList.length + '</strong> รายการ</p>' +
+    '<label class="jl-sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg>' +
+    '<select name="sort" aria-label="เรียงลำดับ">' + sortOptions.map(([id,label]) => '<option value="' + id + '"' + (id === jobSort ? ' selected' : '') + '>' + label + '</option>').join("") + '</select>' +
+    '<span class="jl-sort-text">' + html(sortLabel) + '</span><svg class="jl-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label></div>' +
+    (shownList.length
+      ? '<div class="jl-list">' + shownList.map(({job,match},index) => jobListCard(job, match, jobSort === "ai" && index < 3 && Boolean(match?.eligible && match.profileComplete), favSet.has(job.id))).join("") + '</div>'
+      : empty(filters.fav ? "ยังไม่มีงานในรายการโปรด" : "ไม่พบงานตามตัวกรอง", filters.fav ? "กดรูปหัวใจที่การ์ดงานเพื่อเก็บไว้ดูภายหลัง" : "ลองเปลี่ยนประเภทงานหรือคำค้น", button("ล้างตัวกรอง","clear-filters","secondary"))) +
     (student ? "" : '<p class="guest-sign-in helper">' + navButton("เข้าสู่ระบบ","login","text-button") +
       'เพื่อดูงานแนะนำสำหรับคุณ</p>') + '</section>';
 }
@@ -1324,7 +1449,7 @@ function detail() {
       '</div>' +
       '<div class="jdb-cta">' + next + '</div>' +
     '</section>';
-  return '<div class="back">' + navButton("กลับไปหางาน","home","text-button") + '</div>' + header(job.title,employer.name) +
+  return '<div class="back">' + navButton("กลับไปหางาน","jobs","text-button") + '</div>' + header(job.title,employer.name) +
     summaryBar +
     '<div class="two job-detail"><div class="job-detail-main">' +
     (photo ? '<div class="job-detail-photo" aria-hidden="true">' + photo + '</div>' : '') +
@@ -1493,7 +1618,7 @@ function recommendationSetup() {
       '<form data-form="recommendation-step1">' +
         skillPicker("ทักษะที่ทำได้","skills",draftSkills) +
         '<div class="actions">' +
-          navButton("ยกเลิก",selected.app ? "applications" : "home","secondary") +
+          navButton("ยกเลิก",selected.app ? "applications" : "jobs","secondary") +
           '<button class="primary" type="submit">ถัดไป: เลือกความสนใจและเวลาว่าง →</button>' +
         '</div>' +
         '<p class="helper" role="alert" data-form-error></p>' +
@@ -1848,13 +1973,43 @@ const sessionStatusLabels = {
   paid: ["จ่ายแล้ว", "good"]
 };
 
+// รายได้: big total card + 3 rows + list of jobs I took with amount and paid / unpaid state
+function incomeSummary(myApps, allSessions) {
+  const done = allSessions.filter(({ ws }) => ws.status !== "checked_in");
+  const sum = list => list.reduce((total, { ws }) => total + Number(ws.amount || 0), 0);
+  const jobPay = sum(done);
+  const extra = done.reduce((total, { ws }) => total + (Number(ws.bonus) || 0) + (Number(ws.tip) || 0), 0);
+  const paid = sum(done.filter(({ ws }) => ws.status === "paid"));
+  const rows = [
+    ["briefcase", "รายได้จากงาน", jobPay],
+    ["fav", "โบนัส / ทิป", extra],
+    ["wallet", "ได้รับเงินแล้ว", paid]
+  ].map(([glyph, label, value]) => '<li>' + icon(glyph) + '<span>' + label + '</span><strong>' + html(currency(value)) + '</strong></li>').join("");
+  const jobRows = myApps.map(app => {
+    const job = jobBy(app.job);
+    const employer = job ? state.employers[job.employer] : null;
+    const sessions = (app.workSessions || []).filter(ws => ws.status !== "checked_in");
+    const amount = sessions.reduce((total, ws) => total + Number(ws.amount || 0), 0);
+    const paidCount = sessions.filter(ws => ws.status === "paid").length;
+    const state_ = !sessions.length ? ["none", "ยังไม่มีรอบทำงาน"]
+      : paidCount === sessions.length ? ["paid", "ได้รับเงินแล้ว"]
+      : paidCount ? ["part", "รับเงินบางส่วน"] : ["unpaid", "ยังไม่ได้รับเงิน"];
+    return '<li class="inc-job"><div><strong>' + html(job?.title || "งานที่รับ") + '</strong><small>' + html(employer?.name || "") + '</small></div>' +
+      '<span class="inc-state is-' + state_[0] + '">' + state_[1] + '</span><b>' + html(currency(amount)) + '</b></li>';
+  }).join("");
+  return '<section class="inc-summary" aria-label="สรุปรายได้"><div class="inc-top">' +
+    '<div class="inc-total"><span>รายได้รวม</span><strong>' + html(currency(jobPay + extra)) + '</strong></div>' +
+    '<ul class="inc-rows">' + rows + '</ul></div>' +
+    '<div class="inc-list"><h2>' + icon("list") + 'งานที่รับ</h2>' +
+    (jobRows ? '<ul>' + jobRows + '</ul>' : '<p class="helper">ยังไม่มีงานที่รับ เมื่อผู้จ้างรับเข้าทำงานแล้วจะแสดงที่นี่</p>') + '</div></section>';
+}
 function studentWork() {
   const myApps = studentApplications().filter(app => app.status === "accepted" || (app.status === "resigned" && (app.workSessions?.length || 0) > 0));
   const allSessions = myApps.flatMap(app => (app.workSessions || []).map(ws => ({ ws, app })));
   const sumByStatus = st => allSessions.filter(({ ws }) => ws.status === st).reduce((sum, { ws }) => sum + Number(ws.amount || 0), 0);
 
   return header("เวลาทำงานและรายได้","ถ่ายรูปเช็กอิน–เช็กเอาต์ และดูรายได้ทุกรอบ") +
-    '<div class="stats income-stats"><div>' + icon("clock") + '<span>คาดการณ์ / รอรับรอง</span><strong>' + currency(sumByStatus("pending_approval")) + '</strong></div><div>' + icon("check") + '<span>อนุมัติแล้ว</span><strong>' + currency(sumByStatus("approved")) + '</strong></div><div>' + icon("wallet") + '<span>จ่ายแล้ว</span><strong>' + currency(sumByStatus("paid")) + '</strong></div></div>' +
+    incomeSummary(myApps, allSessions) +
     (myApps.length ? myApps.map(app => {
       const job = jobBy(app.job);
       const employer = job ? state.employers[job.employer] : null;
@@ -2576,7 +2731,7 @@ function chatPage() {
       app = fallback;
       selected.app = fallback.id;
     } else {
-      return header("ข้อความแชท") + empty("ยังไม่มีห้องสนทนา","เมื่อมีการสมัครงาน ห้องแชทกับร้านหรือผู้สมัครจะแสดงที่นี่",navButton(role === "employer" ? "ดูผู้สมัคร" : "ไปหางาน", role === "employer" ? "applications" : "home","primary"));
+      return header("ข้อความแชท") + empty("ยังไม่มีห้องสนทนา","เมื่อมีการสมัครงาน ห้องแชทกับร้านหรือผู้สมัครจะแสดงที่นี่",navButton(role === "employer" ? "ดูผู้สมัคร" : "ไปหางาน", role === "employer" ? "applications" : "jobs","primary"));
     }
   }
   const job = jobBy(app.job);
@@ -2904,7 +3059,7 @@ function deleteAccountSection() {
   '</details>';
 }
 const pages = {
-  student:{landing,home:studentHome, detail, login, apply, schedule:studentSchedule, applications:studentApps, offer, chat:chatPage, work:studentWork, reports:studentReports, report:reportForm, profile:profileForm, privacy:privacyPage,
+  student:{landing,home:studentHome, jobs:studentHome, detail, login, apply, schedule:studentSchedule, applications:studentApps, offer, chat:chatPage, work:studentWork, reports:studentReports, report:reportForm, profile:profileForm, privacy:privacyPage,
     "application-sent":applicationSent,"recommendation-setup":recommendationSetup},
   employer:{home:employerHome, editor, applications:employerApps, chat:chatPage, work:employerWork, reports:employerReports, profile:employerProfile, privacy:privacyPage},
   admin:{home:adminDashboard, jobs:adminJobs, profile:adminEmployers, reports:adminReports, privacy:privacyPage}
@@ -2943,7 +3098,7 @@ function filterChatRooms(pane, rawTerm) {
 }
 // Phone-only segment switchers that stand in for the tabs the phone bar drops
 const phoneSegmentGroups = [
-  {pages:["home","tutors"], label:"หางานหรือติวเตอร์", items:[["home","งานพาร์ตไทม์"],["tutors","ติวเตอร์"]]},
+  {pages:["jobs","tutors"], label:"หางานหรือติวเตอร์", items:[["jobs","งานพาร์ตไทม์"],["tutors","ติวเตอร์"]]},
   {pages:["applications","work"], label:"งานของฉัน", items:[["applications","ใบสมัคร"],["work","กะงานและรายได้"]]}
 ];
 function phoneSegment() {
@@ -3970,7 +4125,7 @@ const operations = {
         filters.slotTo = to;
       }
     }
-    go("home");
+    go("jobs");
     requestAnimationFrame(() => main.querySelector("#all-jobs")?.scrollIntoView({ block: "start" }));
   },
   "clear-slot-filter"() {
@@ -3984,11 +4139,7 @@ const operations = {
     filters.day = "";
     filters.slotFrom = null;
     filters.slotTo = null;
-    render(false);
-    requestAnimationFrame(() => main.querySelector("#all-jobs")?.scrollIntoView({
-      block: "start",
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
-    }));
+    go("jobs");
   },
   "agenda-edit"(id) {
     const idx = Number(id);
@@ -4105,6 +4256,23 @@ const operations = {
   },
   "open-filter-sheet"() { setFilterSheet(true); },
   "close-filter-sheet"() { setFilterSheet(false); },
+  "toggle-fav-job":(id,btn)=>{
+    const set=favoriteJobs(); const on=!set.has(id); on ? set.add(id) : set.delete(id); saveFavoriteJobs(set);
+    if(filters.fav){ render(false); return; }
+    if(btn){ btn.setAttribute("aria-pressed",String(on)); const t=btn.getAttribute("aria-label")||""; btn.setAttribute("aria-label",(on?"เอาออกจากรายการโปรด":"เพิ่มในรายการโปรด")+t.replace(/^(เอาออกจากรายการโปรด|เพิ่มในรายการโปรด)/,"")); }
+    const fb=main.querySelector(".jl-fav-filter"); if(fb) fb.lastChild.textContent="รายการโปรด"+(set.size?" ("+set.size+")":"");
+  },
+  "ai-match"() {
+    if (aiMatching) return;
+    aiPickSeed = (Date.now() % 100000) + 1;
+    aiMatching = true;
+    if (page !== "home") go("home"); else render(false);
+    setTimeout(() => {
+      aiMatching = false;
+      if (page === "home") { render(false); main.querySelector("#home-picks")?.scrollIntoView({ block: "start", behavior: "smooth" }); }
+    }, 900);
+  },
+  "toggle-fav-filter":()=>{filters.fav=!filters.fav; render(false); main.querySelector(".jl-fav-filter")?.focus();},
   "filter-kind":id=>{filters.kind=id; render(false); main.querySelector('[aria-pressed=true]')?.focus();},
   "clear-filters":()=>{filters=emptyFilters(); render(false); main.querySelector('input[type=search]')?.focus();},
   async "sign-out"() {
@@ -4533,9 +4701,12 @@ document.addEventListener("change",async event=>{
     }
     return;
   }
+  const sortSel=event.target.closest(".jl-sort select");
+  if(sortSel){ jobSort=sortSel.value; render(false); main.querySelector(".jl-sort select")?.focus(); return; }
   const select=event.target.closest(".filter-selects select");
   if(!select) return;
-  filters[select.name]=select.value;
+  if(select.name==="time"){ filters.period = ["evening","weekend"].includes(select.value) ? select.value : ""; filters.duration = select.value==="free" ? "free" : ""; if(select.value){filters.day="";filters.slotFrom=null;filters.slotTo=null;} }
+  else filters[select.name]=select.value;
   render(false);
   main.querySelector('select[name="'+select.name+'"]')?.focus();
 });
