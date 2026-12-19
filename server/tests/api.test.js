@@ -93,6 +93,9 @@ test("1. Auth: student registers with @nu.ac.th, must verify email before login"
   assert.equal(reg.status, 202);
   assert.equal(reg.data.verificationRequired, true);
   assert.equal(reg.data.token, undefined, "no session before verification");
+  // Demo inbox (no SMTP, non-production): the response carries the mock email and its code.
+  assert.equal(reg.data.devMail?.code, lastOtp(), "demo inbox returns the issued code");
+  assert.equal(reg.data.devMail?.to, "somchai.t@nu.ac.th");
   const code = lastOtp();
   assert.match(code, /^\d{6}$/);
 
@@ -876,7 +879,9 @@ test("Auth: OTP locks after 5 wrong attempts; resend-code never reveals accounts
   const a = await api("/api/auth/resend-code", { method: "POST", body: { email: "lock@example.com" } });
   const b = await api("/api/auth/resend-code", { method: "POST", body: { email: "nobody@example.com" } });
   assert.equal(a.status, 200);
-  assert.deepEqual(a.data, b.data, "same answer for existing and unknown emails");
+  // devMail exists only in demo mode (no SMTP, not production); strip it, the rest must be identical.
+  const { devMail: _a, ...restA } = a.data; const { devMail: _b, ...restB } = b.data;
+  assert.deepEqual(restA, restB, "same answer for existing and unknown emails");
 });
 
 test("Auth: delete account erases the user and their data (PDPA erasure)", async () => {

@@ -1,7 +1,9 @@
 // One-time email verification codes: 6 digits, stored as salted SHA-256,
 // valid 10 minutes, 5 attempts, 60 s resend cooldown.
 const crypto = require("crypto");
-const { sendMail } = require("./mailer");
+const { sendMail, isMock } = require("./mailer");
+
+// Demo mode (no SMTP, not production): the random code is shown in the page; no resend cooldown.
 
 const TTL_MS = 10 * 60 * 1000;
 const COOLDOWN_MS = 60 * 1000;
@@ -13,7 +15,8 @@ const hash = (salt, code) => crypto.createHash("sha256").update(salt + ":" + cod
 async function issueCode(db, email) {
   const key = email.toLowerCase();
   const row = await db.prepare("SELECT last_sent_at FROM email_otps WHERE email = ?").get(key);
-  if (row && Date.now() - Date.parse(row.last_sent_at) < COOLDOWN_MS) return false;
+  const demo = isMock();
+  if (!demo && row && Date.now() - Date.parse(row.last_sent_at) < COOLDOWN_MS) return false;
 
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
   const salt = crypto.randomBytes(16).toString("hex");

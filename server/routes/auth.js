@@ -3,7 +3,7 @@ const bcrypt = require("bcryptjs");
 const { getDb, makeId, getScopedState, tx, isDuplicateError } = require("../db");
 const { signToken, setAuthCookie, clearAuthCookie, requireAuth } = require("../middleware/auth");
 const { issueCode, checkCode } = require("../services/email-otp");
-const { canSend } = require("../services/mailer");
+const { canSend, isMock, _lastMessage } = require("../services/mailer");
 const { removeUpload } = require("../services/retention");
 
 const router = express.Router();
@@ -29,10 +29,16 @@ async function signIn(res, db, user, status = 200) {
   return res.status(status).json({ token, user: formatted, state: await getScopedState(db, formatted) });
 }
 
+// Demo inbox: only when SMTP is not configured and NODE_ENV !== "production".
+function demoMail(email, issued) {
+  const m = issued && isMock() ? _lastMessage() : null;
+  if (!m || m.to !== String(email).toLowerCase()) return {};
+  return { devMail: { to: m.to, subject: m.subject, text: m.text, code: (m.text.match(/\b(\d{6})\b/) || [])[1] || "" } };
+}
+
 async function sendVerification(db, email) {
   try {
-    await issueCode(db, email);
-    return true;
+    return await issueCode(db, email);
   } catch (err) {
     console.warn("[auth] could not send verification email:", err.message);
     return false;
@@ -55,11 +61,12 @@ router.post("/login", async (req, res) => {
     return res.status(401).json({ error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
   }
   if (!user.email_verified_at) {
-    await sendVerification(db, user.identifier);
+    const issued = await sendVerification(db, user.identifier);
     return res.status(403).json({
       error: "ยังไม่ได้ยืนยันอีเมล เราส่งรหัสยืนยันไปที่อีเมลของคุณแล้ว",
       verificationRequired: true,
-      email: user.identifier
+      email: user.identifier,
+      ...demoMail(user.identifier, issued)
     });
   }
   return signIn(res, db, user);
@@ -97,8 +104,8 @@ router.post("/register", async (req, res) => {
   if (existing) {
     // Unverified duplicate: just resend the code instead of revealing/locking the address.
     if (!existing.email_verified_at) {
-      await sendVerification(db, email);
-      return res.status(202).json({ verificationRequired: true, email });
+      const issued = await sendVerification(db, email);
+      return res.status(202).json({ verificationRequired: true, email, ...demoMail(email, issued) });
     }
     return res.status(409).json({ error: "อีเมลนี้มีบัญชีในระบบแล้ว" });
   }
@@ -141,8 +148,8 @@ router.post("/register", async (req, res) => {
     throw txErr;
   }
 
-  await sendVerification(db, email);
-  return res.status(202).json({ verificationRequired: true, email });
+  const issued = await sendVerification(db, email);
+  return res.status(202).json({ verificationRequired: true, email, ...demoMail(email, issued) });
 });
 
 router.post("/verify-email", async (req, res) => {
@@ -174,8 +181,9 @@ router.post("/resend-code", async (req, res) => {
   const db = getDb();
   const email = String(req.body?.email || "").trim().toLowerCase();
   const user = email && await db.prepare("SELECT email_verified_at FROM users WHERE LOWER(identifier) = ?").get(email);
-  if (user && !user.email_verified_at) await sendVerification(db, email);
-  res.json({ ok: true, message: "หากอีเมลนี้รอการยืนยัน เราได้ส่งรหัสใหม่ให้แล้ว (ส่งซ้ำได้ทุก 1 นาที)" });
+  const issued = user && !user.email_verified_at ? await sendVerification(db, email) : false;
+  // devMail is only present in demo mode (no SMTP, not production), so the new code can be shown.
+  res.json({ ok: true, message: "หากอีเมลนี้รอการยืนยัน เราได้ส่งรหัสใหม่ให้แล้ว (ส่งซ้ำได้ทุก 1 นาที)", ...demoMail(email, issued) });
 });
 
 // PDPA right to erasure: delete the account and everything tied to it.

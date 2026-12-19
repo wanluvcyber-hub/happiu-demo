@@ -34,4 +34,10 @@ async function sendMail({ to, subject, text }) {
   if (process.env.NODE_ENV !== "test") console.log(`[mailer:dev] to=${to} | ${subject}\n${text}`);
 }
 
-module.exports = { sendMail, canSend, _lastMessage: () => lastMessage };
+// Demo mode: no SMTP configured and not production. The last "sent" message is
+// handed back to the browser so the demo inbox can show the code. Never true in production.
+function isMock() {
+  return process.env.NODE_ENV !== "production" && !getTransport();
+}
+
+module.exports = { sendMail, canSend, isMock, _lastMessage: () => lastMessage };

@@ -120,7 +120,10 @@ async function createApp({ dbName } = {}) {
 
   // Rate limiting (relaxed in test environment unless ENABLE_AUTH_RATE_LIMIT=true)
   const isTest = process.env.NODE_ENV === "test";
-  if (!isTest || process.env.ENABLE_AUTH_RATE_LIMIT === "true") {
+  // DISABLE_RATE_LIMIT=true turns off every limiter below (ignored in production and tests).
+  const limitsOff = process.env.DISABLE_RATE_LIMIT === "true" && !isTest && process.env.NODE_ENV !== "production";
+  if (limitsOff) console.warn("[rate-limit] DISABLED via DISABLE_RATE_LIMIT (development only)");
+  if (!limitsOff && (!isTest || process.env.ENABLE_AUTH_RATE_LIMIT === "true")) {
     const authLimiter = rateLimit({
       windowMs: 15 * 60 * 1000,
       max: Number(process.env.AUTH_RATE_LIMIT_MAX || 30),
@@ -133,7 +136,7 @@ async function createApp({ dbName } = {}) {
     app.use("/api/auth/verify-email", authLimiter);
     app.use("/api/auth/resend-code", authLimiter);
   }
-  if (!isTest) {
+  if (!isTest && !limitsOff) {
     const aiLimiter = rateLimit({
       windowMs: 60 * 60 * 1000,
       max: 20,
