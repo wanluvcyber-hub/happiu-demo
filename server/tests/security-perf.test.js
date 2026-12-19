@@ -433,3 +433,64 @@ test("Security 10: authLimiter enforces 429 on /api/auth/login when ENABLE_AUTH_
     else process.env.AUTH_RATE_LIMIT_MAX = prevMax;
   }
 });
+
+test("Privacy: employer sees student details only by hiring stage", async () => {
+  const stuLogin = await api("/api/auth/login", { method: "POST", body: { identifier: "NU-DEMO-003", password: "happiu123" } });
+  const stuToken = stuLogin.data.token;
+  const me = stuLogin.data.state.students[stuLogin.data.user.entityId || Object.keys(stuLogin.data.state.students)[0]];
+  assert.ok(me.name && me.contact && me.code, "student keeps own full data");
+  const empLogin = await api("/api/auth/login", { method: "POST", body: { identifier: "cafe@example.com", password: "happiu123" } });
+  const empToken = empLogin.data.token;
+  const applyRes = await api("/api/applications", { method: "POST", token: stuToken, body: { jobId: "cafe", shared: [] } });
+  assert.ok([200, 201].includes(applyRes.status));
+  const appId = applyRes.data.applicationId;
+  const nickname = (me.nick || me.name.split(/\s+/)[0]);
+  const view = async token => (await api("/api/state", { token })).data.state || (await api("/api/state", { token })).data;
+  const mask = st => {
+    const s = st.students[me.id];
+    assert.ok(s, "applicant visible to own employer");
+    assert.equal(s.name, nickname);
+    assert.equal(s.code, "");
+    assert.deepEqual(s.schedule, []);
+    assert.notEqual(s.name, me.name);
+    const raw = JSON.stringify(st);
+    assert.ok(!raw.includes(me.name), "full name must not appear anywhere in employer state");
+    assert.ok(!raw.includes(me.code), "student code must not appear");
+    return s;
+  };
+
+  // before hire
+  let s = mask(await view(empToken));
+  assert.equal(s.contact, "");
+
+  // after hire
+  const hire = await api(`/api/applications/${appId}/hiring`, { method: "PATCH", token: empToken, body: { stage: "hired", note: "ok" } });
+  assert.equal(hire.status, 200);
+  s = mask(await view(empToken));
+  assert.equal(s.contact, me.contact);
+
+  // different employer sees nothing about this student
+  const reg = await api("/api/auth/register", {
+    method: "POST",
+    body: { accountType: "employer", email: "privacy-shop@example.com", password: "password123", name: "ร้านทดสอบความเป็นส่วนตัว", acceptPrivacy: true }
+  });
+  assert.equal(reg.status, 202);
+  const otp = (require("../services/mailer")._lastMessage().text.match(/\b(\d{6})\b/) || [])[1];
+  const other = await api("/api/auth/verify-email", { method: "POST", body: { email: "privacy-shop@example.com", code: otp } });
+  const otherState = await view(other.data.token);
+  assert.equal(otherState.students[me.id], undefined);
+  assert.ok(!JSON.stringify(otherState).includes(me.contact));
+
+  // student's own state unchanged
+  const own = (await view(stuToken)).students[me.id];
+  assert.equal(own.name, me.name);
+  assert.equal(own.contact, me.contact);
+  assert.equal(own.code, me.code);
+  assert.ok(Array.isArray(own.schedule));
+
+  // resigned -> masked again
+  const resign = await api(`/api/applications/${appId}/resign`, { method: "POST", token: stuToken, body: { reason: "ทดสอบ" } });
+  assert.equal(resign.status, 200);
+  s = mask(await view(empToken));
+  assert.equal(s.contact, "");
+});

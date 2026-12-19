@@ -225,23 +225,51 @@ function mapStudentRow(row) {
   };
 }
 
-function mapEmployerStudentSummary(row) {
+function employerDisplayName(row) {
+  const nick = String(row.nick || "").trim();
+  if (nick) return nick;
+  return String(row.name || "").trim().split(/\s+/)[0] || "";
+}
+
+// Stage-based privacy: before hire only nickname + free-slots; after hire (accepted/hired) add contact only.
+function toMinutes(t) {
+  const [h, m] = String(t || "").split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+// Only shift ids of this employer's jobs that clash with class time: schedule itself is never sent.
+function conflictShiftIdsFor(row, jobs) {
+  const lessons = parseJson(row.schedule_json, []);
+  const ids = [];
+  if (!Array.isArray(lessons) || !lessons.length) return ids;
+  for (const job of jobs) {
+    for (const shift of job.shifts || []) {
+      const clash = lessons.some(l => l && l.day === shift.day &&
+        toMinutes(shift.start) < toMinutes(l.end) && toMinutes(shift.end) > toMinutes(l.start));
+      if (clash && !ids.includes(shift.id)) ids.push(shift.id);
+    }
+  }
+  return ids;
+}
+
+function mapEmployerStudentSummary(row, { hired = false, conflictShiftIds = [] } = {}) {
   return {
     id: row.id,
     code: "",
-    name: row.name,
+    name: employerDisplayName(row),
     nick: row.nick || "",
     year: row.year,
     faculty: row.faculty || "",
     major: row.major || "",
-    contact: "",
+    contact: hired ? (row.contact || "") : "",
     photo: row.photo || "",
     intro: row.intro || "",
     skills: row.skills || "",
     experience: row.experience || "",
     interests: parseJson(row.interests_json, []),
     availability: row.availability || "",
-    schedule: parseJson(row.schedule_json, [])
+    schedule: [],
+    conflictShiftIds
   };
 }
 
@@ -625,6 +653,11 @@ async function getScopedState(db = getDb(), user = null) {
       ? await db.prepare("SELECT * FROM chat_messages WHERE employer_id = ? ORDER BY created_at ASC").all(myEmpId)
       : [];
     const { applications, workSessions } = hydrateApplications(appRows, sessionRows, chatRows);
+    for (const app of applications) {
+      // Application snapshot carries the real name; employers only ever see the nickname.
+      const p = app.profile || (app.profile = {});
+      p.name = String(p.nick || "").trim() || String(p.name || "").trim().split(/\s+/)[0] || "";
+    }
 
     const students = {};
     if (myEmpId) {
@@ -634,8 +667,17 @@ async function getScopedState(db = getDb(), user = null) {
         JOIN jobs j ON j.id = a.job_id
         WHERE j.employer_id = ?
       `).all(myEmpId);
+      const hiredIds = new Set((await db.prepare(`
+        SELECT DISTINCT a.student_id FROM applications a
+        JOIN jobs j ON j.id = a.job_id
+        WHERE j.employer_id = ? AND a.status = 'accepted' AND a.hiring_stage = 'hired'
+          AND a.resigned_at IS NULL AND a.closed_at IS NULL
+      `).all(myEmpId)).map(r => r.student_id));
       for (const row of stuRows) {
-        students[row.id] = mapEmployerStudentSummary(row);
+        students[row.id] = mapEmployerStudentSummary(row, {
+          hired: hiredIds.has(row.id),
+          conflictShiftIds: conflictShiftIdsFor(row, jobs.filter(j => j.employer === myEmpId))
+        });
       }
     }
 

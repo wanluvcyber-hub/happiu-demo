@@ -97,9 +97,11 @@ const hours = shift => (minutes(shift.end)-minutes(shift.start))/60;
 const currentStudent = () => state.students[state.studentId];
 const studentApplications = () => state.applications.filter(app => app.student === state.studentId);
 const studentReportsList = () => state.reports.filter(report => report.student === state.studentId);
-const classConflictFor = (student,shift) => student.schedule.find(lesson =>
-  shift.day === lesson.day && minutes(shift.start) < minutes(lesson.end) && minutes(shift.end) > minutes(lesson.start)
-);
+const classConflictFor = (student,shift) => (student.conflictShiftIds || []).includes(shift.id)
+  ? {day:shift.day,start:shift.start,end:shift.end,course:"ตารางเรียน"}
+  : (student.schedule || []).find(lesson =>
+    shift.day === lesson.day && minutes(shift.start) < minutes(lesson.end) && minutes(shift.end) > minutes(lesson.start)
+  );
 const classConflict = shift => state.signedIn ? classConflictFor(currentStudent(),shift) : undefined;
 const busy = shift => !!classConflict(shift);
 const available = (job, shift, excludeAppId) => HappiUM3.availableShiftSlots(job, shift, state, excludeAppId);
@@ -1211,6 +1213,8 @@ function detail() {
 const QUICK_LOGIN_ACCOUNTS = [
   { role: "student", label: "นิสิต", name: "ใบตอง วัฒนกิจ", identifier: "NU-DEMO-001", password: "happiu123" },
   { role: "employer", label: "ผู้ประกอบการ", name: "ร้านกาแฟหน้ามอ", identifier: "cafe@example.com", password: "happiu123" },
+  { role: "employer-hired", label: "ผู้ประกอบการ (มีคนทำงานแล้ว)", name: "หน่วยงานห้องสมุด", identifier: "library@example.com", password: "happiu123" },
+  { role: "employer-pending", label: "ผู้ประกอบการ (รอตรวจ)", name: "หน่วยกิจกรรมนิสิต มน.", identifier: "activities@nu.example", password: "happiu123" },
   { role: "admin", label: "แอดมิน", name: "เจ้าหน้าที่ มน.", identifier: "ADMIN-NU-001", password: "happiu123" }
 ];
 function login() {
@@ -1307,7 +1311,7 @@ function apply() {
     icon("briefcase") + 'งานที่สมัคร</h2>' + jobFacts(job) + '</aside>';
   const submission = '<section class="panel guided-main"><h2>' + icon("person") + 'ข้อมูลที่ผู้จ้างได้รับ</h2>' +
     dataList([["ชื่อ",student.name],["สาขา",student.major],["ชั้นปี",student.year]]) +
-    '<p class="helper">ผู้จ้างเห็นช่วงเวลาทำงานที่คุณทำได้จากตารางเรียน โดยตารางรายวิชาอยู่ในโปรไฟล์ของคุณ</p>' +
+    '<p class="helper">ผู้จ้างเห็นเฉพาะชื่อเล่นและช่วงเวลาที่คุณว่าง เบอร์ติดต่อจะปลดล็อกหลังตกลงจ้าง และตารางเรียนจะไม่ถูกส่งให้ผู้จ้าง</p>' +
     form("application",(optional ? '<fieldset class="share-fields"><legend>ข้อมูลเสริมที่ต้องการส่ง</legend>' + optional + '</fieldset>' : "") +
       (job.doc ? '<label class="field">เอกสารประกอบ<span class="helper">แนบไฟล์ที่ประกาศกำหนด</span><input type="file" name="document" required></label>' : ""),"ส่งใบสมัคร") +
     '</section>';
@@ -1941,6 +1945,9 @@ function employerApps() {
               headingRow(applicantName(app),hiringBadge(app)) + hiringDetails(app) +
               matchHtml +
               applicationProfileDetails(app.profile) +
+              (app.status === "accepted" && applicantStudent?.contact
+                ? '<p><strong>ติดต่อนิสิต:</strong> ' + html(applicantStudent.contact) + '</p>'
+                : '<p class="helper">ข้อมูลติดต่อ: ปลดล็อกหลังตกลงจ้าง</p>') +
               '<p>' + html(shiftLine) + '</p>' +
               (!HappiUM3.isApplicationClosed(app.status) && app.status !== "accepted"
                 ? '<p class="helper">' + html(open.length ? "เทียบจากตารางเรียน · ช่วงที่ไม่ชนเรียน: " + open.map(time).join(" / ") : "ยังไม่มีเวลาทำงานว่างที่ตรงกับตารางเรียน") + '</p>'
