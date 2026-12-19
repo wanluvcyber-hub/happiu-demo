@@ -3636,6 +3636,16 @@ const operations = {
     registerType = type;
     render(false);
   },
+  "toggle-demo-picker"() {
+    const body = document.querySelector("[data-demo-picker-body]");
+    const btn = document.querySelector('[data-action="toggle-demo-picker"]');
+    if (!body || !btn) return;
+    const open = body.hidden; // currently hidden -> open it
+    body.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? "ซ่อนตัวเลือก" : "แสดงตัวเลือก";
+    try { localStorage.setItem("happiu.demoPickerOpen", open ? "1" : "0"); } catch { /* private mode: state just won't persist */ }
+  },
   async "demo-timetable"(id) {
     if (role !== "student" || !state.signedIn) return announce("เข้าสู่ระบบเป็นนิสิตก่อนใช้งานตารางเรียน");
     const mode = document.querySelector('form[data-form="ai-schedule"] select[name="mode"]')?.value === "replace" ? "replace" : "merge";

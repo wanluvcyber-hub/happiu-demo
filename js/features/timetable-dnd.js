@@ -326,12 +326,16 @@
       { id: "biz-y1", title: "บริหารธุรกิจ ปี 1", subtitle: "5 วิชา", image: "img/demo-timetables/biz-y1.svg" },
       { id: "comm-y3", title: "นิเทศศาสตร์ ปี 3", subtitle: "6 วิชา", image: "img/demo-timetables/comm-y3.svg" }
     ];
+    // Show/hide state survives re-renders (the page redraws after every change).
+    const demoOpen = (() => { try { return localStorage.getItem("happiu.demoPickerOpen") !== "0"; } catch { return true; } })();
     const demoPickerHtml = `
       <div class="tt2d-demo-picker" role="group" aria-label="เลือกรูปตารางเรียนตัวอย่าง">
         <div class="tt2d-label-row">
           <span class="tt2d-label">เลือกรูปตารางเรียนตัวอย่าง</span>
           <span class="tt2d-demo-badge">โหมดเดโม</span>
+          <button type="button" class="text-button tt2d-demo-toggle" data-action="toggle-demo-picker" aria-expanded="${demoOpen}" aria-controls="tt2d-demo-body">${demoOpen ? "ซ่อนตัวเลือก" : "แสดงตัวเลือก"}</button>
         </div>
+        <div id="tt2d-demo-body" data-demo-picker-body${demoOpen ? "" : " hidden"}>
         <p class="helper">กดที่รูปตารางที่ต้องการ ระบบจะสร้างตารางเรียนในบัญชีของคุณตามรูปนั้นทันที (ไม่ต้องกดยืนยันอีก) โดยใช้ตัวเลือก "รูปแบบการเพิ่ม" ด้านล่าง</p>
         <div class="tt2d-demo-grid">
           ${DEMO_TIMETABLES.map(t => `
@@ -340,6 +344,7 @@
               <strong>${esc(t.title)}</strong>
               <small>${esc(t.subtitle)}</small>
             </button>`).join("")}
+        </div>
         </div>
       </div>`;
 

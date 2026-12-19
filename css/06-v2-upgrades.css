@@ -3140,3 +3140,6 @@ dialog#dialog:has(.pay-slip-modal) {
 .tt2d-scroll.is-flash{animation:tt2d-flash 1.8s ease-out}
 @keyframes tt2d-flash{0%{box-shadow:0 0 0 4px var(--accent,#e8590c)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.tt2d-scroll.is-flash{animation:none;outline:3px solid var(--accent,#e8590c)}}
+.tt2d-demo-picker .tt2d-label-row{align-items:center;gap:8px}
+.tt2d-demo-toggle{margin-left:auto;min-height:36px;padding:4px 12px;font-size:.85rem}
+[data-demo-picker-body][hidden]{display:none}
