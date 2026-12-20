@@ -2883,6 +2883,7 @@ header.mast.is-scrolled .university {
   body[data-role="student"] #nav .nav-link[data-route="schedule"] { order: 3; }
   body[data-role="student"] #nav .nav-link[data-route="work"] { order: 4; }
   body[data-role="student"] #nav .nav-link[data-route="tutors"] { order: 5; }
+  body[data-role="student"] #nav .nav-link[data-route="wellbeing"] { order: 5; }
   body[data-role="student"] #nav .nav-link[data-route="profile"] { order: 6; }
 
   body:not(.at-chat) #nav .nav-link {
