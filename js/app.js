@@ -93,6 +93,8 @@ const jobBy = id => state.jobs.find(job => job.id === id);
 const appBy = id => state.applications.find(app => app.id === id);
 const shiftBy = (job, id) => job?.shifts?.find(shift => shift.id === id);
 const time = shift => shift.day + " " + shift.start + "–" + shift.end + " น.";
+const dayShort = { "จันทร์":"จ.", "อังคาร":"อ.", "พุธ":"พ.", "พฤหัสบดี":"พฤ.", "ศุกร์":"ศ.", "เสาร์":"ส.", "อาทิตย์":"อา." };
+const timeResponsive = shift => '<span class="day-full">' + html(shift.day) + '</span><span class="day-short">' + html(dayShort[shift.day] || shift.day) + '</span> ' + html(shift.start + "–" + shift.end + " น.");
 const minutes = value => Number(value.slice(0,2))*60 + Number(value.slice(3));
 const hours = shift => (minutes(shift.end)-minutes(shift.start))/60;
 const currentStudent = () => state.students[state.studentId];
@@ -1214,8 +1216,8 @@ function jobListCard(job, match, aiPick, isFav) {
     (aiPick ? '<span class="jl-ai">' + icon("check") + 'แนะนำโดย AI</span>' : '') + '</div>' +
     '<div class="jl-body"><h3>' + button(job.title,"detail","job-title",job.id) + '</h3>' +
     '<p class="jl-meta">' + icon(employer.type === "campus" ? "campus" : "briefcase") + html(employer.name) + (job.kind === "online" ? "" : '') + '</p>' +
-    '<p class="jl-meta">' + icon("pin") + html(job.kind === "online" ? "ทำงานออนไลน์" : (job.location || "")) + '</p>' +
-    (shift ? '<p class="jl-meta">' + icon("calendar") + html(time(shift)) + '</p>' : '') +
+    '<p class="jl-meta jl-loc' + (job.kind === "online" ? " is-online" : "") + '">' + icon("pin") + html(job.kind === "online" ? "ทำงานออนไลน์" : (job.location || "")) + '</p>' +
+    (shift ? '<p class="jl-meta">' + icon("calendar") + timeResponsive(shift) + '</p>' : '') +
     '<p class="jl-pay">' + icon("wallet") + html(payText) + '</p></div>' +
     '<span class="jl-type is-' + typeKey + '">' + html(jobTypeFilterLabels[typeKey]) + '</span>' +
     '<button type="button" class="jl-heart" data-action="toggle-fav-job" data-id="' + html(job.id) + '" aria-pressed="' + Boolean(isFav) +
@@ -1408,9 +1410,11 @@ function studentHome() {
       ? '<div class="slot-filter-bar"><span>' + icon("calendar") + 'ช่วงว่าง: วัน' + html(filters.day) + ' ' + timetableClock(filters.slotFrom) + '–' + timetableClock(filters.slotTo) + ' น.</span><button type="button" class="text-button" data-action="clear-slot-filter">ล้างช่วงเวลานี้</button></div>'
       : '') +
     '<div class="jl-count-row"><p class="jl-count" role="status">พบงาน <strong>' + shownList.length + '</strong> รายการ</p>' +
-    '<label class="jl-sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg>' +
-    '<select name="sort" aria-label="เรียงลำดับ">' + sortOptions.map(([id,label]) => '<option value="' + id + '"' + (id === jobSort ? ' selected' : '') + '>' + label + '</option>').join("") + '</select>' +
-    '<span class="jl-sort-text">' + html(sortLabel) + '</span><svg class="jl-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label></div>' +
+    '<div class="jl-sortwrap"><button type="button" class="jl-sort" aria-haspopup="menu" aria-expanded="false" aria-label="เรียงลำดับ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg>' +
+    '<span class="jl-sort-text">' + html(sortLabel) + '</span><svg class="jl-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>' +
+    '<div class="t-dropdown jl-menu" data-origin="top-right" role="menu" aria-label="เรียงลำดับ">' +
+    sortOptions.map(([id,label]) => '<button type="button" class="jl-menu-item' + (id === jobSort ? ' is-selected' : '') + '" role="menuitemradio" aria-checked="' + (id === jobSort) + '" data-sort="' + id + '"><span class="label">' + html(label) + '</span>' + (id === jobSort ? '<svg class="jl-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : '') + '</button>').join("") +
+    '</div></div></div>' +
     (shownList.length
       ? '<div class="jl-list">' + shownList.map(({job,match},index) => jobListCard(job, match, jobSort === "ai" && index < 3 && Boolean(match?.eligible && match.profileComplete), favSet.has(job.id))).join("") + '</div>'
       : empty(filters.fav ? "ยังไม่มีงานในรายการโปรด" : "ไม่พบงานตามตัวกรอง", filters.fav ? "กดรูปหัวใจที่การ์ดงานเพื่อเก็บไว้ดูภายหลัง" : "ลองเปลี่ยนประเภทงานหรือคำค้น", button("ล้างตัวกรอง","clear-filters","secondary"))) +
@@ -4858,8 +4862,6 @@ document.addEventListener("change",async event=>{
     }
     return;
   }
-  const sortSel=event.target.closest(".jl-sort select");
-  if(sortSel){ jobSort=sortSel.value; render(false); main.querySelector(".jl-sort select")?.focus(); return; }
   const select=event.target.closest(".filter-selects select");
   if(!select) return;
   if(select.name==="time"){ filters.period = ["evening","weekend"].includes(select.value) ? select.value : ""; filters.duration = select.value==="free" ? "free" : ""; if(select.value){filters.day="";filters.slotFrom=null;filters.slotTo=null;} }
@@ -5030,3 +5032,36 @@ async function bootstrapFromBackend() {
 }
 
 bootstrapFromBackend();
+
+// ---- Sort dropdown (scale+fade menu, 250ms open / 150ms close) ----
+(function(){
+  const closeMs = 150;
+  const wraps = () => main.querySelectorAll(".jl-sortwrap");
+  function setOpen(wrap, on){
+    const menu = wrap.querySelector(".jl-menu"), trig = wrap.querySelector(".jl-sort");
+    if(!menu || !trig) return;
+    if(on){ menu.classList.remove("is-closing"); menu.classList.add("is-open"); }
+    else if(menu.classList.contains("is-open")){
+      menu.classList.remove("is-open"); menu.classList.add("is-closing");
+      setTimeout(() => menu.classList.remove("is-closing"), closeMs);
+    }
+    trig.setAttribute("aria-expanded", String(on));
+  }
+  document.addEventListener("click", event => {
+    const item = event.target.closest(".jl-menu-item");
+    if(item){
+      const wrap = item.closest(".jl-sortwrap");
+      const id = item.dataset.sort;
+      setOpen(wrap, false);
+      if(id !== jobSort) setTimeout(() => { jobSort = id; render(false); main.querySelector(".jl-sort")?.focus(); }, closeMs);
+      return;
+    }
+    const trig = event.target.closest(".jl-sort");
+    wraps().forEach(w => { if(!trig || !w.contains(trig)) setOpen(w, false); });
+    if(trig){ const w = trig.closest(".jl-sortwrap"); setOpen(w, trig.getAttribute("aria-expanded") !== "true"); }
+  });
+  document.addEventListener("keydown", event => {
+    if(event.key !== "Escape") return;
+    wraps().forEach(w => { if(w.querySelector(".jl-menu.is-open")){ setOpen(w, false); w.querySelector(".jl-sort")?.focus(); } });
+  });
+})();
