@@ -5371,3 +5371,19 @@ bootstrapFromBackend();
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   new MutationObserver(update).observe(document.getElementById("main") || document.body, { childList: true });
 })();
+
+// ---- Keep the bottom nav pinned to the bottom: while the on-screen keyboard is open, hide it instead of letting it ride up above the keyboard ----
+(function(){
+  const vv = window.visualViewport;
+  let maxH = Math.max(window.innerHeight, vv ? vv.height : 0);
+  const isText = el => el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|file|range|color)$/i.test(el.type)));
+  const update = () => {
+    const h = vv ? vv.height : window.innerHeight;
+    if (!isText(document.activeElement)) maxH = Math.max(maxH, window.innerHeight, h);
+    document.body.classList.toggle("kb-open", isText(document.activeElement) && h < maxH * 0.78);
+  };
+  vv?.addEventListener("resize", update);
+  window.addEventListener("resize", update);
+  document.addEventListener("focusin", () => setTimeout(update, 120));
+  document.addEventListener("focusout", () => setTimeout(update, 120));
+})();

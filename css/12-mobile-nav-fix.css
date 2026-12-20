@@ -3359,3 +3359,6 @@ header.mast.is-scrolled .university {
 .chat-exit-employer-hide{}
 /* employers already have the Chat tab in the nav */
 body[data-role="employer"] .chat-exit{display:none}
+
+/* Keyboard open: the nav must not float up above it */
+@media (max-width: 720px) { html body.kb-open #nav:not([hidden]) { display:none !important; } body.kb-open .chat-fab, body.kb-open .chat-pop { display:none !important; } }
