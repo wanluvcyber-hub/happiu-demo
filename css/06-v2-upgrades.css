@@ -1664,7 +1664,7 @@ dialog#dialog:has(.photo-checkin-modal) {
 
 @media (forced-colors: active) {
   .pagehead h1,
-  body[data-page="tutors"] .tutor-hero-rich h1 {
+  :is(body[data-page="tutors"], body[data-page="jobs"]) .tutor-hero-rich h1 {
     background: none !important;
     -webkit-background-clip: border-box !important;
     background-clip: border-box !important;
@@ -1685,7 +1685,7 @@ dialog#dialog:has(.photo-checkin-modal) {
 
 @media (prefers-reduced-motion: no-preference) {
   .home-hero-art,
-body[data-page="tutors"] .pagehead-art {
+:is(body[data-page="tutors"], body[data-page="jobs"]) .pagehead-art {
     animation: gpu-mascot-float 5.2s ease-in-out infinite;
     backface-visibility: hidden;
   }

@@ -23,3 +23,26 @@
 .inc-state.is-unpaid { background:#FFEBD2; color:#B4540C; }
 .inc-state.is-part { background:#E3F0FF; color:#1D5FA8; }
 @media (max-width: 380px) { .inc-job { grid-template-columns:minmax(0,1fr) auto; } .inc-state { grid-column:1; justify-self:start; } .inc-job b { grid-row:1; grid-column:2; } }
+
+/* Number pop-in (own implementation in the style of transitions.dev "Number pop-in"):
+   numbers fade up from a smaller, blurred state and settle with a soft overshoot. */
+:root {
+  --t-number-pop-in-duration: 0.6s;
+  --t-number-pop-in-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-number-pop-in-distance: 10px;
+  --t-number-pop-in-blur: 6px;
+  --t-number-pop-in-scale: 0.8;
+  --t-number-pop-in-stagger: 80ms;
+}
+@keyframes t-number-pop-in {
+  from { opacity: 0; transform: translateY(var(--t-number-pop-in-distance)) scale(var(--t-number-pop-in-scale)); filter: blur(var(--t-number-pop-in-blur)); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.t-number-pop-in {
+  display: inline-block;
+  transform-origin: left center;
+  animation: t-number-pop-in var(--t-number-pop-in-duration) var(--t-number-pop-in-easing) both;
+  animation-delay: calc(var(--t-i, 0) * var(--t-number-pop-in-stagger));
+}
+.inc-total .t-number-pop-in { display: block; transform-origin: left bottom; }
+@media (prefers-reduced-motion: reduce) { .t-number-pop-in { animation: none; } }

@@ -317,6 +317,7 @@ function mapJobRow(row) {
     requiredSkills: row.required_skills || "",
     requiredMajor: row.required_major || "",
     reason: row.reason || "",
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : (row.created_at ? String(row.created_at) : ""),
     revisionOriginal: row.revision_original || undefined,
     revisionLocation: row.revision_location ?? undefined,
     shifts: parseJson(row.shifts_json, [])

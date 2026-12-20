@@ -165,12 +165,12 @@ body[data-role="admin"] .pagehead {
   border-color: var(--color-info-bg);
 }
 body[data-role="admin"] .pagehead h1 { color: var(--color-info); }
-body[data-page="tutors"] .pagehead.pagehead-illustrated {
+:is(body[data-page="tutors"], body[data-page="jobs"]) .pagehead.pagehead-illustrated {
   background: linear-gradient(135deg, var(--color-success-bg) 0%, var(--color-accent-soft) 52%, var(--color-success-bg) 100%);
   border: 1px solid var(--color-border-strong);
   box-shadow: 0 10px 28px color-mix(in srgb, var(--sage-500) 9%, transparent);
 }
-body[data-page="tutors"] .pagehead h1 { color: var(--color-accent); }
+:is(body[data-page="tutors"], body[data-page="jobs"]) .pagehead h1 { color: var(--color-accent); }
 body[data-page="tutors"] .tutor-actions .primary {
   background: linear-gradient(135deg, var(--sage-500) 0%, var(--color-accent) 100%);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--sage-500) 24%, transparent);
@@ -474,7 +474,7 @@ body.at-login .demo {
 }
 
 /* === Tutors Page: iPhone (iOS Liquid Glass) x Naresuan University (มอนอ) === */
-body[data-page="tutors"] .pagehead.tutor-hero-rich {
+:is(body[data-page="tutors"], body[data-page="jobs"]) .pagehead.tutor-hero-rich {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.95fr);
   align-items: center;
@@ -520,7 +520,7 @@ body[data-page="tutors"] .pagehead.tutor-hero-rich {
   background: linear-gradient(135deg, var(--orange-500) 0%, var(--color-info) 100%);
   box-shadow: 0 0 8px rgba(255, 107, 26, 0.45);
 }
-body[data-page="tutors"] .tutor-hero-rich h1 {
+:is(body[data-page="tutors"], body[data-page="jobs"]) .tutor-hero-rich h1 {
   margin: 0;
   font-size: clamp(2.05rem, 3.2vw, 2.8rem);
   line-height: 1.16;
@@ -530,7 +530,7 @@ body[data-page="tutors"] .tutor-hero-rich h1 {
   background-clip: text;
   color: transparent;
 }
-body[data-page="tutors"] .tutor-hero-rich p {
+:is(body[data-page="tutors"], body[data-page="jobs"]) .tutor-hero-rich p {
   margin: 0;
   max-width: 46ch;
   font-size: .98rem;
@@ -600,7 +600,7 @@ body[data-page="tutors"] .tutor-hero-rich p {
   box-shadow: 0 12px 32px rgba(29, 29, 31, 0.05);
   z-index: 0;
 }
-body[data-page="tutors"] .tutor-hero-visual .pagehead-art {
+:is(body[data-page="tutors"], body[data-page="jobs"]) .tutor-hero-visual .pagehead-art {
   position: relative;
   z-index: 1;
   width: min(380px, 100%);
@@ -720,7 +720,7 @@ body[data-page="tutors"] .tutor-hero-visual .pagehead-art {
   }
 }
 @media (max-width: 860px) {
-  body[data-page="tutors"] .pagehead.tutor-hero-rich {
+  :is(body[data-page="tutors"], body[data-page="jobs"]) .pagehead.tutor-hero-rich {
     grid-template-columns: 1fr;
     padding: 22px 20px;
     gap: 16px;

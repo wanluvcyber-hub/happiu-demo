@@ -1,0 +1,28 @@
+/* Skeleton loading — blocks mirror the real layout (sizes, radii, gaps) to avoid layout shift */
+.sk-page { display:grid; gap:12px; padding:4px 0 12px; min-height:calc(100dvh - 150px); align-content:start; }
+.sk { display:block; border-radius:12px; background:linear-gradient(100deg,#F3ECE3 30%,#FBF7F1 50%,#F3ECE3 70%); background-size:250% 100%; animation:sk-shimmer 1.6s ease-in-out infinite; }
+.sk-welcome { min-height:190px; border-radius:22px; }
+.sk-ai { height:112px; border-radius:20px; margin-bottom:4px; }
+.sk-herobar { height:72px; border-radius:20px; }
+.sk-seg { height:56px; border-radius:14px; }
+.sk-searchbar { height:58px; border-radius:999px; }
+.sk-block { height:120px; border-radius:18px; }
+.sk-total { height:150px; border-radius:20px; }
+.sk-line { height:14px; border-radius:7px; margin:3px 0; } .sk-title { height:26px; width:50%; margin:4px 0; }
+.sk-line.w90 { width:90%; } .sk-line.w80 { width:80%; } .sk-line.w70 { width:70%; } .sk-line.w60 { width:60%; } .sk-line.w50 { width:50%; } .sk-line.w40 { width:40%; }
+.sk-pills { display:flex; gap:8px; overflow:hidden; height:40px; } .sk-pill { width:104px; height:40px; border-radius:999px; flex:none; }
+.sk-countrow { display:flex; align-items:center; justify-content:space-between; height:42px; } .sk-countrow .sk-line { width:40%; margin:0; } .sk-sort { width:130px; height:42px; border-radius:14px; }
+/* job list card: same grid as .jl-card */
+.sk-jl { display:grid; grid-template-columns:96px minmax(0,1fr); gap:12px; padding:12px; min-height:160px; border-radius:18px; background:#fff; border:1px solid #F1E8DF; box-sizing:border-box; }
+.sk-jl-thumb { width:96px; height:96px; border-radius:14px; } .sk-jl-body { padding-right:84px; align-self:center; }
+/* home pick card: same grid as .hp-card */
+.sk-hp { display:grid; grid-template-columns:72px minmax(0,1fr) auto; gap:10px; align-items:center; padding:10px; min-height:94px; border-radius:16px; background:#fff; border:1px solid #F1E8DF; box-sizing:border-box; }
+.sk-hp-thumb { width:72px; height:72px; border-radius:12px; } .sk-hp-pay { width:76px; height:32px; border-radius:999px; }
+.sk-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; } .sk-grid .sk { height:44px; border-radius:8px; }
+.sk-two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@keyframes sk-shimmer { from { background-position:100% 0; } to { background-position:-150% 0; } }
+
+/* Content fades in (opacity only — no movement, no layout change) */
+@keyframes page-fade-in { from { opacity:0; } to { opacity:1; } }
+main.page-fade { animation:page-fade-in .2s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .sk { animation:none; } main.page-fade { animation:none; } }

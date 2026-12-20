@@ -516,7 +516,41 @@ function syncHashFromRoute({ replace = false } = {}) {
   }
   window.location.hash = nextHash;
 }
+// ---- Skeleton loading: shown while the app boots and briefly on every page change ----
+const ROUTE_SKELETON_MS = 300;   // minimum time a skeleton stays up once shown (avoids a flash)
+const BOOT_SKELETON_DELAY_MS = 150; // real loading faster than this never shows a skeleton
+let routeSkelTimer = 0;
+const skeletonKinds = {
+  home:"home", landing:"home", jobs:"list", tutors:"list", applications:"list", reports:"list", chat:"chat", schedule:"grid", work:"income", profile:"profile",
+  detail:"detail", "tutor-detail":"detail", apply:"form", offer:"form", report:"form", editor:"form", "tutor-editor":"form", login:"form", privacy:"form"
+};
+function skeletonPage(kind) {
+  // Same shells / spacing as the real cards so the page does not jump when content arrives
+  const jobCard = '<div class="sk-jl"><i class="sk sk-jl-thumb"></i><div class="sk-jl-body"><i class="sk sk-line w80"></i><i class="sk sk-line w60"></i><i class="sk sk-line w70"></i><i class="sk sk-line w40"></i></div></div>';
+  const pickCard = '<div class="sk-hp"><i class="sk sk-hp-thumb"></i><div class="sk-hp-body"><i class="sk sk-line w80"></i><i class="sk sk-line w60"></i></div><i class="sk sk-hp-pay"></i></div>';
+  const rep = (html, n) => Array.from({ length: n }, () => html).join("");
+  const title = '<i class="sk sk-line sk-title w50"></i>';
+  const parts = {
+    home: '<i class="sk sk-welcome"></i><i class="sk sk-ai"></i>' + title + rep(pickCard, 3),
+    list: '<i class="sk sk-herobar"></i><i class="sk sk-seg"></i><i class="sk sk-searchbar"></i><div class="sk-pills"><i class="sk sk-pill"></i><i class="sk sk-pill"></i><i class="sk sk-pill"></i><i class="sk sk-pill"></i></div><div class="sk-countrow"><i class="sk sk-line w40"></i><i class="sk sk-sort"></i></div>' + rep(jobCard, 4),
+    detail: '<i class="sk sk-welcome"></i>' + title + '<i class="sk sk-line w90"></i><i class="sk sk-line w80"></i><i class="sk sk-line w60"></i><i class="sk sk-block"></i>',
+    grid: '<i class="sk sk-herobar"></i><div class="sk-grid">' + rep('<i class="sk"></i>', 24) + '</div>',
+    income: '<div class="sk-two"><i class="sk sk-total"></i><i class="sk sk-total"></i></div><i class="sk sk-block"></i>' + rep(pickCard, 2),
+    profile: '<i class="sk sk-welcome"></i>' + title + '<i class="sk sk-line w90"></i><i class="sk sk-line w80"></i><i class="sk sk-block"></i>',
+    chat: rep(pickCard, 6),
+    form: title + '<i class="sk sk-searchbar"></i><i class="sk sk-searchbar"></i><i class="sk sk-searchbar"></i><i class="sk sk-block"></i>'
+  };
+  return '<div class="sk-page" role="status" aria-live="polite"><span class="sr-only">กำลังโหลด…</span>' + (parts[kind] || parts.list) + '</div>';
+}
+let skeletonShownAt = 0;
+function showRouteSkeleton() {
+  mainNav();
+  main.innerHTML = skeletonPage(skeletonKinds[page] || "list");
+  main.setAttribute("aria-busy", "true");
+  skeletonShownAt = Date.now();
+}
 function go(next, params = {}, options = {}) {
+  const prevPage = page;
   const { syncHash = true, replaceHash = false } = options;
   chatNavOpen = false;
   if (filterSheetOpen) { filterSheetOpen = false; document.body.classList.remove("filter-sheet-open"); }
@@ -536,7 +570,11 @@ function go(next, params = {}, options = {}) {
   if (syncHash) {
     syncHashFromRoute({ replace: replaceHash });
   }
-  render(true);
+  clearTimeout(routeSkelTimer);
+  const sameSegment = role === "student" && state.signedIn && phoneSegmentGroups.some(g => g.pages.includes(prevPage) && g.pages.includes(next));
+  if (options.instant || sameSegment || !ROUTE_SKELETON_MS || typeof window === "undefined") { render(true); return; }
+  showRouteSkeleton();
+  routeSkelTimer = setTimeout(() => render(true), ROUTE_SKELETON_MS);
 }
 if (typeof window !== "undefined") {
   window.addEventListener("hashchange", () => {
@@ -667,6 +705,22 @@ function markChatThreadRead(app) {
       markingChatReads.delete(guardKey);
     });
 }
+// Phone tab bar: one orange tile slides from the old tab to the newly selected one
+let navSlider = null;
+function placeNavSlider(nav, instant = false) {
+  if (!navSlider) { navSlider = document.createElement("span"); navSlider.className = "nav-slider"; navSlider.setAttribute("aria-hidden", "true"); }
+  if (navSlider.parentNode !== nav) nav.appendChild(navSlider);
+  const cur = nav.hidden ? null : [...nav.querySelectorAll('.nav-link[aria-current="page"], .nav-link.is-phone-current')].find(el => el.offsetWidth > 0);
+  if (!cur || !cur.offsetWidth) { navSlider.style.opacity = "0"; return; }
+  const first = navSlider.style.opacity !== "1";
+  if (instant || first) navSlider.style.transition = "none";
+  navSlider.style.opacity = "1";
+  navSlider.style.width = cur.offsetWidth + "px";
+  navSlider.style.height = cur.offsetHeight + "px";
+  navSlider.style.transform = "translate(" + cur.offsetLeft + "px," + cur.offsetTop + "px)";
+  if (instant || first) { void navSlider.offsetWidth; navSlider.style.transition = ""; }
+}
+if (typeof window !== "undefined") window.addEventListener("resize", () => { const nav = document.querySelector("#nav"); if (nav) placeNavSlider(nav, true); });
 function mainNav() {
   const atLogin = page === "login";
   const atLanding = page === "landing";
@@ -704,6 +758,7 @@ function mainNav() {
     '</span><span class="nav-phone" aria-hidden="true">' +
     html(phoneLabels[role]?.[to] || label) + '</span></button>';
   }).join("");
+  placeNavSlider(nav);
   document.body.classList.toggle("chat-list-view", atChat && mobileChatView === "list");
   const navToggle = document.querySelector("#nav-toggle");
   if (navToggle) {
@@ -1127,7 +1182,14 @@ function payBandMatch(job, band) {
   const rate = Number(job.rate) || 0;
   return band === "lt100" ? rate < 100 : band === "100-200" ? rate >= 100 && rate < 200 : band === "200-500" ? rate >= 200 && rate < 500 : band === "gt500" ? rate >= 500 : true;
 }
+// Newest posting first; postings that share a timestamp keep "later in the list = newer"
+function newestFirst(list, jobOf = item => item) {
+  const stamp = item => Date.parse(jobOf(item).createdAt || "") || 0;
+  const order = new Map(state.jobs.map((job, index) => [job.id, index]));
+  return [...list].sort((a, b) => (stamp(b) - stamp(a)) || ((order.get(jobOf(b).id) ?? 0) - (order.get(jobOf(a).id) ?? 0)));
+}
 function sortJobEntries(list) {
+  if (jobSort === "new") return newestFirst(list, entry => entry.job);
   const rate = entry => Number(entry.job.rate) || 0;
   if (jobSort === "pay-desc") return [...list].sort((a,b) => rate(b) - rate(a));
   if (jobSort === "pay-asc") return [...list].sort((a,b) => rate(a) - rate(b));
@@ -1170,7 +1232,7 @@ function seededShuffle(list, seed) {
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
   return out;
 }
-function homePickList(ranked, student, limit = 3) {
+function homePickList(ranked, student, limit = 6) {
   const sched = Array.isArray(student?.schedule) ? student.schedule : [];
   const busyDays = new Set(sched.map(item => item.day));
   const weekendFree = !busyDays.has("เสาร์") && !busyDays.has("อาทิตย์");
@@ -1184,19 +1246,32 @@ function homePickList(ranked, student, limit = 3) {
     scored.push({ job, shift: best, score: weigh(best) + (Number(match?.totalScore) || 0) / 100 });
   }
   scored.sort((a, b) => b.score - a.score);
-  if (!scored.length) return ranked.slice(0, limit).map(({ job }) => ({ job, shift: job.shifts[0] }));
-  return (aiPickSeed ? seededShuffle(scored.slice(0, 8), aiPickSeed) : scored).slice(0, limit);
+  const exact = (aiPickSeed ? seededShuffle(scored.slice(0, 8), aiPickSeed) : scored).slice(0, limit);
+  if (exact.length >= limit) return newestFirst(exact, pick => pick.job);
+  // Not enough jobs that fit the free time: fill with the closest alternatives (marked near)
+  const taken = new Set(exact.map(pick => pick.job.id));
+  const near = [];
+  for (const { job, match } of ranked) {
+    if (taken.has(job.id) || !job.shifts?.length) continue;
+    const open = job.shifts.filter(shift => available(job, shift) > 0);
+    const pool = open.length ? open : job.shifts;
+    const weigh = shift => (busyDays.has(shift.day) ? 0 : 2) + (weekendFree && ["เสาร์","อาทิตย์"].includes(shift.day) ? 1 : 0);
+    const best = pool.reduce((a, b) => weigh(b) > weigh(a) ? b : a);
+    near.push({ job, shift: best, near: true, score: weigh(best) * 10 + (Number(match?.totalScore) || 0) / 10 - (Number(job.distance) || 0) + (open.length ? 0 : -50) });
+  }
+  near.sort((a, b) => b.score - a.score);
+  return newestFirst([...exact, ...near.slice(0, limit - exact.length)], pick => pick.job);
 }
 function homePayButton(job) {
   const rate = Number(job.rate) || 0;
   return '<span class="hp-pay"><b>฿ ' + rate.toLocaleString("th-TH") + '</b> ' + (job.payType === "fixed" ? "/ งาน" : "/ ชม.") + '</span>';
 }
-function homePickCard({ job, shift }, isFav) {
+function homePickCard({ job, shift, near }, isFav) {
   const photo = jobPhoto(job);
   const art = jobArt[jobArtKind(job)];
   return '<article class="hp-card" data-card-job="' + html(job.id) + '">' +
     '<div class="jl-thumb" aria-hidden="true">' + (photo || (art ? '<img src="' + art + '" alt="">' : icon("briefcase"))) + '</div>' +
-    '<div class="hp-body"><h3>' + button(job.title,"detail","job-title",job.id) + '</h3>' +
+    '<div class="hp-body"><h3>' + button(job.title,"detail","job-title",job.id) + '</h3>' + (near ? '<span class="hp-near">งานใกล้เคียง</span>' : '') +
     '<p class="jl-meta">' + icon("pin") + html(job.kind === "online" ? "ทำงานออนไลน์" : (job.location || "")) + '</p>' +
     (shift ? '<p class="jl-meta">' + icon("calendar") + html(time(shift)) + '</p>' : '') + '</div>' +
     '<div class="hp-side"><button type="button" class="hp-heart" data-action="toggle-fav-job" data-id="' + html(job.id) + '" aria-pressed="' + Boolean(isFav) +
@@ -1222,7 +1297,7 @@ function homeDashboard(student, ranked, openJobs) {
   const picksHtml = '<section class="hp-section" id="home-picks" aria-labelledby="recommendations-heading"><div class="hp-head">' +
     '<h2 id="recommendations-heading" tabindex="-1">' + icon("briefcase") + 'งานแนะนำสำหรับคุณ</h2>' +
     '<button type="button" class="hp-all" data-route="jobs">ดูทั้งหมด <span aria-hidden="true">›</span></button></div>' +
-    '<p class="hp-hint">คัดจากวันและเวลาที่คุณว่าง (ไม่ชนตารางเรียน)</p>' + list + '</section>';
+    '<p class="hp-hint">' + 'เรียงจากงานล่าสุด · ' + (picks.some(pick => pick.near) ? (picks.every(pick => pick.near) ? 'ยังไม่มีงานที่ตรงกับเวลาว่างพอดี ขอแนะนำงานใกล้เคียงไว้ให้เลือกก่อน' : 'มีงานที่ตรงเวลาว่างไม่ครบ เลยเพิ่มงานใกล้เคียงไว้ให้เลือก') : 'คัดจากวันและเวลาที่คุณว่าง (ไม่ชนตารางเรียน)') + '</p>' + list + '</section>';
   return welcome + ai + picksHtml;
 }
 function studentHome() {
@@ -1315,12 +1390,14 @@ function studentHome() {
     pillSelect("time","ตารางเวลา","calendar",[["","ทุกช่วงเวลา"],["evening","เริ่ม 16:00 น. ขึ้นไป"],["weekend","เสาร์–อาทิตย์"],["free",student ? "ตรงเวลาว่างของฉัน" : "ยังมีที่ว่าง"]],timeValue) +
     pillSelect("category","หมวดงาน","list",[["","ทุกหมวด"],...categoryList.map(category => [category,category])],filters.category) +
     '<button type="button" class="jl-pill jl-fav-filter" data-action="toggle-fav-filter" aria-pressed="' + Boolean(filters.fav) + '">' + icon("fav") + 'รายการโปรด' + (favSet.size ? ' (' + favSet.size + ')' : '') + '</button>';
-  const sortOptions = [["ai",student ? "แนะนำโดย AI" : "แนะนำ"],["pay-desc","ค่าตอบแทนสูง → ต่ำ"],["pay-asc","ค่าตอบแทนต่ำ → สูง"],["near","ใกล้ มน. ที่สุด"]];
+  const sortOptions = [["ai",student ? "แนะนำโดย AI" : "แนะนำ"],["pay-desc","ค่าตอบแทนสูง → ต่ำ"],["pay-asc","ค่าตอบแทนต่ำ → สูง"],["new","ล่าสุด → เก่าสุด"],["near","ใกล้ มน. ที่สุด"]];
   const sortLabel = (sortOptions.find(([id]) => id === jobSort) || sortOptions[0])[1];
   if (student && page !== "jobs") return homeDashboard(student, ranked, openJobs);
   return '<section id="all-jobs" class="jl-section" aria-labelledby="all-jobs-heading" tabindex="-1">' +
-    '<div class="jl-banner"><div><strong>HappiU</strong><span>หางานพาร์ทไทม์ที่ใช่ ในแบบของคุณ</span></div><img src="img/illustrations/header-work.webp" alt="" width="120" height="120" loading="lazy"></div>' +
-    (student ? '<h2 id="all-jobs-heading" class="sr-only">งานทั้งหมด</h2>' : '<h1 id="all-jobs-heading" class="sr-only">หางาน</h1>') +
+    '<section class="jf-banner" data-page="jobs"><div class="jf-copy">' +
+      '<h1 id="all-jobs-heading"><span>Smart</span> <em>Job Finder</em></h1>' +
+      '<p>ค้นหางานพาร์ตไทม์สำหรับนิสิตมหาวิทยาลัยนเรศวร</p></div>' +
+      '<img class="jf-mascot" src="img/mascot/elephant-search.webp" alt="" width="150" height="150" decoding="async"></section>' +
     '<form class="search jl-search" data-form="search"><label>' + icon("search") +
     '<input type="search" aria-label="ค้นหางาน" name="q" placeholder="ค้นหางาน (เช่น ร้านกาแฟ, ติวเตอร์, งานอีเวนต์)" enterkeyhint="search" value="' +
     html(filters.q) + '"></label><button class="primary sr-only" type="submit">ค้นหา</button>' +
@@ -2015,8 +2092,8 @@ function incomeSummary(myApps, allSessions) {
     ["briefcase", "รายได้จากงาน", jobPay],
     ["fav", "โบนัส / ทิป", extra],
     ["wallet", "ได้รับเงินแล้ว", paid]
-  ].map(([glyph, label, value]) => '<li>' + icon(glyph) + '<span>' + label + '</span><strong>' + html(currency(value)) + '</strong></li>').join("");
-  const jobRows = myApps.map(app => {
+  ].map(([glyph, label, value], i) => '<li>' + icon(glyph) + '<span>' + label + '</span><strong class="t-number-pop-in" style="--t-i:' + (i + 1) + '">' + html(currency(value)) + '</strong></li>').join("");
+  const jobRows = myApps.map((app, idx) => {
     const job = jobBy(app.job);
     const employer = job ? state.employers[job.employer] : null;
     const sessions = (app.workSessions || []).filter(ws => ws.status !== "checked_in");
@@ -2026,10 +2103,10 @@ function incomeSummary(myApps, allSessions) {
       : paidCount === sessions.length ? ["paid", "ได้รับเงินแล้ว"]
       : paidCount ? ["part", "รับเงินบางส่วน"] : ["unpaid", "ยังไม่ได้รับเงิน"];
     return '<li class="inc-job"><div><strong>' + html(job?.title || "งานที่รับ") + '</strong><small>' + html(employer?.name || "") + '</small></div>' +
-      '<span class="inc-state is-' + state_[0] + '">' + state_[1] + '</span><b>' + html(currency(amount)) + '</b></li>';
+      '<span class="inc-state is-' + state_[0] + '">' + state_[1] + '</span><b class="t-number-pop-in" style="--t-i:' + (idx + 4) + '">' + html(currency(amount)) + '</b></li>';
   }).join("");
   return '<section class="inc-summary" aria-label="สรุปรายได้"><div class="inc-top">' +
-    '<div class="inc-total"><span>รายได้รวม</span><strong>' + html(currency(jobPay + extra)) + '</strong></div>' +
+    '<div class="inc-total"><span>รายได้รวม</span><strong class="t-number-pop-in" style="--t-i:0">' + html(currency(jobPay + extra)) + '</strong></div>' +
     '<ul class="inc-rows">' + rows + '</ul></div>' +
     '<div class="inc-list"><h2>' + icon("list") + 'งานที่รับ</h2>' +
     (jobRows ? '<ul>' + jobRows + '</ul>' : '<p class="helper">ยังไม่มีงานที่รับ เมื่อผู้จ้างรับเข้าทำงานแล้วจะแสดงที่นี่</p>') + '</div></section>';
@@ -3139,7 +3216,36 @@ function phoneSegment() {
   return '<nav class="phone-seg" aria-label="' + html(group.label) + '">' + group.items.map(([to,label]) =>
     '<button type="button" data-route="' + to + '"' + (page === to ? ' aria-current="page"' : '') + '>' + html(label) + '</button>').join("") + '</nav>';
 }
+// Segment switcher (หางาน | ติวเตอร์ …): the white pill slides from the old tab to the new one
+let lastSeg = null;
+function mountSegmentSlider() {
+  const seg = main.querySelector(".phone-seg");
+  if (!seg) { lastSeg = null; return; }
+  const btns = [...seg.querySelectorAll("button")];
+  const idx = btns.findIndex(btn => btn.getAttribute("aria-current") === "page");
+  if (idx < 0) return;
+  const key = btns.map(btn => btn.dataset.route).join("|");
+  const slider = document.createElement("span");
+  slider.className = "phone-seg-slider";
+  slider.setAttribute("aria-hidden", "true");
+  seg.prepend(slider);
+  const place = i => {
+    const btn = btns[i];
+    slider.style.width = btn.offsetWidth + "px";
+    slider.style.height = btn.offsetHeight + "px";
+    slider.style.transform = "translate(" + btn.offsetLeft + "px," + btn.offsetTop + "px)";
+  };
+  const from = lastSeg && lastSeg.key === key ? lastSeg.idx : idx;
+  slider.style.transition = "none";
+  place(from);
+  void slider.offsetWidth;
+  slider.style.transition = "";
+  if (from !== idx) requestAnimationFrame(() => place(idx)); else place(idx);
+  lastSeg = { key, idx };
+}
 function render(focus) {
+  clearTimeout(routeSkelTimer);
+  main.removeAttribute("aria-busy");
   const prevChatSearch = (!focus && page === "chat")
     ? (main.querySelector("[data-chat-search]")?.value || "")
     : "";
@@ -3147,12 +3253,15 @@ function render(focus) {
   stopLandingDock();
   releaseChatAttachmentPreview();
   mainNav();
+  const fromSkeleton = Boolean(main.querySelector(":scope > .sk-page"));
   main.innerHTML = (page === "login" ? login : tutorPages[page] || pages[role][page] || pages[role].home)();
+  if (fromSkeleton || focus) { main.classList.remove("page-fade"); void main.offsetWidth; main.classList.add("page-fade"); }
   const segHtml = phoneSegment();
   if (segHtml) {
-    const head = main.querySelector(":scope > .pagehead");
+    const head = main.querySelector(":scope > .pagehead") || main.querySelector(".jl-section .jf-banner");
     head ? head.insertAdjacentHTML("afterend", segHtml) : main.insertAdjacentHTML("afterbegin", segHtml);
   }
+  mountSegmentSlider();
   const pageHeading = main.querySelector("h1")?.textContent?.trim();
   document.title = pageHeading ? `${pageHeading} | HappiU` : "HappiU | งานพาร์ตไทม์สำหรับนิสิต มน.";
   stopLandingCarousel = attachLandingCarousel(main.querySelector("#landing-jobs-track"));
@@ -4885,6 +4994,8 @@ async function bootstrapFromBackend() {
     page = initialRoute.page;
     selected = initialRoute.params;
   }
+  let bootSkelAt = 0;
+  const bootSkelTimer = setTimeout(() => { if (!main.children.length) { showRouteSkeleton(); bootSkelAt = Date.now(); } }, BOOT_SKELETON_DELAY_MS);
   HappiUApi.authConfig().then(cfg => {
     demoLogin = Boolean(cfg && cfg.demoLogin);
     if (demoLogin && page === "login") render(false);
@@ -4908,6 +5019,11 @@ async function bootstrapFromBackend() {
     }
   } catch (err) {
     console.warn("HappiU API unavailable, falling back to local cache:", err.message);
+  }
+  clearTimeout(bootSkelTimer);
+  if (bootSkelAt) {
+    const left = ROUTE_SKELETON_MS - (Date.now() - bootSkelAt);
+    if (left > 0) await new Promise(resolve => setTimeout(resolve, left));
   }
   syncHashFromRoute({ replace: true });
   render(false);

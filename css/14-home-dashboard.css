@@ -60,3 +60,4 @@
 .hq-tile strong { font-size:.7rem; }
 .hq-tile small { font-size:.58rem; line-height:1.2; }
 .hq-icon, .hq-icon img { width:38px; height:38px; } .hq-icon .icon { width:30px; height:30px; }
+.hp-near { display:inline-block; margin:0 0 3px; padding:2px 8px; border-radius:999px; background:#E3F0FF; color:#1D5FA8; font-size:.66rem; font-weight:800; }

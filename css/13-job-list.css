@@ -60,3 +60,14 @@
 .jl-section .jl-search .jl-clear { background:var(--jl-orange) !important; color:#fff !important; border-radius:50% !important; }
 .jl-section .jl-search label .icon { position:static !important; transform:none !important; }
 .jl-section .jl-search input[type=search] { padding-left:0 !important; }
+
+/* หน้าหางาน — Smart Job Finder banner */
+.jf-banner { position:relative; display:flex; align-items:center; min-height:150px; margin:0 0 12px; padding:18px 150px 18px 18px; border-radius:22px; overflow:hidden; background:linear-gradient(120deg,#FFF6EA 0%,#FFE6CB 60%,#FFD3A6 100%); border:1px solid #F6DFC6; }
+.jf-banner::before { content:""; position:absolute; inset:0; background:url("../img/landing/campus-clay.webp") left bottom / auto 90% no-repeat; opacity:.16; pointer-events:none; }
+.jf-copy { position:relative; z-index:1; min-width:0; }
+.jf-copy h1 { margin:0 0 6px; font-size:clamp(1.7rem,8vw,2.3rem); line-height:1.05; font-weight:900; color:#2a2118; letter-spacing:-.01em; }
+.jf-copy h1 span, .jf-copy h1 em { display:block; font-style:normal; }
+.jf-copy h1 em { color:#F58220; }
+.jf-copy p { margin:0; font-size:.86rem; line-height:1.4; color:#4a3a2a; font-weight:600; }
+.jf-mascot { position:absolute; right:-6px; bottom:-14px; width:150px; height:150px; object-fit:contain; z-index:1; pointer-events:none; filter:drop-shadow(0 6px 10px rgb(120 70 20 / .18)); }
+@media (min-width: 700px) { .jf-banner { min-height:180px; padding-right:220px; } .jf-mascot { width:200px; height:200px; right:20px; bottom:-18px; } }
