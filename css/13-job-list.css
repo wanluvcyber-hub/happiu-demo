@@ -244,3 +244,11 @@
 
 /* Never let the phone OS open its own picker: taps go to the wrapper and open the in-page menu instead */
 select:not([data-native]):not([multiple]):not([size]){pointer-events:none}
+
+/* Unread chat rooms */
+.chat-room{position:relative}
+.chat-room.is-unread{background:#FFF4E8}
+.chat-room.is-unread strong{font-weight:900}
+.chat-room.is-unread .chat-room-preview{color:#1f1b16;font-weight:700}
+.chat-room-new{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#E5484D;color:#fff;font-size:.68rem;font-weight:800;white-space:nowrap}
+.chat-room-dot{flex:none;align-self:center;width:11px;height:11px;margin-left:auto;border-radius:50%;background:#E5484D;box-shadow:0 0 0 3px rgb(229 72 77/.18)}

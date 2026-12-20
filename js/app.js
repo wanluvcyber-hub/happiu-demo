@@ -2797,13 +2797,16 @@ function chatRooms(current) {
     const last = app.messages?.at(-1);
     const preview = last ? (last.from === role ? "คุณ: " : "") + (last.text || (last.photo ? "ส่งรูปภาพ" : "")) : "ยังไม่มีข้อความ";
     const statusText = last && last.from === role ? (last.status === "sending" ? "กำลังส่ง..." : "อ่านแล้ว") : "";
+    const roomKey = app.student + "::" + (app.employer || jobBy(app.job)?.employer || "");
+    const unread = Boolean(last && last.from !== role && (Date.parse(last.at) || 0) > (Date.parse(state.chatReads?.[roomKey] || "") || 0));
     const isCurrent = current && (current.id === app.id || ((current.employer || jobBy(current.job)?.employer) === (app.employer || jobBy(app.job)?.employer) && current.student === app.student));
-    return '<button type="button" class="chat-room" data-action="chat" data-id="' + html(app.id) +
+    return '<button type="button" class="chat-room' + (unread ? ' is-unread' : '') + '" data-action="chat" data-id="' + html(app.id) +
       '" data-room-search="' + html(String(peer.name || "").toLowerCase()) + '"' + (isCurrent ? ' aria-current="true"' : '') +
       '>' + chatAvatar(peer) + '<span class="chat-room-copy"><strong>' + html(peer.name) +
       '</strong><span class="chat-room-meta-row"><small class="chat-room-preview">' + html(preview) + '</small>' +
+      (unread ? '<small class="chat-room-new">ยังไม่ได้อ่าน</small>' : '') +
       (statusText ? '<small class="chat-room-status' + (statusText === "อ่านแล้ว" ? ' is-read' : '') + '">' + html(statusText) + '</small>' : '') +
-      '</span></span></button>';
+      '</span></span>' + (unread ? '<span class="chat-room-dot" aria-label="ข้อความที่ยังไม่ได้อ่าน"></span>' : '') + '</button>';
   }).join("");
 }
 
