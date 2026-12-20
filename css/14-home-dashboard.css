@@ -97,3 +97,12 @@
   body[data-page="home"] .chat-fab{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
   body[data-page="home"] .chat-pop{bottom:calc(24px + 54px + 10px + env(safe-area-inset-bottom,0px))}
 }
+
+/* Coming-soon page (Happy Life / student wellbeing) */
+.wb-soon{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin:8px 0 24px;padding:28px 20px 26px;border-radius:24px;background:linear-gradient(180deg,#FFF3E2,#fff);border:1px solid #F6E6D2;box-shadow:0 8px 22px rgb(150 100 40/.10)}
+.wb-soon img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 8px 12px rgb(120 70 20/.16))}
+.wb-chip{display:inline-block;padding:5px 14px;border-radius:999px;background:#FFE2C2;color:#B4540C;font-size:.85rem;font-weight:800}
+.wb-soon h1{margin:2px 0 0;font-size:1.5rem;line-height:1.25;font-weight:900;color:#2a2118}
+.wb-soon h1 small{display:block;margin-top:2px;font-size:.95rem;font-weight:700;color:#6b5a48}
+.wb-soon p{margin:0 0 8px;color:#4a3a2a;line-height:1.6}
+.hm-tile strong{white-space:nowrap}

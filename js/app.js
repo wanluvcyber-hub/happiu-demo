@@ -651,7 +651,7 @@ function jobArtKind(job) {
 }
 
 const phoneLabels = {
-  student:{home:"หน้าแรก", jobs:"หางาน", tutors:"Happy Life", schedule:"ตารางเรียน/งาน", applications:"ใบสมัคร", work:"รายได้", chat:"แชท", profile:"โปรไฟล์"},
+  student:{home:"หน้าแรก", jobs:"หางาน", tutors:"Happy Life", schedule:"ตารางเรียน/งาน", applications:"ใบสมัคร", work:"รายได้", wellbeing:"สุขภาวะ", chat:"แชท", profile:"โปรไฟล์"},
   employer:{home:"ประกาศ", applications:"ผู้สมัคร", chat:"แชท", work:"ชั่วโมง", reports:"ชี้แจง", profile:"ผู้จ้าง"},
   admin:{home:"ภาพรวม", jobs:"ประกาศ", profile:"ผู้จ้าง", reports:"ร้องเรียน"}
 };
@@ -660,7 +660,7 @@ const phoneLabels = {
 // phone parent tab and are reached from in-page segments or the ฉัน page.
 const studentDesktopOnly = new Set(["reports","chat","applications","tutors"]);
 const studentPhoneParent = {reports:"profile", chat:"profile", applications:"work", tutors:"jobs"};
-const studentPhoneGlyph = {home:"home", jobs:"briefcase", schedule:"calendar", work:"wallet", tutors:"heart", profile:"person"};
+const studentPhoneGlyph = {home:"home", jobs:"briefcase", schedule:"calendar", work:"wallet", wellbeing:"heart", tutors:"heart", profile:"person"};
 const employerDesktopOnly = new Set(["reports"]);
 const employerPhoneParent = {reports:"profile"};
 function studentNavItems() {
@@ -1363,9 +1363,9 @@ function homeDashboard(student, ranked, openJobs) {
   const tilesHtml = '<nav class="hm-grid" aria-label="เมนูหลัก">' +
     '<button type="button" class="hm-tile" data-route="jobs">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#E8962E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="21" cy="21" r="11"/><path d="m30 30 10 10"/><path d="M16 21a5 5 0 0 1 5-5"/></svg>' + '<strong>ค้นหางาน</strong><small>(Job Finder)</small></button>' +
     '<button type="button" class="hm-tile" data-action="ai-match">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#6F6BC8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="10" width="28" height="28" rx="5"/><path d="M6 19h4M6 29h4M38 19h4M38 29h4M19 6v4M29 6v4M19 38v4M29 38v4"/><path d="M17 31l3.5-11 3.5 11M18.2 27.5h4.6M29 20v11"/></svg>' + '<strong>AI แนะนำงาน</strong><small>(Matching)</small></button>' +
-    '<button type="button" class="hm-tile" data-route="schedule">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#E8A92E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="10" width="34" height="30" rx="5"/><path d="M7 19h34M16 6v7M32 6v7"/><path d="m24 24 2 4 4.4.6-3.2 3 .8 4.4-4-2.2-4 2.2.8-4.4-3.2-3 4.4-.6Z"/></svg>' + '<strong>จัดตารางเรียน-งาน</strong><small>(Schedule)</small></button>' +
+    '<button type="button" class="hm-tile" data-route="schedule">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#E8A92E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="10" width="34" height="30" rx="5"/><path d="M7 19h34M16 6v7M32 6v7"/><path d="m24 24 2 4 4.4.6-3.2 3 .8 4.4-4-2.2-4 2.2.8-4.4-3.2-3 4.4-.6Z"/></svg>' + '<strong>ตารางเรียน/งาน</strong><small>(Schedule)</small></button>' +
     '<button type="button" class="hm-tile" data-route="work">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#E8A92E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="22" cy="16" rx="12" ry="5"/><path d="M10 16v8c0 2.8 5.4 5 12 5s12-2.2 12-5v-8"/><path d="M10 24v8c0 2.8 5.4 5 12 5 3 0 5.800-.5 8-1.300"/><path d="M34 33v4M30 35h8"/></svg>' + '<strong>ติดตามรายได้</strong><small>(Income)</small></button>' +
-    '<button type="button" class="hm-tile" data-route="tutors">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#EE6FA0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 41S7 31 7 19.500A8.500 8.500 0 0 1 24 15a8.500 8.500 0 0 1 17 4.500C41 31 24 41 24 41Z"/></svg>' + '<strong>สุขภาวะนิสิต</strong><small>(Happy Life)</small></button>' +
+    '<button type="button" class="hm-tile" data-route="wellbeing">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#EE6FA0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 41S7 31 7 19.500A8.500 8.500 0 0 1 24 15a8.500 8.500 0 0 1 17 4.500C41 31 24 41 24 41Z"/></svg>' + '<strong>สุขภาวะนิสิต</strong><small>(Happy Life)</small></button>' +
     '<button type="button" class="hm-tile" data-route="profile">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#9B7BD8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 41c1.500-8 8-12 16-12s14.500 4 16 12"/></svg>' + '<strong>โปรไฟล์</strong><small>(Profile)</small></button>' +
     '</nav>';
   const ai = '<button type="button" class="hm-ai" data-action="ai-match"' + (aiMatching ? ' disabled' : '') + '><img src="img/mascot/elephant-think.webp" alt="" width="64" height="64" loading="lazy">' +
@@ -3262,8 +3262,15 @@ function deleteAccountSection() {
       "ลบบัญชีถาวร") +
   '</details>';
 }
+function wellbeingPage() {
+  return '<div class="back"><button type="button" class="text-button" data-route="home">← กลับหน้าแรก</button></div>' +
+    '<section class="wb-soon" aria-labelledby="wb-title"><img src="img/mascot/elephant-rest.webp" alt="" width="180" height="180" loading="lazy">' +
+    '<span class="wb-chip">กำลังพัฒนา</span><h1 id="wb-title">สุขภาวะนิสิต <small>(Happy Life)</small></h1>' +
+    '<p>ส่วนนี้กำลังอยู่ระหว่างพัฒนา และยังไม่เปิดให้ใช้งาน<br>เราจะแจ้งให้ทราบเมื่อพร้อมให้บริการ</p>' +
+    '<button type="button" class="primary" data-route="home">กลับหน้าแรก</button></section>';
+}
 const pages = {
-  student:{landing,home:studentHome, jobs:studentHome, detail, login, apply, schedule:studentSchedule, applications:studentApps, offer, chat:chatPage, work:studentWork, reports:studentReports, report:reportForm, profile:profileForm, privacy:privacyPage,
+  student:{wellbeing:wellbeingPage,landing,home:studentHome, jobs:studentHome, detail, login, apply, schedule:studentSchedule, applications:studentApps, offer, chat:chatPage, work:studentWork, reports:studentReports, report:reportForm, profile:profileForm, privacy:privacyPage,
     "application-sent":applicationSent,"recommendation-setup":recommendationSetup},
   employer:{home:employerHome, editor, applications:employerApps, chat:chatPage, work:employerWork, reports:employerReports, profile:employerProfile, privacy:privacyPage},
   admin:{home:adminDashboard, jobs:adminJobs, profile:adminEmployers, reports:adminReports, privacy:privacyPage}
