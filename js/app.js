@@ -551,8 +551,11 @@ function showRouteSkeleton() {
   main.setAttribute("aria-busy", "true");
   skeletonShownAt = Date.now();
 }
+let chatReturn = null; // where the user came from before opening chat
 function go(next, params = {}, options = {}) {
   const prevPage = page;
+  const prevSelected = selected;
+  if (next === "chat" && prevPage !== "chat" && prevPage && prevPage !== "login") chatReturn = { page: prevPage, params: prevSelected || {} };
   const { syncHash = true, replaceHash = false } = options;
   chatNavOpen = false;
   if (filterSheetOpen) { filterSheetOpen = false; document.body.classList.remove("filter-sheet-open"); }
@@ -723,7 +726,76 @@ function placeNavSlider(nav, instant = false) {
   if (instant || first) { void navSlider.offsetWidth; navSlider.style.transition = ""; }
 }
 if (typeof window !== "undefined") window.addEventListener("resize", () => { const nav = document.querySelector("#nav"); if (nav) placeNavSlider(nav, true); });
+// ---- Floating chat button (bottom left) with animated notification badge ----
+let chatFab = null, chatFabCount = 0;
+function updateChatFab() {
+  const allowed = state.signedIn && Boolean(pages[role]?.chat) && !["chat","login","landing"].includes(page);
+  if (!allowed) { if (chatFab) chatFab.hidden = true; closeChatPop(true); return; }
+  if (!chatFab) {
+    chatFab = document.createElement("button");
+    chatFab.type = "button"; chatFab.className = "chat-fab"; chatFab.setAttribute("aria-haspopup","dialog"); chatFab.setAttribute("aria-expanded","false");
+    chatFab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="chat-fab-badge t-notif-badge" aria-hidden="true"></span>';
+    document.body.appendChild(chatFab);
+  }
+  chatFab.hidden = false;
+  if (chatPop?.classList.contains("is-open")) fillChatPop();
+  const count = chatAwaitingReply();
+  const badge = chatFab.querySelector(".chat-fab-badge");
+  chatFab.setAttribute("aria-label", count ? "ไปที่แชท มีข้อความใหม่ " + count + " ห้อง" : "ไปที่แชท");
+  if (count !== chatFabCount) {
+    if (count > 0) {
+      badge.textContent = count > 9 ? "9+" : String(count);
+      badge.classList.remove("is-out"); badge.classList.add("is-on");
+      if (count > chatFabCount) {
+        badge.classList.remove("is-pop"); void badge.offsetWidth; badge.classList.add("is-pop");
+        chatFab.classList.remove("is-ring"); void chatFab.offsetWidth; chatFab.classList.add("is-ring");
+      }
+    } else {
+      badge.classList.remove("is-on", "is-pop"); badge.classList.add("is-out");
+    }
+    chatFabCount = count;
+  }
+}
+// Popup window that morphs out of the chat button (dropdown-menu-morph style)
+let chatPop = null, chatPopTimer = null;
+function fillChatPop() {
+  if (!chatPop) return;
+  const rooms = chatRooms(null);
+  chatPop.querySelector(".chat-pop-body").innerHTML = rooms || '<p class="chat-pop-empty">ยังไม่มีห้องสนทนา<br><small>เมื่อมีการสมัครงาน ห้องแชทกับร้านจะขึ้นที่นี่</small></p>';
+}
+function openChatPop() {
+  if (!chatFab) return;
+  clearTimeout(chatPopTimer);
+  if (!chatPop) {
+    chatPop = document.createElement("div");
+    chatPop.className = "chat-pop"; chatPop.setAttribute("role","dialog"); chatPop.setAttribute("aria-label","แชท");
+    chatPop.innerHTML = '<div class="chat-pop-head"><strong>ห้องสนทนา</strong><button type="button" class="chat-pop-all" data-route="chat">เปิดแชททั้งหมด</button></div><div class="chat-pop-body"></div>';
+    document.body.appendChild(chatPop);
+  }
+  fillChatPop();
+  chatPop.classList.remove("is-closing");
+  void chatPop.offsetWidth;
+  chatPop.classList.add("is-open");
+  chatFab.setAttribute("aria-expanded","true"); chatFab.classList.add("is-open");
+}
+function closeChatPop(instant) {
+  if (!chatPop || !chatPop.classList.contains("is-open")) return;
+  chatPop.classList.remove("is-open");
+  chatFab?.setAttribute("aria-expanded","false"); chatFab?.classList.remove("is-open");
+  if (instant) return;
+  chatPop.classList.add("is-closing");
+  chatPopTimer = setTimeout(() => chatPop?.classList.remove("is-closing"), 220);
+}
+document.addEventListener("click", event => {
+  const fab = event.target.closest?.(".chat-fab");
+  if (fab) { chatPop?.classList.contains("is-open") ? closeChatPop() : openChatPop(); return; }
+  if (!chatPop?.classList.contains("is-open")) return;
+  if (event.target.closest(".chat-pop-all, .chat-pop .chat-room")) { closeChatPop(); return; }
+  if (!event.target.closest(".chat-pop")) closeChatPop();
+});
+document.addEventListener("keydown", event => { if (event.key === "Escape" && chatPop?.classList.contains("is-open")) { closeChatPop(); chatFab?.focus(); } });
 function mainNav() {
+  updateChatFab();
   const atLogin = page === "login";
   const atLanding = page === "landing";
   const atChat = page === "chat";
@@ -1215,9 +1287,9 @@ function jobListCard(job, match, aiPick, isFav) {
     '<div class="jl-thumb" aria-hidden="true">' + (photo || (art ? '<img src="' + art + '" alt="">' : icon("briefcase"))) +
     (aiPick ? '<span class="jl-ai">' + icon("check") + 'แนะนำโดย AI</span>' : '') + '</div>' +
     '<div class="jl-body"><h3>' + button(job.title,"detail","job-title",job.id) + '</h3>' +
-    '<p class="jl-meta">' + icon(employer.type === "campus" ? "campus" : "briefcase") + html(employer.name) + (job.kind === "online" ? "" : '') + '</p>' +
-    '<p class="jl-meta jl-loc' + (job.kind === "online" ? " is-online" : "") + '">' + icon("pin") + html(job.kind === "online" ? "ทำงานออนไลน์" : (job.location || "")) + '</p>' +
-    (shift ? '<p class="jl-meta">' + icon("calendar") + timeResponsive(shift) + '</p>' : '') +
+    '<p class="jl-meta">' + icon(employer.type === "campus" ? "campus" : "briefcase") + '<span class="jl-txt">' + html(employer.name) + '</span>' + (job.kind === "online" ? "" : '') + '</p>' +
+    '<p class="jl-meta jl-loc' + (job.kind === "online" ? " is-online" : "") + '">' + icon("pin") + '<span class="jl-txt">' + html(job.kind === "online" ? "ทำงานออนไลน์" : (job.location || "")) + '</span></p>' +
+    (shift ? '<p class="jl-meta">' + icon("calendar") + '<span class="jl-txt">' + timeResponsive(shift) + '</span></p>' : '') +
     '<p class="jl-pay">' + icon("wallet") + html(payText) + '</p></div>' +
     '<span class="jl-type is-' + typeKey + '">' + html(jobTypeFilterLabels[typeKey]) + '</span>' +
     '<button type="button" class="jl-heart" data-action="toggle-fav-job" data-id="' + html(job.id) + '" aria-pressed="' + Boolean(isFav) +
@@ -1561,7 +1633,7 @@ function detail() {
       '</div>' +
       '<div class="jdb-cta">' + next + '</div>' +
     '</section>';
-  return '<div class="back">' + navButton("กลับไปหางาน","jobs","text-button") + '</div>' + header(job.title,employer.name) +
+  return '<div class="back back-float-host"><button type="button" class="text-button back-float" data-route="jobs" aria-label="กลับไปหางาน"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span class="back-label">กลับไปหางาน</span></button></div>' + header(job.title,employer.name) +
     summaryBar +
     '<div class="two job-detail"><div class="job-detail-main">' +
     (photo ? '<div class="job-detail-photo" aria-hidden="true">' + photo + '</div>' : '') +
@@ -2086,6 +2158,15 @@ const sessionStatusLabels = {
 };
 
 // รายได้: big total card + 3 rows + list of jobs I took with amount and paid / unpaid state
+// Headline amount: big digits, abbreviated unit (k / M) and "บาท" in small, lighter type.
+function bigMoney(value) {
+  const n = Math.max(0, Math.round(Number(value) || 0));
+  const trim = x => String(Math.round(x * 10) / 10).replace(/\.0$/, "");
+  let digits = n.toLocaleString("en-US"), unit = "";
+  if (n >= 1000000) { digits = trim(n / 1000000); unit = "M"; }
+  else if (n >= 1000) { digits = trim(n / 1000); unit = "k"; }
+  return '<span class="inc-digits">' + html(digits) + '</span>' + (unit ? '<span class="inc-unit">' + unit + '</span>' : "") + '<span class="inc-unit inc-baht">บาท</span>';
+}
 function incomeSummary(myApps, allSessions) {
   const done = allSessions.filter(({ ws }) => ws.status !== "checked_in");
   const sum = list => list.reduce((total, { ws }) => total + Number(ws.amount || 0), 0);
@@ -2110,7 +2191,7 @@ function incomeSummary(myApps, allSessions) {
       '<span class="inc-state is-' + state_[0] + '">' + state_[1] + '</span><b class="t-number-pop-in" style="--t-i:' + (idx + 4) + '">' + html(currency(amount)) + '</b></li>';
   }).join("");
   return '<section class="inc-summary" aria-label="สรุปรายได้"><div class="inc-top">' +
-    '<div class="inc-total"><span>รายได้รวม</span><strong class="t-number-pop-in" style="--t-i:0">' + html(currency(jobPay + extra)) + '</strong></div>' +
+    '<div class="inc-total"><span>รายได้รวม</span><strong class="t-number-pop-in" style="--t-i:0" aria-label="' + html(currency(jobPay + extra)) + '">' + bigMoney(jobPay + extra) + '</strong></div>' +
     '<ul class="inc-rows">' + rows + '</ul></div>' +
     '<div class="inc-list"><h2>' + icon("list") + 'งานที่รับ</h2>' +
     (jobRows ? '<ul>' + jobRows + '</ul>' : '<p class="helper">ยังไม่มีงานที่รับ เมื่อผู้จ้างรับเข้าทำงานแล้วจะแสดงที่นี่</p>') + '</div></section>';
@@ -2843,7 +2924,7 @@ function chatPage() {
       app = fallback;
       selected.app = fallback.id;
     } else {
-      return header("ข้อความแชท") + empty("ยังไม่มีห้องสนทนา","เมื่อมีการสมัครงาน ห้องแชทกับร้านหรือผู้สมัครจะแสดงที่นี่",navButton(role === "employer" ? "ดูผู้สมัคร" : "ไปหางาน", role === "employer" ? "applications" : "jobs","primary"));
+      return header("ข้อความแชท") + '<button type="button" class="chat-exit" data-action="chat-exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>ออกจากแชท</button>' + empty("ยังไม่มีห้องสนทนา","เมื่อมีการสมัครงาน ห้องแชทกับร้านหรือผู้สมัครจะแสดงที่นี่",navButton(role === "employer" ? "ดูผู้สมัคร" : "ไปหางาน", role === "employer" ? "applications" : "jobs","primary"));
     }
   }
   const job = jobBy(app.job);
@@ -2878,6 +2959,7 @@ function chatPage() {
   return (selected.submitted ? callout("ส่งใบสมัครแล้ว คุยกับผู้จ้างเพื่อตกลงเวลาทำงานได้ที่นี่","good") : "") +
     '<div class="chat-shell is-mobile-' + mobileChatView + '">' +
       '<aside class="chat-rooms-pane" aria-label="รายชื่อห้องแชท">' +
+        '<button type="button" class="chat-exit" data-action="chat-exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>ออกจากแชท</button>' +
         '<div class="chat-title-label">' + chatGlyph + '<strong>ห้องสนทนา</strong></div>' +
         '<label class="chat-room-search">' + icon("search") +
         '<input type="search" data-chat-search aria-label="ค้นหาชื่อร้านหรือผู้ติดต่อ" placeholder="' + (role === "employer" ? "ค้นหาชื่อนิสิต..." : "ค้นหาชื่อร้าน...") + '"></label>' +
@@ -3247,6 +3329,48 @@ function mountSegmentSlider() {
   if (from !== idx) requestAnimationFrame(() => place(idx)); else place(idx);
   lastSeg = { key, idx };
 }
+// Generic sliding indicator for horizontal option groups (auth tabs, day strip, schedule tabs).
+const slideState = {};
+function mountSlidingGroups() {
+  main.querySelectorAll(".auth-mode-tabs, .tt2d-u-tabs, .agenda-strip, .tt2d-mob-daybar").forEach(group => {
+    if (group.querySelector(":scope > .slide-ind")) return;
+    const btns = [...group.querySelectorAll(":scope > button")];
+    const idx = btns.findIndex(btn => btn.getAttribute("aria-pressed") === "true");
+    if (btns.length < 2 || idx < 0) return;
+    const cs = getComputedStyle(btns[idx]);
+    const hasBg = cs.backgroundImage !== "none" || !/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(cs.backgroundColor);
+    const line = group.classList.contains("tt2d-u-tabs");
+    if (!hasBg && !line) return;
+    const ind = document.createElement("span");
+    ind.className = "slide-ind"; ind.setAttribute("aria-hidden", "true");
+    if (line) { ind.classList.add("is-line"); }
+    else {
+      ind.style.backgroundColor = cs.backgroundColor; ind.style.backgroundImage = cs.backgroundImage;
+      ind.style.boxShadow = cs.boxShadow; ind.style.borderRadius = cs.borderRadius;
+      ind.style.border = cs.borderTopWidth + " " + cs.borderTopStyle + " " + cs.borderTopColor;
+    }
+    group.classList.add("has-slide"); group.prepend(ind);
+    const key = group.className.replace(/\s*has-slide/, "") + "|" + btns.map(btn => btn.dataset.id || btn.textContent.trim()).join(",");
+    const place = i => {
+      const btn = btns[i];
+      if (line) {
+        ind.style.width = Math.max(0, btn.offsetWidth - 20) + "px"; ind.style.height = "3px";
+        ind.style.transform = "translate(" + (btn.offsetLeft + 10) + "px," + (btn.offsetTop + btn.offsetHeight - 3) + "px)";
+      } else {
+        ind.style.width = btn.offsetWidth + "px"; ind.style.height = btn.offsetHeight + "px";
+        ind.style.transform = "translate(" + btn.offsetLeft + "px," + btn.offsetTop + "px)";
+      }
+    };
+    const from = slideState[key] ?? idx;
+    ind.style.transition = "none"; place(from); void ind.offsetWidth; ind.style.transition = "";
+    if (from !== idx) requestAnimationFrame(() => place(idx)); else place(idx);
+    slideState[key] = idx;
+    if (group.scrollWidth > group.clientWidth + 2) {
+      const btn = btns[idx];
+      group.scrollTo({ left: btn.offsetLeft - (group.clientWidth - btn.offsetWidth) / 2, behavior: from === idx ? "auto" : "smooth" });
+    }
+  });
+}
 function render(focus) {
   clearTimeout(routeSkelTimer);
   main.removeAttribute("aria-busy");
@@ -3266,6 +3390,7 @@ function render(focus) {
     head ? head.insertAdjacentHTML("afterend", segHtml) : main.insertAdjacentHTML("afterbegin", segHtml);
   }
   mountSegmentSlider();
+  mountSlidingGroups();
   const pageHeading = main.querySelector("h1")?.textContent?.trim();
   document.title = pageHeading ? `${pageHeading} | HappiU` : "HappiU | งานพาร์ตไทม์สำหรับนิสิต มน.";
   stopLandingCarousel = attachLandingCarousel(main.querySelector("#landing-jobs-track"));
@@ -4256,6 +4381,11 @@ const operations = {
       go("chat",{app:id});
     }
   },
+  "chat-exit"() {
+    const back = chatReturn && chatReturn.page !== "chat" ? chatReturn : null;
+    chatReturn = null;
+    go(back ? back.page : "home", back ? back.params : {});
+  },
   "chat-back"() {
     mobileChatView = "list";
     render(false);
@@ -5064,4 +5194,142 @@ bootstrapFromBackend();
     if(event.key !== "Escape") return;
     wraps().forEach(w => { if(w.querySelector(".jl-menu.is-open")){ setOpen(w, false); w.querySelector(".jl-sort")?.focus(); } });
   });
+})();
+
+// ---- Dropdown animation for every <select> (native list replaced by the scale+fade menu; the <select> stays the source of truth) ----
+(function(){
+  const closeMs = 150;
+  let cur = null; // { select, menu, onAway }
+  const eligible = el => el && el.tagName === "SELECT" && !el.multiple && !el.disabled && !el.hasAttribute("data-native") && !(el.size > 1);
+  function closeMenu(restoreFocus){
+    if(!cur) return;
+    const { select, menu, onAway } = cur; cur = null;
+    window.removeEventListener("scroll", onAway, true); window.removeEventListener("resize", onAway);
+    select.removeAttribute("aria-expanded");
+    menu.classList.remove("is-open"); menu.classList.add("is-closing");
+    setTimeout(() => menu.remove(), closeMs);
+    if(restoreFocus && select.isConnected) select.focus({ preventScroll: true });
+  }
+  function openMenu(select){
+    if(cur && cur.select === select){ closeMenu(true); return; }
+    closeMenu(false);
+    const opts = [...select.options];
+    const menu = document.createElement("div");
+    menu.className = "t-dropdown jl-menu t-select-menu";
+    menu.setAttribute("role","listbox");
+    menu.setAttribute("aria-label", select.getAttribute("aria-label") || select.name || "ตัวเลือก");
+    opts.forEach((opt, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "jl-menu-item" + (opt.selected ? " is-selected" : "");
+      b.setAttribute("role","option"); b.setAttribute("aria-selected", String(opt.selected));
+      b.dataset.index = String(i); b.disabled = opt.disabled;
+      b.innerHTML = '<span class="label"></span>' + (opt.selected ? '<svg class="jl-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : "");
+      b.firstChild.textContent = opt.textContent;
+      menu.appendChild(b);
+    });
+    document.body.appendChild(menu);
+    const anchor = select.closest(".jl-pill") || select;
+    const r = anchor.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    menu.style.position = "fixed"; menu.style.right = "auto"; menu.style.minWidth = Math.max(r.width, 180) + "px";
+    menu.style.maxWidth = (vw - 16) + "px";
+    const below = vh - r.bottom - 16, above = r.top - 16;
+    const flip = below < 200 && above > below;
+    menu.style.maxHeight = Math.max(140, Math.min(340, flip ? above : below)) + "px"; menu.style.overflowY = "auto";
+    const w = menu.offsetWidth;
+    menu.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + "px";
+    if(flip){ menu.style.bottom = (vh - r.top + 8) + "px"; menu.style.top = "auto"; menu.dataset.origin = "bottom-left"; }
+    else { menu.style.top = (r.bottom + 8) + "px"; menu.dataset.origin = "top-left"; }
+    const onAway = event => { if(!event || !event.target || !menu.contains(event.target)) closeMenu(false); };
+    window.addEventListener("scroll", onAway, true); window.addEventListener("resize", onAway);
+    cur = { select, menu, onAway };
+    select.setAttribute("aria-expanded","true");
+    requestAnimationFrame(() => { menu.classList.add("is-open"); (menu.querySelector(".is-selected") || menu.firstElementChild)?.scrollIntoView({ block: "nearest" }); });
+  }
+  function choose(index){
+    if(!cur) return;
+    const { select } = cur; const opt = select.options[index];
+    closeMenu(false);
+    if(!opt || opt.disabled) return;
+    if(select.selectedIndex !== index){
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if(select.isConnected) select.focus({ preventScroll: true });
+  }
+  document.addEventListener("mousedown", event => {
+    const sel = event.target.closest && event.target.closest("select");
+    if(eligible(sel)){ event.preventDefault(); sel.focus({ preventScroll: true }); }
+  }, true);
+  document.addEventListener("click", event => {
+    const sel = event.target.closest && event.target.closest("select");
+    if(eligible(sel)){ event.preventDefault(); event.stopPropagation(); openMenu(sel); return; }
+    const item = event.target.closest && event.target.closest(".t-select-menu .jl-menu-item");
+    if(item){ event.stopPropagation(); choose(Number(item.dataset.index)); return; }
+    if(cur && !event.target.closest(".t-select-menu")) closeMenu(false);
+  }, true);
+  document.addEventListener("keydown", event => {
+    if(cur){
+      const items = [...cur.menu.querySelectorAll(".jl-menu-item:not(:disabled)")];
+      const at = items.indexOf(document.activeElement);
+      if(event.key === "Escape"){ event.preventDefault(); event.stopPropagation(); closeMenu(true); return; }
+      if(["ArrowDown","ArrowUp","Home","End"].includes(event.key)){
+        event.preventDefault();
+        const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1
+          : event.key === "ArrowDown" ? (at < 0 ? 0 : Math.min(items.length - 1, at + 1)) : (at < 0 ? items.length - 1 : Math.max(0, at - 1));
+        items[next]?.focus(); return;
+      }
+      if(event.key === "Tab"){ closeMenu(false); }
+      return;
+    }
+    const sel = document.activeElement;
+    if(eligible(sel) && (event.key === " " || event.key === "Enter" || (event.altKey && event.key === "ArrowDown"))){
+      event.preventDefault(); openMenu(sel);
+      requestAnimationFrame(() => (cur?.menu.querySelector(".is-selected") || cur?.menu.firstElementChild)?.focus());
+    }
+  }, true);
+})();
+
+// ---- Card resize: cards glide (FLIP) to their new size/position when the window crosses mobile <-> desktop layouts ----
+(function(){
+  const SEL = ".jl-card, .hp-card, .job-card, .tutor-card";
+  const DUR = 380, EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let snap = new Map();
+  const rectOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
+  const take = () => { snap = new Map(); document.querySelectorAll(SEL).forEach(el => snap.set(el, rectOf(el))); };
+  let scrollTimer = null;
+  addEventListener("scroll", () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(take, 150); }, { passive: true });
+  addEventListener("resize", () => {
+    const els = [...document.querySelectorAll(SEL)];
+    els.forEach(el => el.getAnimations().forEach(an => an.cancel()));
+    const play = !reduce.matches && els.length <= 80;
+    for (const el of els) {
+      const now = rectOf(el), old = snap.get(el);
+      if (!play || !old || !now.w || !now.h) continue;
+      const dx = old.x - now.x, dy = old.y - now.y, sx = old.w / now.w, sy = old.h / now.h;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < .01 && Math.abs(sy - 1) < .01) continue;
+      el.style.transformOrigin = "top left";
+      el.animate([{ transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")" }, { transform: "none" }], { duration: DUR, easing: EASE });
+    }
+    take();
+  });
+  // Re-snapshot after every render so the next resize starts from the real layout.
+
+  new MutationObserver(() => { clearTimeout(scrollTimer); scrollTimer = setTimeout(take, 120); })
+    .observe(document.getElementById("main") || document.body, { childList: true });
+  take();
+})();
+
+// ---- Back link: left-aligned at the top; once the page scrolls it collapses into a floating arrow at the top right ----
+(function(){
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const host = document.querySelector(".back-float-host");
+    if (host) host.classList.toggle("is-floating", scrollY > 90);
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  new MutationObserver(update).observe(document.getElementById("main") || document.body, { childList: true });
 })();

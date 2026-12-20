@@ -105,3 +105,139 @@
 .t-dropdown.is-open{transform:scale(1);opacity:1;pointer-events:auto}
 .t-dropdown.is-closing{transform:scale(.99);opacity:0;pointer-events:none;transition:transform 150ms cubic-bezier(.22,1,.36,1),opacity 150ms cubic-bezier(.22,1,.36,1)}
 @media (prefers-reduced-motion:reduce){.t-dropdown,.jl-sort,.jl-menu-item{transition:none!important}.jl-sort:active,.jl-menu-item:active{transform:none}}
+.t-select-menu{z-index:3000}
+
+/* Phone: jobs / tutors / income / schedule banners share one height (no layer spill) */
+@media (max-width:699px){
+  body[data-role="student"] :is(.pagehead[data-page="tutors"], .pagehead[data-page="work"], .pagehead[data-page="schedule"], .jf-banner){
+    box-sizing:border-box; height:152px; min-height:152px; max-height:152px; overflow:hidden;
+    border-radius:22px; margin:0 0 12px;
+  }
+  body[data-role="student"] :is(.pagehead[data-page="tutors"], .pagehead[data-page="work"], .pagehead[data-page="schedule"]){
+    padding:18px; display:flex !important; align-items:center; gap:12px;
+  }
+  body[data-role="student"] :is(.pagehead[data-page="work"], .pagehead[data-page="schedule"]) .banner-mini-stat{display:none}
+  body[data-role="student"] :is(.pagehead[data-page="work"], .pagehead[data-page="schedule"]) .pagehead-main{min-width:0}
+  body[data-role="student"] .pagehead[data-page="tutors"] .pagehead-main{min-width:0}
+}
+@media (max-width:699px){
+  body[data-role="student"] :is(.pagehead[data-page="work"], .pagehead[data-page="schedule"]){
+    padding:18px !important; position:relative;
+    background:linear-gradient(135deg,var(--bg1,#fff) 0%,var(--bg2,#eef) 60%,var(--bg3,#ddf) 100%) !important;
+    border:1px solid var(--bg3,#dde) !important;
+  }
+}
+@media (max-width:699px){
+  html body[data-role="student"] main .pagehead.pagehead[data-page="work"],
+  html body[data-role="student"] main .pagehead.pagehead[data-page="schedule"]{
+    padding:18px !important; margin-bottom:12px !important;
+    background:linear-gradient(135deg,var(--bg1,#fff) 0%,var(--bg2,#eef) 60%,var(--bg3,#ddf) 100%) !important;
+    border:1px solid var(--bg3,#dde) !important;
+  }
+}
+
+/* one line per row, overflow -> ... */
+.jl-meta{white-space:nowrap;overflow:hidden}
+.jl-meta .jl-txt{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jl-body h3{overflow:hidden}
+.jl-body h3 .job-title{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Applications banner joins the same fixed-height family (phone) */
+@media (max-width:699px){
+  html body[data-role="student"] main .pagehead.pagehead[data-page="applications"]{
+    box-sizing:border-box; height:152px; min-height:152px; max-height:152px; overflow:hidden;
+    border-radius:22px; margin:0 0 12px !important; padding:18px !important;
+    display:flex !important; align-items:center; gap:12px;
+    background:linear-gradient(135deg,var(--bg1,#fffaf4) 0%,var(--bg2,#ffefdc) 60%,var(--bg3,#ffd9b0) 100%) !important;
+    border:1px solid var(--bg3,#f6dfc6) !important;
+  }
+  html body[data-role="student"] main .pagehead[data-page="applications"] .banner-mini-stat{display:none}
+  html body[data-role="student"] main .pagehead[data-page="applications"] .pagehead-main{min-width:0}
+}
+
+/* Back link: left aligned; floats as an arrow (top right) after scrolling */
+.back-float-host{min-height:44px;display:flex;justify-content:flex-start;align-items:center}
+.back-float{display:inline-flex;align-items:center;gap:6px;padding:0 !important;margin:0;justify-self:start;text-align:left;
+  color:#C2570C;font-weight:700;background:transparent;border:0;box-shadow:none;min-height:44px;
+  transition:background-color .25s cubic-bezier(.22,1,.36,1),box-shadow .25s cubic-bezier(.22,1,.36,1),transform .25s cubic-bezier(.22,1,.36,1)}
+.back-float svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.back-label{display:inline-block;overflow:hidden;white-space:nowrap;max-width:12em;opacity:1;transition:max-width .3s cubic-bezier(.22,1,.36,1),opacity .2s ease}
+.back-float-host.is-floating .back-float{position:fixed;top:68px;right:14px;z-index:60;width:46px;height:46px;min-height:46px;justify-content:center;gap:0;border-radius:50%;
+  background:#fff;color:#C2570C;box-shadow:0 6px 18px rgb(46 34 22/.22),0 0 0 1px rgb(0 0 0/.06)}
+.back-float-host.is-floating .back-float:active{transform:scale(.94)}
+.back-float-host.is-floating .back-label{max-width:0;opacity:0}
+@media (prefers-reduced-motion:reduce){.back-float,.back-label{transition:none}}
+
+/* Job detail header: a little more height so the employer line is not clipped */
+@media (max-width:699px){
+  html body[data-page="detail"] main .pagehead.pagehead{
+    min-height:96px !important; padding:6px 0 16px !important; overflow:visible !important; margin-bottom:12px !important;
+  }
+  html body[data-page="detail"] .pagehead h1{line-height:1.35 !important}
+  html body[data-page="detail"] .pagehead p{line-height:1.6 !important;padding-top:2px;overflow:visible}
+}
+/* Floating back: arrow + text pill pinned top right */
+.back-float-host.is-floating .back-float{width:auto;height:44px;min-height:44px;padding:0 16px 0 12px !important;gap:6px;border-radius:999px;justify-content:center}
+.back-float-host.is-floating .back-label{max-width:12em;opacity:1}
+/* Back link: right aligned at the top; collapses to an arrow-only circle (top right) after scrolling */
+.back-float-host{justify-content:flex-end}
+.back-float{justify-self:end;text-align:right}
+.back-float-host.is-floating .back-float{width:46px;height:46px;min-height:46px;padding:0 !important;gap:0;border-radius:50%}
+.back-float-host.is-floating .back-label{max-width:0;opacity:0}
+
+/* Floating chat button + notification badge */
+.chat-fab{position:fixed;left:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:55;width:54px;height:54px;padding:0;border:0;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#F58220,#E2620F);color:#fff;cursor:pointer;
+  box-shadow:0 8px 20px rgb(226 98 15/.38),0 0 0 3px rgb(255 255 255/.9);transition:transform .15s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}
+.chat-fab[hidden]{display:none}
+.chat-fab:active{transform:scale(.94)}
+.chat-fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:900px){.chat-fab{bottom:24px;left:24px}}
+.t-notif-badge{--t-badge-dur:420ms;--t-badge-ease:cubic-bezier(.34,1.56,.64,1);--t-badge-scale:.3;
+  position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#E5484D;color:#fff;
+  font-size:.74rem;font-weight:800;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff;
+  transform:scale(0);opacity:0;pointer-events:none;transition:transform 200ms ease,opacity 160ms ease}
+.t-notif-badge.is-on{transform:scale(1);opacity:1}
+.t-notif-badge.is-pop{animation:t-badge-pop var(--t-badge-dur) var(--t-badge-ease)}
+.t-notif-badge.is-out{transform:scale(0);opacity:0}
+.t-notif-badge.is-pop::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid #E5484D;animation:t-badge-ring 900ms ease-out}
+@keyframes t-badge-pop{0%{transform:scale(var(--t-badge-scale));opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes t-badge-ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.2);opacity:0}}
+.chat-fab.is-ring svg{animation:t-fab-ring 700ms ease-in-out}
+@keyframes t-fab-ring{0%,100%{transform:rotate(0)}15%{transform:rotate(-14deg)}35%{transform:rotate(12deg)}55%{transform:rotate(-8deg)}75%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.t-notif-badge,.t-notif-badge.is-pop,.t-notif-badge.is-pop::after,.chat-fab.is-ring svg{animation:none!important;transition:none!important}}
+
+/* Chat popup morphing out of the floating button */
+.chat-fab.is-open{box-shadow:0 6px 16px rgb(226 98 15/.3),0 0 0 3px rgb(255 255 255/.9)}
+.chat-pop{--t-morph-dur:320ms;--t-morph-ease:cubic-bezier(.22,1,.36,1);
+  position:fixed;left:14px;bottom:calc(96px + 54px + 10px + env(safe-area-inset-bottom,0px));z-index:54;width:min(350px,calc(100vw - 28px));max-height:min(62vh,460px);
+  display:flex;flex-direction:column;overflow:hidden;background:#fff;color:#1f1b16;border-radius:30px;box-shadow:0 18px 48px rgb(46 34 22/.28),0 0 0 1px rgb(0 0 0/.06);
+  transform-origin:bottom left;transform:scale(.18);opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform var(--t-morph-dur) var(--t-morph-ease),opacity 180ms ease,border-radius var(--t-morph-dur) var(--t-morph-ease),visibility 0s linear var(--t-morph-dur)}
+@media (min-width:900px){.chat-pop{bottom:calc(24px + 54px + 10px)}}
+.chat-pop.is-open{transform:scale(1);opacity:1;visibility:visible;pointer-events:auto;border-radius:20px;transition:transform var(--t-morph-dur) var(--t-morph-ease),opacity 180ms ease,border-radius var(--t-morph-dur) var(--t-morph-ease),visibility 0s}
+.chat-pop.is-closing{visibility:visible}
+.chat-pop-head,.chat-pop-body{opacity:0;transform:translateY(6px);transition:opacity 200ms ease,transform 260ms var(--t-morph-ease)}
+.chat-pop.is-open .chat-pop-head,.chat-pop.is-open .chat-pop-body{opacity:1;transform:none;transition-delay:90ms}
+.chat-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 8px}
+.chat-pop-head strong{font-size:1.05rem}
+.chat-pop-all{border:0;background:none;color:#C2570C;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;padding:6px 4px}
+.chat-pop-body{overflow-y:auto;padding:0 8px 10px;display:flex;flex-direction:column;gap:4px}
+.chat-pop-body .chat-room{width:100%}
+.chat-pop-empty{margin:18px 10px 14px;text-align:center;color:#6b645c}
+@media (prefers-reduced-motion:reduce){.chat-pop,.chat-pop-head,.chat-pop-body{transition:none!important}}
+
+.chat-exit{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin:0 0 8px;padding:6px 12px 6px 6px;border:0;border-radius:999px;background:#FFF1E3;color:#C2570C;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;transition:transform .15s cubic-bezier(.22,1,.36,1),background-color .2s ease}
+.chat-exit:hover{background:#FFE6CF}.chat-exit:active{transform:scale(.96)}
+.chat-exit svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* Heart buttons: pressed = fully filled pink heart (the global .icon svg{fill:none} was blocking the fill) */
+.jl-heart,.hp-heart{-webkit-tap-highlight-color:transparent;transition:transform .15s cubic-bezier(.22,1,.36,1)}
+.jl-heart:focus:not(:focus-visible),.hp-heart:focus:not(:focus-visible){outline:none;box-shadow:none}
+.jl-heart:active,.hp-heart:active{transform:scale(.9)}
+.jl-heart[aria-pressed="true"],.hp-heart[aria-pressed="true"]{color:#FF4D8D}
+.jl-heart[aria-pressed="true"] .icon svg,.hp-heart[aria-pressed="true"] .icon svg{fill:#FF4D8D;stroke:#FF4D8D;animation:t-heart-pop .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes t-heart-pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.jl-heart[aria-pressed="true"] .icon svg,.hp-heart[aria-pressed="true"] .icon svg{animation:none}}
+.jl-fav-filter[aria-pressed="true"] .icon svg{fill:#FF4D8D;stroke:#FF4D8D}
+.jl-fav-filter[aria-pressed="true"] .icon{color:#FF4D8D}

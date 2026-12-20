@@ -3276,3 +3276,14 @@ header.mast.is-scrolled .university {
 @media (max-width: 640px) {
   body:not(.at-chat) #nav .nav-link { transition: color .22s ease .14s !important; }
 }
+
+/* Sliding indicator for option groups (one coloured pill glides behind the buttons) */
+.has-slide { position:relative; scroll-snap-type:x proximity; scrollbar-width:none; }
+.has-slide::-webkit-scrollbar { display:none; }
+.has-slide > .slide-ind { position:absolute; left:0; top:0; z-index:0; pointer-events:none; box-sizing:border-box; will-change:transform,width;
+  transition:transform .42s cubic-bezier(.22,1,.36,1), width .42s cubic-bezier(.22,1,.36,1); }
+.has-slide > button { position:relative; z-index:1; transition:color .22s ease .1s; }
+.has-slide > button[aria-pressed="true"] { background:transparent !important; background-image:none !important; box-shadow:none !important; border-color:transparent !important; }
+@media (prefers-reduced-motion:reduce){ .has-slide > .slide-ind { transition:none; } }
+.has-slide > .slide-ind.is-line { background:linear-gradient(90deg,#1A548A,#2D7EC4); border-radius:3px 3px 0 0; }
+.schedule-tabs.tt2d-u-tabs.has-slide .tt2d-u-tab[aria-pressed="true"]::after { display:none !important; }
