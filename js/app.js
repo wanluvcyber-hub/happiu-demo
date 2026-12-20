@@ -5203,15 +5203,18 @@ bootstrapFromBackend();
   const eligible = el => el && el.tagName === "SELECT" && !el.multiple && !el.disabled && !el.hasAttribute("data-native") && !(el.size > 1);
   function closeMenu(restoreFocus){
     if(!cur) return;
-    const { select, menu, onAway } = cur; cur = null;
+    const { select, menu, onAway } = cur; cur = null; lastClosed = { select, at: Date.now() };
     window.removeEventListener("scroll", onAway, true); window.removeEventListener("resize", onAway);
     select.removeAttribute("aria-expanded");
     menu.classList.remove("is-open"); menu.classList.add("is-closing");
     setTimeout(() => menu.remove(), closeMs);
     if(restoreFocus && select.isConnected) select.focus({ preventScroll: true });
   }
+  let lastClosed = { select: null, at: 0 };
   function openMenu(select){
     if(cur && cur.select === select){ closeMenu(true); return; }
+    // A tap on the label closes the open menu first, then re-dispatches a click on the select: treat as a toggle-off.
+    if(lastClosed.select === select && Date.now() - lastClosed.at < 80) return;
     closeMenu(false);
     const opts = [...select.options];
     const menu = document.createElement("div");
@@ -5263,7 +5266,19 @@ bootstrapFromBackend();
     if(eligible(sel)){ event.preventDefault(); sel.focus({ preventScroll: true }); }
   }, true);
   document.addEventListener("click", event => {
-    const sel = event.target.closest && event.target.closest("select");
+    let sel = event.target.closest && event.target.closest("select");
+    // iOS/Android open their own picker on a direct tap of a <select> (preventDefault is ignored), so eligible selects
+    // are pointer-events:none (see CSS) and the tap is resolved here from the label / the select's own box.
+    if(!sel && event.target.closest && !event.target.closest("button,a,input,textarea,.t-select-menu")){
+      const lab = event.target.closest("label");
+      const inLabel = lab && lab.querySelector("select");
+      if(inLabel) return; // the label re-dispatches a click on its select
+      sel = [...document.querySelectorAll("select")].find(s => {
+        if(!eligible(s)) return false;
+        const r = s.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+      }) || null;
+    }
     if(eligible(sel)){ event.preventDefault(); event.stopPropagation(); openMenu(sel); return; }
     const item = event.target.closest && event.target.closest(".t-select-menu .jl-menu-item");
     if(item){ event.stopPropagation(); choose(Number(item.dataset.index)); return; }

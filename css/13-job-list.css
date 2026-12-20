@@ -241,3 +241,6 @@
 @media (prefers-reduced-motion:reduce){.jl-heart[aria-pressed="true"] .icon svg,.hp-heart[aria-pressed="true"] .icon svg{animation:none}}
 .jl-fav-filter[aria-pressed="true"] .icon svg{fill:#FF4D8D;stroke:#FF4D8D}
 .jl-fav-filter[aria-pressed="true"] .icon{color:#FF4D8D}
+
+/* Never let the phone OS open its own picker: taps go to the wrapper and open the in-page menu instead */
+select:not([data-native]):not([multiple]):not([size]){pointer-events:none}
