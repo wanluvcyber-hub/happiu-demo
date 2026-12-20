@@ -1356,14 +1356,21 @@ function homeDashboard(student, ranked, openJobs) {
   const favSet = favoriteJobs();
   const picks = homePickList(ranked, student);
   const welcome =
-    '<header class="hw-banner" data-page="home"><div class="hw-copy"><p class="hw-hi">สวัสดี' + (name ? ' ' + name : '') + ' <span aria-hidden="true">👋</span></p>' +
-    '<h1>ยินดีต้อนรับสู่ <em>HappiU</em></h1>' +
-    '<p class="hw-sub">แพลตฟอร์มหางานพาร์ตไทม์สำหรับนิสิตมหาวิทยาลัยนเรศวร</p>' +
-    '<span class="hw-tag">Study Smart • Work Smart • Live Happy</span></div>' +
-    '<img class="hw-art" src="' + campusClayArt + '" alt="" width="1376" height="512" fetchpriority="high" decoding="async"></header>';
-  const ai = '<section class="ha-banner" aria-label="AI Smart Matching"><img src="img/mascot/elephant-search.webp" alt="" width="120" height="120" loading="lazy">' +
-    '<div><h2><b>AI</b> <i>Smart Matching</i></h2><p>ให้ AI ช่วยแนะนำงานที่เหมาะกับคุณ ตามทักษะ เวลาเรียน และความสนใจ</p></div>' +
-    '<button type="button" class="ha-btn" data-action="ai-match"' + (aiMatching ? ' disabled' : '') + '>' + (aiMatching ? 'AI กำลังจับคู่…' : 'ดูงานที่แนะนำสำหรับคุณ') + '<span aria-hidden="true">›</span></button></section>';
+    '<header class="hv-hero" data-page="home"><div class="hv-copy"><h1>Happi<span>U</span></h1>' +
+    '<p class="hv-tag">Study Smart • Work Smart • Live Happy</p>' +
+    '<p class="hv-sub">แพลตฟอร์มหางานและ<br>จัดการชีวิตนิสิตมหาวิทยาลัย</p></div>' +
+    '<img class="hv-mascot" src="img/mascot/elephant-wave.webp" alt="" width="220" height="220" fetchpriority="high" decoding="async"></header>';
+  const tilesHtml = '<nav class="hm-grid" aria-label="เมนูหลัก">' +
+    '<button type="button" class="hm-tile" data-route="jobs">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#E8962E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="21" cy="21" r="11"/><path d="m30 30 10 10"/><path d="M16 21a5 5 0 0 1 5-5"/></svg>' + '<strong>ค้นหางาน</strong><small>(Job Finder)</small></button>' +
+    '<button type="button" class="hm-tile" data-action="ai-match">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#6F6BC8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="10" width="28" height="28" rx="5"/><path d="M6 19h4M6 29h4M38 19h4M38 29h4M19 6v4M29 6v4M19 38v4M29 38v4"/><path d="M17 31l3.5-11 3.5 11M18.2 27.5h4.6M29 20v11"/></svg>' + '<strong>AI แนะนำงาน</strong><small>(Matching)</small></button>' +
+    '<button type="button" class="hm-tile" data-route="schedule">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#E8A92E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="10" width="34" height="30" rx="5"/><path d="M7 19h34M16 6v7M32 6v7"/><path d="m24 24 2 4 4.4.6-3.2 3 .8 4.4-4-2.2-4 2.2.8-4.4-3.2-3 4.4-.6Z"/></svg>' + '<strong>จัดตารางเรียน-งาน</strong><small>(Schedule)</small></button>' +
+    '<button type="button" class="hm-tile" data-route="work">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#E8A92E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="22" cy="16" rx="12" ry="5"/><path d="M10 16v8c0 2.8 5.4 5 12 5s12-2.2 12-5v-8"/><path d="M10 24v8c0 2.8 5.4 5 12 5 3 0 5.800-.5 8-1.300"/><path d="M34 33v4M30 35h8"/></svg>' + '<strong>ติดตามรายได้</strong><small>(Income)</small></button>' +
+    '<button type="button" class="hm-tile" data-route="tutors">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#EE6FA0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 41S7 31 7 19.500A8.500 8.500 0 0 1 24 15a8.500 8.500 0 0 1 17 4.500C41 31 24 41 24 41Z"/></svg>' + '<strong>สุขภาวะนิสิต</strong><small>(Happy Life)</small></button>' +
+    '<button type="button" class="hm-tile" data-route="profile">' + '<svg class="hm-ico" viewBox="0 0 48 48" fill="none" stroke="#9B7BD8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 41c1.500-8 8-12 16-12s14.500 4 16 12"/></svg>' + '<strong>โปรไฟล์</strong><small>(Profile)</small></button>' +
+    '</nav>';
+  const ai = '<button type="button" class="hm-ai" data-action="ai-match"' + (aiMatching ? ' disabled' : '') + '><img src="img/mascot/elephant-think.webp" alt="" width="64" height="64" loading="lazy">' +
+    '<span class="hm-ai-copy"><strong>งานแนะนำสำหรับคุณ</strong><small>โดย AI Matching</small></span>' +
+    '<span class="hm-ai-go" aria-hidden="true">›</span></button>';
   const list = aiMatching
     ? '<div class="hp-loading" role="status"><span class="hp-spin" aria-hidden="true"></span>AI กำลังจับคู่งานให้คุณ…</div>'
     : picks.length ? '<div class="hp-list">' + picks.map(pick => homePickCard(pick, favSet.has(pick.job.id))).join("") + '</div>'
@@ -1372,7 +1379,7 @@ function homeDashboard(student, ranked, openJobs) {
     '<h2 id="recommendations-heading" tabindex="-1">' + icon("briefcase") + 'งานแนะนำสำหรับคุณ</h2>' +
     '<button type="button" class="hp-all" data-route="jobs">ดูทั้งหมด <span aria-hidden="true">›</span></button></div>' +
     '<p class="hp-hint">' + 'เรียงจากงานล่าสุด · ' + (picks.some(pick => pick.near) ? (picks.every(pick => pick.near) ? 'ยังไม่มีงานที่ตรงกับเวลาว่างพอดี ขอแนะนำงานใกล้เคียงไว้ให้เลือกก่อน' : 'มีงานที่ตรงเวลาว่างไม่ครบ เลยเพิ่มงานใกล้เคียงไว้ให้เลือก') : 'คัดจากวันและเวลาที่คุณว่าง (ไม่ชนตารางเรียน)') + '</p>' + list + '</section>';
-  return welcome + ai + picksHtml;
+  return welcome + tilesHtml + ai + picksHtml;
 }
 function studentHome() {
   const openJobs = state.jobs.filter(job => active(job) && state.employers[job.employer]?.status === "verified");

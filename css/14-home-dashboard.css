@@ -61,3 +61,39 @@
 .hq-tile small { font-size:.58rem; line-height:1.2; }
 .hq-icon, .hq-icon img { width:38px; height:38px; } .hq-icon .icon { width:30px; height:30px; }
 .hp-near { display:inline-block; margin:0 0 3px; padding:2px 8px; border-radius:999px; background:#E3F0FF; color:#1D5FA8; font-size:.66rem; font-weight:800; }
+
+/* ===== Student home v2: brand hero, 3x2 menu tiles, AI banner (no bottom nav on phone home) ===== */
+.hv-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;min-height:230px;margin:0 0 14px;padding:18px 4px 6px 6px;overflow:hidden;border-radius:26px;
+  background:linear-gradient(180deg,#FFF3E2 0%,#FFE9D0 55%,#FFF7EC 100%)}
+.hv-hero::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:url("../img/landing/campus-clay.webp") left bottom / cover no-repeat;opacity:.38;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 45%);mask-image:linear-gradient(180deg,transparent 0%,#000 45%);pointer-events:none}
+.hv-copy{position:relative;z-index:1;padding:0 4px 0 12px}
+.hv-copy h1{margin:0;font-size:clamp(2.6rem,13vw,3.4rem);line-height:1;font-weight:900;letter-spacing:-.02em;color:#5A3A26}
+.hv-copy h1 span{color:#F58220}
+.hv-tag{margin:6px 0 10px;font-size:.78rem;font-weight:700;color:#3b2b20}
+.hv-sub{margin:0;font-size:1.02rem;line-height:1.45;font-weight:700;color:#3b2b20}
+.hv-mascot{position:relative;z-index:1;justify-self:end;align-self:end;width:min(100%,230px);height:auto;max-height:240px;object-fit:contain;filter:drop-shadow(0 8px 12px rgb(120 70 20/.18))}
+.hm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.hm-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:112px;padding:12px 6px 10px;border:1px solid #F6E6D2;border-radius:18px;background:linear-gradient(180deg,#fff,#FFF9F1);box-shadow:0 6px 16px rgb(150 100 40/.10);text-align:center;cursor:pointer;font:inherit;color:#2a2118;
+  transition:transform .15s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}
+.hm-tile:hover{box-shadow:0 8px 20px rgb(150 100 40/.16)}
+.hm-tile:active{transform:scale(.96)}
+.hm-ico{width:44px;height:44px;margin-bottom:6px}
+.hm-tile strong{font-size:.86rem;line-height:1.25;font-weight:800}
+.hm-tile small{font-size:.72rem;color:#6b5a48}
+.hm-ai{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:10px 14px 10px 10px;border:1px solid #F6DFC6;border-radius:20px;background:linear-gradient(110deg,#FFF3E0,#FFE6C6);box-shadow:0 6px 16px rgb(150 100 40/.12);cursor:pointer;font:inherit;color:#2a2118;text-align:left}
+.hm-ai:disabled{opacity:.7;cursor:progress}
+.hm-ai img{width:58px;height:58px;object-fit:contain;flex:none}
+.hm-ai-copy{display:flex;flex-direction:column;flex:1;min-width:0}
+.hm-ai-copy strong{font-size:1.02rem;font-weight:800}
+.hm-ai-copy small{font-size:.86rem;color:#4a3a2a}
+.hm-ai-go{flex:none;width:36px;height:36px;border-radius:50%;background:#F58220;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;line-height:1;box-shadow:0 4px 10px rgb(226 98 15/.35)}
+@media (min-width:700px){.hv-hero{min-height:260px;padding-left:20px}.hm-grid{gap:16px}.hm-tile{min-height:132px}}
+/* Phone: no bottom nav on the home screen (the tiles are the navigation) */
+@media (max-width:720px){
+  body[data-role="student"][data-page="home"] #nav{display:none !important}
+  body[data-role="student"][data-page="home"]{padding-bottom:24px !important}
+  body[data-role="student"][data-page="home"] main{padding-bottom:24px !important}
+  body[data-page="home"] .chat-fab{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  body[data-page="home"] .chat-pop{bottom:calc(24px + 54px + 10px + env(safe-area-inset-bottom,0px))}
+}
