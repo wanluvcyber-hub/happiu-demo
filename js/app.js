@@ -714,7 +714,12 @@ function markChatThreadRead(app) {
 let navSlider = null;
 function placeNavSlider(nav, instant = false) {
   if (!navSlider) { navSlider = document.createElement("span"); navSlider.className = "nav-slider"; navSlider.setAttribute("aria-hidden", "true"); }
-  if (navSlider.parentNode !== nav) nav.appendChild(navSlider);
+  if (navSlider.parentNode !== nav) {
+    // nav.innerHTML wipes the slider on every render; re-attach it still showing its previous spot, force a style pass,
+    // and only then move it, so the browser animates from the old tab instead of snapping/flashing.
+    nav.appendChild(navSlider);
+    if (navSlider.style.transform) void navSlider.getBoundingClientRect();
+  }
   const cur = nav.hidden ? null : [...nav.querySelectorAll('.nav-link[aria-current="page"], .nav-link.is-phone-current')].find(el => el.offsetWidth > 0);
   if (!cur || !cur.offsetWidth) { navSlider.style.opacity = "0"; return; }
   const first = navSlider.style.opacity !== "1";
@@ -729,7 +734,7 @@ if (typeof window !== "undefined") window.addEventListener("resize", () => { con
 // ---- Floating chat button (bottom left) with animated notification badge ----
 let chatFab = null, chatFabCount = 0;
 function updateChatFab() {
-  const allowed = state.signedIn && Boolean(pages[role]?.chat) && !["chat","login","landing"].includes(page);
+  const allowed = state.signedIn && role === "student" && Boolean(pages[role]?.chat) && !["chat","login","landing"].includes(page);
   if (!allowed) { if (chatFab) chatFab.hidden = true; closeChatPop(true); return; }
   if (!chatFab) {
     chatFab = document.createElement("button");
@@ -832,8 +837,9 @@ function mainNav() {
     '</span><span class="nav-phone" aria-hidden="true">' +
     html(phoneLabels[role]?.[to] || label) + '</span></button>';
   }).join("");
-  placeNavSlider(nav);
+  // chat-list-view must be set before measuring: it decides whether the slider is displayed at all.
   document.body.classList.toggle("chat-list-view", atChat && mobileChatView === "list");
+  placeNavSlider(nav);
   const navToggle = document.querySelector("#nav-toggle");
   if (navToggle) {
     navToggle.hidden = hideNav && !atChat;

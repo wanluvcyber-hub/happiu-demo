@@ -94,8 +94,8 @@
   body[data-role="student"][data-page="home"] #nav{display:none !important}
   body[data-role="student"][data-page="home"]{padding-bottom:24px !important}
   body[data-role="student"][data-page="home"] main{padding-bottom:24px !important}
-  body[data-page="home"] .chat-fab{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-  body[data-page="home"] .chat-pop{bottom:calc(24px + 54px + 10px + env(safe-area-inset-bottom,0px))}
+  body[data-role="student"][data-page="home"] .chat-fab{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  body[data-role="student"][data-page="home"] .chat-pop{bottom:calc(24px + 54px + 10px + env(safe-area-inset-bottom,0px))}
 }
 
 /* Coming-soon page (Happy Life / student wellbeing) */
