@@ -406,9 +406,13 @@ function announce(message, pose = announcePose(message)) {
     return;
   }
   const wasVisible = notice.classList.contains("is-visible");
-  notice.textContent = message;
+  notice.textContent = "";
+  const noticeText = document.createElement("span");
+  noticeText.className = "notice-text";
+  noticeText.textContent = message;
+  notice.appendChild(noticeText);
   if (pose && window.HappiUMascot) {
-    notice.insertAdjacentHTML("afterbegin", HappiUMascot.html(pose, { size: 40, still: true }));
+    notice.insertAdjacentHTML("afterbegin", HappiUMascot.html(pose, { size: 26, still: true }));
   }
   if (!wasVisible) {
     void notice.offsetWidth;
